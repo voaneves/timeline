@@ -29,6 +29,10 @@ export class PhysicsVehicle
         this.direction = this.forward.clone()
         this.speed = 0
         this.isUnderwater = false
+        this._newPosition = new THREE.Vector3()
+        this._euler = new THREE.Euler()
+        this._qTarget = new THREE.Quaternion()
+        this._qInv = new THREE.Quaternion()
         this.suspensionsHeights = {
             low: 0.88,
             mid: 1.18,
@@ -602,8 +606,8 @@ export class PhysicsVehicle
             const yaw = Math.atan2(-nz, nx)
             const pitch = clampVal(nextVy * 0.03, -0.18, 0.18)
             const roll = clampVal(-steer * 0.12, -0.15, 0.15)
-            const qTarget = new THREE.Quaternion().setFromEuler(new THREE.Euler(roll, yaw, pitch, 'YXZ'))
-            const qErr = qTarget.multiply(this.quaternion.clone().invert())
+            const qTarget = this._qTarget.setFromEuler(this._euler.set(roll, yaw, pitch, 'YXZ'))
+            const qErr = qTarget.multiply(this._qInv.copy(this.quaternion).invert())
             if(qErr.w < 0)
             {
                 qErr.x = -qErr.x
@@ -719,24 +723,26 @@ export class PhysicsVehicle
     updatePostPhysics()
     {
         // Various measures
-        const newPosition = new THREE.Vector3().copy(this.chassis.physical.body.translation())
-        this.velocity = newPosition.clone().sub(this.position)
-        this.direction = this.velocity.clone().normalize()
+        const newPosition = this._newPosition.copy(this.chassis.physical.body.translation())
+        this.velocity.copy(newPosition).sub(this.position)
+        if(this.velocity.lengthSq() > 1e-10)
+            this.direction.copy(this.velocity).normalize()
         this.position.copy(newPosition)
         this.quaternion.copy(this.chassis.physical.body.rotation())
         this.sideward.set(0, 0, 1).applyQuaternion(this.quaternion)
         this.upward.set(0, 1, 0).applyQuaternion(this.quaternion)
         this.forward.set(1, 0, 0).applyQuaternion(this.quaternion)
         // this.speed = this.controller.currentVehicleSpeed()
-        this.speed = this.velocity.length() / this.game.ticker.deltaScaled
-        this.xzSpeed = Math.hypot(this.velocity.x, this.velocity.z) / this.game.ticker.deltaScaled
+        const invDt = this.game.ticker.deltaScaled > 1e-5 ? 1 / this.game.ticker.deltaScaled : 0
+        this.speed = this.velocity.length() * invDt
+        this.xzSpeed = Math.hypot(this.velocity.x, this.velocity.z) * invDt
         this.forwardRatio = this.direction.dot(this.forward)
         this.goingForward = this.forwardRatio > 0.5
         this.forwardSpeed = this.speed * this.forwardRatio
 
-        this.xRotation = new THREE.Euler().setFromQuaternion(this.quaternion, 'XYZ').x
-        this.yRotation = new THREE.Euler().setFromQuaternion(this.quaternion, 'YXZ').y
-        this.zRotation = new THREE.Euler().setFromQuaternion(this.quaternion, 'ZYX').z
+        this.xRotation = this._euler.setFromQuaternion(this.quaternion, 'XYZ').x
+        this.yRotation = this._euler.setFromQuaternion(this.quaternion, 'YXZ').y
+        this.zRotation = this._euler.setFromQuaternion(this.quaternion, 'ZYX').z
 
         if(this.isUnderwater)
         {

@@ -286,6 +286,10 @@ export class Game
         // Interactive buttons
         this.inputs.interactiveButtons.clearItems()
 
+        // Encerrar eventual minigame ativo no Parque
+        this.world.areas?.circuit?.stopActiveGame?.(true)
+        this.world.areas?.circuit?.hud?.hideResult?.()
+
         // Player respawn
         this.player.respawn(null, () =>
         {

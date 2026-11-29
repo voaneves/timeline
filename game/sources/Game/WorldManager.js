@@ -80,6 +80,18 @@ export class WorldManager
         this.game.player.state = Player.STATE_LOCKED
         this.sounds.dive.play()
 
+        // Encerrar minigame ou modo cinematografico ativo antes de entrar no subaquatico
+        const areas = this.game.world?.areas
+        if(areas?.circuit)
+        {
+            areas.circuit.stopActiveGame?.(false)
+            areas.circuit.hud?.hideResult?.()
+        }
+        if(areas?.projects && (areas.projects.state === 1 || areas.projects.state === 2))
+            areas.projects.close?.(false)
+        if(areas?.lab && (areas.lab.state === 1 || areas.lab.state === 2))
+            areas.lab.close?.(false)
+
         this.game.overlay.show(() =>
         {
             const uw = this.game.world.underwaterWorld

@@ -524,6 +524,13 @@ export class Player
 
     respawn(respawnName = null, callback = null)
     {
+        if(respawnName && respawnName !== 'circuit')
+        {
+            const park = this.game.world?.areas?.circuit
+            park?.stopActiveGame?.(true)
+            park?.hud?.hideResult?.()
+        }
+
         if(this.game.worldManager?.isUnderwater)
         {
             if(respawnName)

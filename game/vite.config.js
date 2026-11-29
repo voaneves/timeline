@@ -115,6 +115,23 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
                 removeFile(f)
         }
 
+        // 7. Remover arquivos individuais sem referencia em sources/
+        const deadFiles = [
+            join(distDir, 'sounds', 'bell', 'Epic Bell Impact Hit.mp3'),
+            join(distDir, 'vehicle', 'defaultAntenna-compressed.glb'),
+            join(distDir, 'vehicle', 'defaultAntenna.glb'),
+            join(distDir, 'overlay', 'overlayPatternOriginal.png'),
+            join(distDir, 'ui', 'discord.svg'),
+            join(distDir, 'ui', 'egg.svg'),
+            join(distDir, 'interactivePoints', 'interactivePointsKeyIconB.png'),
+            join(distDir, 'interactivePoints', 'interactivePointsKeyIconCircle.png'),
+        ]
+        for(const f of deadFiles)
+            removeFile(f)
+        const bellDir = join(distDir, 'sounds', 'bell')
+        if(existsSync(bellDir) && walkFiles(bellDir).length === 0)
+            rmSync(bellDir, { recursive: true, force: true })
+
         const savedMb = (removedBytes / (1024 * 1024)).toFixed(2)
         console.log(`[prune-dist] Removidos ${removedCount} arquivos redundantes (-${savedMb} MB) em dist/`)
     }

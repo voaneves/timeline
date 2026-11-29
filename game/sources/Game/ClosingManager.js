@@ -76,16 +76,29 @@ export class ClosingManager
             }
         })
 
-        // On modal open => Close menu
+        const closeActiveCinematics = () =>
+        {
+            const projects = this.game.world.areas?.projects
+            if(projects && (projects.state === ProjectsArea.STATE_OPEN || projects.state === ProjectsArea.STATE_OPENING))
+                projects.close(false)
+
+            const lab = this.game.world.areas?.lab
+            if(lab && (lab.state === LabArea.STATE_OPEN || lab.state === LabArea.STATE_OPENING))
+                lab.close(false)
+        }
+
+        // On modal open => Close menu & active cinematics
         this.game.modals.events.on('open', () =>
         {
+            closeActiveCinematics()
             if(this.game.menu.state === Menu.OPEN || this.game.menu.state === Menu.OPENING)
                 this.game.menu.close()
         })
 
-        // On menu open => Close modal
+        // On menu open => Close modal & active cinematics
         this.game.menu.events.on('open', () =>
         {
+            closeActiveCinematics()
             if(this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING)
                 this.game.modals.close()
         })

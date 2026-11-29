@@ -1350,6 +1350,12 @@ export class ProjectsArea extends Area
             this.stateTransition = null
         })
 
+        if(this.recoverCall)
+        {
+            this.recoverCall.kill()
+            this.recoverCall = null
+        }
+
         // Inputs filters
         this.game.inputs.filters.delete('wandering')
         this.game.inputs.filters.add('cinematic')
@@ -1397,7 +1403,7 @@ export class ProjectsArea extends Area
         this.game.achievements.setProgress('projects', this.navigation.current.title)
     }
 
-    close()
+    close(restoreWandering = true)
     {
         if(this.state === ProjectsArea.STATE_CLOSED || this.state === ProjectsArea.STATE_CLOSING)
             return
@@ -1416,7 +1422,8 @@ export class ProjectsArea extends Area
 
         // Input filters
         this.game.inputs.filters.delete('cinematic')
-        this.game.inputs.filters.add('wandering')
+        if(restoreWandering)
+            this.game.inputs.filters.add('wandering')
 
         // View cinematic
         this.game.view.cinematic.end()
@@ -1426,8 +1433,11 @@ export class ProjectsArea extends Area
         gsap.to(this.shadeMix.texts.mixUniform, { value: this.shadeMix.texts.min, duration: 1.5, ease: 'power2.inOut', overwrite: true })
 
         // Interactive point
-        gsap.delayedCall(1, () =>
+        if(this.recoverCall)
+            this.recoverCall.kill()
+        this.recoverCall = gsap.delayedCall(1, () =>
         {
+            this.recoverCall = null
             this.game.interactivePoints.recover()
         })
 

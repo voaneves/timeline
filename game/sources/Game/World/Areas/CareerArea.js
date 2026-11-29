@@ -443,7 +443,7 @@ export class CareerArea extends Area
         {
             const anyStoneUp = this.lines.items.some(l => l.isIn)
 
-            if(anyStoneUp && this.isIn)
+            if(anyStoneUp && this.isIn && !this.game.worldManager?.isUnderwater)
             {
                 const y = this.year.current
                 const idx = y <= 2011 ? 0 : y <= 2016 ? 1 : y <= 2018 ? 2 : y <= 2021 ? 3 : y <= 2024 ? 4 : 5
