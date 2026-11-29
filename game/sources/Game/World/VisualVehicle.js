@@ -881,6 +881,9 @@ export class VisualVehicle
         this.wheels.steering += ((this.game.player.steering * physicalVehicle.steeringAmplitude) - this.wheels.steering) * this.game.ticker.deltaScaled * 16
 
         const wheelsRotation = (physicalVehicle.forwardSpeed) / physicalVehicle.wheels.settings.radius * 0.006
+        const dtWheel = Math.min(0.05, this.game.ticker.deltaScaled || 0.016)
+        const wheelBlend = 1 - Math.exp(-dtWheel * 18)
+        const isJumpActive = !!this.game.player.jumpState?.active
 
         for(let i = 0; i < 4; i++)
         {
@@ -903,17 +906,23 @@ export class VisualVehicle
             if(i === 1)
                 visualWheel.container.rotation.y = this.wheels.steering
   
-            const suspensionLength = physicalWheel.suspensionLength
-            let wheelY = physicalWheel.basePosition.y - suspensionLength
-            wheelY = Math.min(wheelY, -0.5)
+            let wheelY
+            if(physicalWheel.inContact && physicalWheel.suspensionLength !== null)
+            {
+                wheelY = clamp(physicalWheel.basePosition.y - physicalWheel.suspensionLength, -1.16, -0.48)
+            }
+            else
+            {
+                wheelY = isJumpActive ? -1.04 : -0.84
+            }
 
             visualWheel.container.position.x = physicalWheel.basePosition.x
-            visualWheel.container.position.y += (wheelY - visualWheel.container.position.y) * 25 * this.game.ticker.deltaScaled
+            visualWheel.container.position.y += (wheelY - visualWheel.container.position.y) * wheelBlend
             visualWheel.container.position.z = physicalWheel.basePosition.z
 
             if(visualWheel.suspension)
             {
-                const suspensionScale = Math.abs(visualWheel.container.position.y) - 0.5
+                const suspensionScale = clamp((Math.abs(visualWheel.container.position.y) - 0.36) / 0.52, 0.42, 1.35)
                 visualWheel.suspension.scale.y = suspensionScale
             }
 

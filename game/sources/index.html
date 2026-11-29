@@ -48,6 +48,23 @@
 
         <canvas class="js-canvas"></canvas>
 
+        <!-- AAA Kinetic Vignette -->
+        <div class="js-aaa-vignette aaa-vignette" aria-hidden="true"></div>
+
+        <!-- AAA Top-Center Tactical Compass -->
+        <div class="js-aaa-compass aaa-compass" aria-hidden="true">
+            <div class="compass-frame">
+                <div class="compass-reticle"></div>
+                <div class="js-compass-track compass-track"></div>
+                <div class="js-compass-pois compass-pois"></div>
+            </div>
+            <div class="compass-meta">
+                <span class="js-compass-deg compass-deg">000°</span>
+                <span class="compass-sep">·</span>
+                <span class="js-compass-nearest compass-nearest"></span>
+            </div>
+        </div>
+
         <!-- Touch buttons -->
         <div class="js-touch-buttons touch-buttons">
             <div class="js-overlay overlay"></div>
@@ -62,7 +79,8 @@
         </div>
 
         <!-- Menu trigger -->
-        <button class="js-menu-trigger menu-trigger">
+        <button class="js-menu-trigger menu-trigger" aria-label="Menu (Esc)">
+            <span class="trigger-tip" data-i18n="hud.menuTip">Menu (Esc)</span>
             <div class="button-inner">
                 <div class="icon-container">
                     <div class="icon">
@@ -72,15 +90,30 @@
                     </div>
                 </div>
             </div>
+            <span class="key-badge">ESC</span>
         </button>
 
         <!-- Map trigger -->
-        <button class="js-map-trigger map-trigger">
+        <button class="js-map-trigger map-trigger" aria-label="Mapa (M)">
+            <span class="trigger-tip" data-i18n="hud.mapTip">Mapa (M)</span>
             <div class="button-inner">
                 <div class="icon-container">
-                    <img class="map-icon" src="ui/map.svg" loading="lazy">
+                    <img class="map-icon" src="ui/map.svg" loading="lazy" alt="">
                 </div>
             </div>
+            <span class="key-badge">M</span>
+        </button>
+
+        <!-- Audio quick trigger -->
+        <button class="js-audio-trigger audio-trigger" aria-label="Alternar som (L)">
+            <span class="trigger-tip" data-i18n="hud.audioTip">Alternar som (L)</span>
+            <div class="button-inner">
+                <div class="icon-container">
+                    <img class="icon icon-audio audio-on" src="ui/audio/audioOn.svg" loading="lazy" alt="">
+                    <img class="icon icon-audio audio-off" src="ui/audio/audioOff.svg" loading="lazy" alt="">
+                </div>
+            </div>
+            <span class="key-badge">L</span>
         </button>
 
         <!-- Surface return trigger (only visible when underwater) -->
@@ -93,11 +126,94 @@
             </div>
         </button>
 
+        <!-- Surface AAA Sector Telemetry Panel -->
+        <button type="button" class="js-zone-hud zone-hud aaa-sector" aria-label="Abrir Mapa">
+            <span class="sector-bar"></span>
+            <div class="sector-body">
+                <div class="sector-top">
+                    <span class="js-zone-cycle sector-cycle">☀ DIA</span>
+                    <span class="js-zone-progress sector-progress">0 / 9</span>
+                </div>
+                <div class="sector-main">
+                    <span class="zone-dot"></span>
+                    <span class="zone-name js-zone-name" data-i18n="hud.zone.island">Ilha Costeira</span>
+                </div>
+                <div class="sector-foot">
+                    <div class="sector-trophies" aria-hidden="true">
+                        <span class="js-trophy-pip trophy-pip"></span>
+                        <span class="js-trophy-pip trophy-pip"></span>
+                        <span class="js-trophy-pip trophy-pip"></span>
+                        <span class="js-trophy-pip trophy-pip"></span>
+                        <span class="js-trophy-pip trophy-pip"></span>
+                    </div>
+                    <span class="zone-cta" data-i18n="hud.zone.mapCta">Mapa · M</span>
+                </div>
+            </div>
+        </button>
+
         <!-- Underwater live HUD pill -->
         <div class="js-underwater-hud underwater-hud" aria-live="polite">
-            <div class="uw-status js-uw-status">Recife Subaquático</div>
+            <div class="uw-header">
+                <div class="uw-status js-uw-status">Recife Subaquático</div>
+                <button type="button" class="js-uw-sonar-btn uw-sonar-btn" data-i18n="hud.sonar">Sonar · F</button>
+            </div>
             <div class="uw-meta js-uw-meta">Cápsulas: 0 / 4</div>
             <div class="uw-hint" data-i18n="hud.underwater.hint">Segure Espaço para subir · M Mapa</div>
+        </div>
+
+        <!-- AAA Bottom-Right Kinetic Speedometer & Telemetry -->
+        <div class="js-aaa-speedo aaa-speedo" aria-hidden="true">
+            <div class="speedo-row">
+                <div class="speedo-depth">
+                    <div class="depth-track">
+                        <div class="js-depth-fill depth-fill"></div>
+                    </div>
+                    <span class="js-depth-val depth-val">-8.0m</span>
+                </div>
+                <div class="speedo-dial">
+                    <svg class="speedo-svg" viewBox="0 0 140 140">
+                        <circle class="arc-bg" cx="70" cy="70" r="52" stroke-dasharray="217.8 326.7" />
+                        <circle class="arc-fg js-speedo-arc" cx="70" cy="70" r="52" stroke-dasharray="217.8 326.7" stroke-dashoffset="217.8" />
+                    </svg>
+                    <div class="speedo-center">
+                        <span class="js-speedo-state speedo-state">AGRO-ROVER</span>
+                        <span class="js-speedo-val speedo-val">0</span>
+                        <span class="js-speedo-unit speedo-unit">KM/H</span>
+                    </div>
+                    <div class="speedo-wheels">
+                        <span class="js-wheel-pip wheel-pip"></span>
+                        <span class="js-wheel-pip wheel-pip"></span>
+                        <span class="js-wheel-pip wheel-pip"></span>
+                        <span class="js-wheel-pip wheel-pip"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="speedo-boost">
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+                <span class="js-boost-seg boost-seg"></span>
+            </div>
+            <div class="js-speedo-keys speedo-keys">SHIFT Turbo · ESPAÇO Pulo · R Reset</div>
+        </div>
+
+        <!-- Career Timeline Editorial Card -->
+        <aside class="js-timeline-card timeline-card" aria-live="polite"></aside>
+
+        <!-- Cinematic Controls Bar (Projects / Lab) -->
+        <div class="js-cinematic-bar cinematic-bar">
+            <button type="button" class="js-cin-prev cin-btn"><span class="key">←</span> <span data-i18n="cinematic.prev">Anterior</span></button>
+            <button type="button" class="js-cin-next cin-btn"><span data-i18n="cinematic.next">Próximo</span> <span class="key">→</span></button>
+            <button type="button" class="js-cin-open cin-btn is-primary"><span class="key">Enter</span> <span data-i18n="cinematic.open">Abrir link</span></button>
+            <button type="button" class="js-cin-close cin-btn is-danger"><span class="key">Esc</span> <span data-i18n="cinematic.close">Sair</span></button>
         </div>
 
         <!-- Menu -->
@@ -105,134 +221,250 @@
 
             <div class="inner">
 
-                <button class="js-close close">
-                    <div class="button-inner">
-                        <div class="icon-container">
-                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
-                            <span class="icon is-xbox">A</span>
-                        </div>
-                    </div>
-                </button>
-
-                <div class="js-navigation navigation">
-
-                    <!-- Intro -->
-                    <button class="js-navigation-item item" data-name="home">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/home.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Intro -->
-                    <button class="js-navigation-item item" data-name="options">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/gear.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Controls -->
-                    <button class="js-navigation-item item" data-name="controls">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/controls/gamepad.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Achievements -->
-                    <button class="js-navigation-item item" data-name="achievements">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/medal.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Circuit -->
-                    <button class="js-navigation-item item" data-name="circuit">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/wheel.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Whispers -->
-                    <button class="js-navigation-item item" data-name="whispers">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/whispers/whisper-fill.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Behind the scene -->
-                    <button class="js-navigation-item item" data-name="behindTheScene">
-                        <div class="button-inner">
-                            <div class="icon-container">
-                                <img src="ui/question.svg" loading="lazy">
-                            </div>
-                        </div>
-                    </button>
-                </div>
-
                 <div class="container">
 
-                    <div class="previews js-previews">
-
-                        <!-- Intro -->
-                        <div class="js-preview preview home-preview">
-                            <img class="background" src="ui/previews/home.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Options -->
-                        <div class="js-preview preview options-preview">
-                            <img class="background" src="ui/previews/options.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Controls -->
-                        <div class="js-preview preview controls-preview">
-                            <img class="background" src="ui/previews/controls.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Achievements -->
-                        <div class="js-preview preview achievements-preview">
-                            <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Circuit -->
-                        <div class="js-preview preview circuit-preview">
-                            <img class="background" src="ui/previews/circuit.webp" loading="lazy" draggable="false">
-                        </div>
-
-                        <!-- Whispers -->
-                        <div class="js-preview preview whispers-preview">
-                            <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false">
-                            <div class="js-preview-message message title"> <span class="js-text text" contenteditable="">Your message here</span><div class="js-flag flag"></div> </div>
-                        </div>
-
-                        <!-- Behind the scene -->
-                        <div class="js-preview preview behindTheScene-preview">
-                            <img class="background" src="ui/previews/behindTheScene.webp" loading="lazy" draggable="false">
-                        </div>
-
-                    </div>
-
-                    <div class="contents js-contents">
-                        <!-- Intro -->
-                        <div class="js-content content home-content">
-                            <div class="content-inner">
-                                <div class="title" data-i18n="home.title">Victor Neves</div>
-                                <p class="text" data-i18n="home.p1">Bem-vindo!</p>
-                                <p class="text" data-i18n-html="home.p2">Sou <strong>Victor Neves</strong> — engenheiro, desenvolvedor e especialista em <strong>dados e transformação digital</strong>.</p>
-                                <p class="text" data-i18n="home.p3">Dirija pela ilha para explorar minha linha do tempo, projetos open-source, experimentos e mini-games.</p>
-                                <p class="text" data-i18n="home.p4">E fique à vontade para derrubar algumas coisas pelo caminho!</p>
+                    <!-- Integrated AAA Top Command Bar -->
+                    <header class="menu-topbar">
+                        <div class="menu-brand">
+                            <span class="brand-emblem"></span>
+                            <div class="brand-copy">
+                                <span class="brand-title">VICTOR NEVES</span>
+                                <span class="js-menu-live-sector brand-sub">ILHA COSTEIRA</span>
                             </div>
                         </div>
+
+                        <div class="menu-nav-wrap">
+                            <button type="button" class="js-menu-prev nav-kb-hint" aria-label="Anterior">Q</button>
+
+                            <nav class="js-navigation navigation">
+
+                                <!-- Intro -->
+                                <button class="js-navigation-item item" data-name="home" aria-label="Início">
+                                    <span class="icon-container">
+                                        <img src="ui/home.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="menu.tab.home">Início</span>
+                                </button>
+
+                                <!-- Options -->
+                                <button class="js-navigation-item item" data-name="options" aria-label="Opções">
+                                    <span class="icon-container">
+                                        <img src="ui/gear.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="menu.tab.options">Opções</span>
+                                </button>
+
+                                <!-- Controls -->
+                                <button class="js-navigation-item item" data-name="controls" aria-label="Controles">
+                                    <span class="icon-container">
+                                        <img src="ui/controls/gamepad.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="menu.tab.controls">Controles</span>
+                                </button>
+
+                                <!-- Achievements -->
+                                <button class="js-navigation-item item" data-name="achievements" aria-label="Conquistas">
+                                    <span class="icon-container">
+                                        <img src="ui/medal.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="menu.tab.achievements">Conquistas</span>
+                                </button>
+
+                                <!-- Circuit -->
+                                <button class="js-navigation-item item" data-name="circuit" aria-label="Circuito">
+                                    <span class="icon-container">
+                                        <img src="ui/wheel.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="circuit.title">Circuito</span>
+                                </button>
+
+                                <!-- Whispers -->
+                                <button class="js-navigation-item item" data-name="whispers" aria-label="Sussurros">
+                                    <span class="icon-container">
+                                        <img src="ui/whispers/whisper-fill.svg" loading="lazy" alt="">
+                                    </span>
+                                </button>
+
+                                <!-- Behind the scene -->
+                                <button class="js-navigation-item item" data-name="behindTheScene" aria-label="Bastidores">
+                                    <span class="icon-container">
+                                        <img src="ui/question.svg" loading="lazy" alt="">
+                                    </span>
+                                    <span class="nav-label" data-i18n="menu.tab.behindTheScene">Bastidores</span>
+                                </button>
+
+                            </nav>
+
+                            <button type="button" class="js-menu-next nav-kb-hint" aria-label="Próximo">E</button>
+                        </div>
+
+                        <button class="js-close close" aria-label="Voltar">
+                            <span class="close-label" data-i18n="menu.close">Voltar</span>
+                            <span class="close-esc">ESC</span>
+                            <span class="icon-container">
+                                <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                                <span class="icon is-xbox">A</span>
+                            </span>
+                        </button>
+                    </header>
+
+                    <div class="menu-body">
+
+                        <div class="previews js-previews">
+
+                            <!-- Intro -->
+                            <div class="js-preview preview home-preview">
+                                <img class="background" src="ui/previews/home.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.home">01 // DOSSIÊ DO PILOTO</span>
+                            </div>
+
+                            <!-- Options -->
+                            <div class="js-preview preview options-preview">
+                                <img class="background" src="ui/previews/options.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.options">02 // CALIBRAÇÃO</span>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="js-preview preview controls-preview">
+                                <img class="background" src="ui/previews/controls.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.controls">03 // COMANDOS</span>
+                            </div>
+
+                            <!-- Achievements -->
+                            <div class="js-preview preview achievements-preview">
+                                <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.achievements">04 // GARAGEM & TROFÉUS</span>
+                            </div>
+
+                            <!-- Circuit -->
+                            <div class="js-preview preview circuit-preview">
+                                <img class="background" src="ui/previews/circuit.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.circuit">05 // TEMPO DE VOLTA</span>
+                            </div>
+
+                            <!-- Whispers -->
+                            <div class="js-preview preview whispers-preview">
+                                <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false">
+                                <div class="js-preview-message message title"> <span class="js-text text" contenteditable="">Your message here</span><div class="js-flag flag"></div> </div>
+                            </div>
+
+                            <!-- Behind the scene -->
+                            <div class="js-preview preview behindTheScene-preview">
+                                <img class="background" src="ui/previews/behindTheScene.webp" loading="lazy" draggable="false">
+                                <span class="preview-tag" data-i18n="menu.tag.behindTheScene">06 // ARQUITETURA</span>
+                            </div>
+
+                            <div class="preview-vignette" aria-hidden="true"></div>
+                            <div class="preview-brackets" aria-hidden="true">
+                                <span class="corner tl"></span>
+                                <span class="corner tr"></span>
+                                <span class="corner bl"></span>
+                                <span class="corner br"></span>
+                            </div>
+
+                            <!-- Live Expedition Telemetry Dock -->
+                            <div class="menu-dossier">
+                                <div class="dossier-head">
+                                    <span class="js-menu-cycle dossier-cycle">☀ DIA</span>
+                                    <span class="js-menu-sector dossier-sector">INÍCIO</span>
+                                </div>
+                                <div class="dossier-stats">
+                                    <div class="dossier-stat">
+                                        <span class="stat-label" data-i18n="menu.stat.areas">Áreas</span>
+                                        <span class="js-menu-stat-areas stat-val">1 / 9</span>
+                                        <span class="stat-bar"><i class="js-menu-stat-areas-bar"></i></span>
+                                    </div>
+                                    <div class="dossier-stat">
+                                        <span class="stat-label" data-i18n="menu.stat.trophies">Troféus Parque</span>
+                                        <span class="js-menu-stat-trophies stat-val">0 / 5</span>
+                                        <span class="js-menu-dossier-trophies stat-pips">
+                                            <i class="trophy-pip"></i>
+                                            <i class="trophy-pip"></i>
+                                            <i class="trophy-pip"></i>
+                                            <i class="trophy-pip"></i>
+                                            <i class="trophy-pip"></i>
+                                        </span>
+                                    </div>
+                                    <div class="dossier-stat">
+                                        <span class="stat-label" data-i18n="menu.stat.distance">Distância</span>
+                                        <span class="js-menu-stat-distance stat-val">0 m</span>
+                                    </div>
+                                    <div class="dossier-stat">
+                                        <span class="stat-label" data-i18n="menu.stat.achievements">Conquistas</span>
+                                        <span class="js-menu-stat-ach stat-val">0 / 0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="contents js-contents">
+                            <!-- Intro -->
+                            <div class="js-content content home-content">
+                                <div class="content-inner">
+                                    <div class="home-eyebrow" data-i18n="menu.home.eyebrow">EXPEDITION OS // PORTFÓLIO INTERATIVO</div>
+                                    <div class="title" data-i18n="home.title">Victor Neves</div>
+                                    <p class="text is-lead" data-i18n="home.p1">Bem-vindo!</p>
+                                    <p class="text" data-i18n-html="home.p2">Sou <strong>Victor Neves</strong> — engenheiro, desenvolvedor e especialista em <strong>dados e transformação digital</strong>.</p>
+                                    <p class="text" data-i18n="home.p3">Pilote o Agro-Rover pela ilha — do Santuário Celestial ao Parque das Paixões no Leste e à Passagem Subaquática no Sudoeste.</p>
+                                    <p class="text text-faded" data-i18n="home.p4">E fique à vontade para derrubar algumas coisas pelo caminho!</p>
+
+                                    <div class="home-chips">
+                                        <span class="home-chip" data-i18n="menu.home.chip1">Dados & BI</span>
+                                        <span class="home-chip" data-i18n="menu.home.chip2">Kubernetes & GitOps</span>
+                                        <span class="home-chip" data-i18n="menu.home.chip3">WebGPU & TSL</span>
+                                        <span class="home-chip" data-i18n="menu.home.chip4">Engenharia & Produto</span>
+                                    </div>
+
+                                    <div class="home-actions">
+                                        <button type="button" class="button is-primary mission-card" data-home-action="map">
+                                            <span class="mission-icon">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 4L3 6.5V20L9 17.5L15 20L21 17.5V4L15 6.5L9 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4V17.5M15 6.5V20" stroke="currentColor" stroke-width="2"/></svg>
+                                            </span>
+                                            <span class="mission-text">
+                                                <span class="mission-title" data-i18n="home.cta.map">Abrir Mapa</span>
+                                                <span class="mission-sub" data-i18n="menu.home.cta.mapSub">Teleporte instantâneo pela ilha</span>
+                                            </span>
+                                            <span class="mission-arrow">→</span>
+                                        </button>
+
+                                        <button type="button" class="button mission-card" data-home-action="career">
+                                            <span class="mission-icon">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                            </span>
+                                            <span class="mission-text">
+                                                <span class="mission-title" data-i18n="home.cta.career">Linha do Tempo</span>
+                                                <span class="mission-sub" data-i18n="menu.home.cta.careerSub">6 capítulos · 1994 – 2026</span>
+                                            </span>
+                                            <span class="mission-arrow">→</span>
+                                        </button>
+
+                                        <button type="button" class="button mission-card" data-home-action="projects">
+                                            <span class="mission-icon">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 12L20 7.5M12 12V22M12 12L4 7.5" stroke="currentColor" stroke-width="2"/></svg>
+                                            </span>
+                                            <span class="mission-text">
+                                                <span class="mission-title" data-i18n="home.cta.projects">Projetos</span>
+                                                <span class="mission-sub" data-i18n="menu.home.cta.projectsSub">Cases & open source em 3D</span>
+                                            </span>
+                                            <span class="mission-arrow">→</span>
+                                        </button>
+
+                                        <button type="button" class="button mission-card" data-home-action="contact">
+                                            <span class="mission-icon">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 12C21 16.4183 16.9706 20 12 20C10.4607 20 9.01172 19.6565 7.74467 19.0511L3 20L4.19471 16.2124C3.44042 14.9693 3 13.5326 3 12C3 7.58172 7.02944 4 12 4C16.9706 4 21 7.58172 21 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                                            </span>
+                                            <span class="mission-text">
+                                                <span class="mission-title" data-i18n="home.cta.contact">Contato</span>
+                                                <span class="mission-sub" data-i18n="menu.home.cta.contactSub">Canais diretos e redes</span>
+                                            </span>
+                                            <span class="mission-arrow">→</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="menu-footer-hint" data-i18n="menu.footer.hint">Q / E alternam seções · ESC retoma a direção</div>
+                                </div>
+                            </div>
 
                         <!-- Options -->
                         <div class="js-content content options-content">
@@ -244,7 +476,7 @@
                                             <td data-i18n="options.language">Idioma</td>
                                             <td>
                                                 <button class="js-language-toggle language-toggle button is-small has-tooltip">
-                                                    <div class="tooltip" data-i18n="options.language.tip">Alterna entre português e inglês</div>
+                                                    <div class="tooltip is-bottom" data-i18n="options.language.tip">Alterna entre português e inglês</div>
                                                     <span>PT-BR</span>
                                                 </button>
                                             </td>
@@ -344,7 +576,7 @@
                                                 <table>
                                                     <tbody>
                                                         <tr>
-                                                            <td><span class="key">WASD</span> <span data-i18n="common.or">ou</span> <span class="key">ARROWS</span></td>
+                                                            <td><span class="key">WASD</span> <span data-i18n="common.or">ou</span> <span class="key" data-i18n="controls.key.arrows">SETAS</span></td>
                                                             <td data-i18n="controls.mk.move">Move around</td>
                                                         </tr>
                                                         <tr>
@@ -352,11 +584,11 @@
                                                             <td data-i18n="controls.mk.boost">Boost</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><span class="key">CTRL LEFT</span> <span data-i18n="common.or">ou</span> <span class="key">B</span></td>
-                                                            <td data-i18n="controls.mk.brake">Brake</td>
+                                                            <td><span class="key" data-i18n="controls.key.ctrlLeft">CTRL ESQ.</span> <span data-i18n="common.or">ou</span> <span class="key">B</span></td>
+                                                            <td data-i18n="controls.mk.brakeSub">Freio / Descer (Submarino)</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><span class="key">SPACE</span></td>
+                                                            <td><span class="key" data-i18n="controls.key.space">ESPAÇO</span></td>
                                                             <td data-i18n="controls.mk.jump">Jump</td>
                                                         </tr>
                                                         <tr>
@@ -368,10 +600,14 @@
                                                             <td data-i18n="controls.mk.map">Map</td>
                                                         </tr>
                                                         <tr>
+                                                            <td><span class="key">F</span></td>
+                                                            <td data-i18n="controls.mk.sonar">Sonar (Submarino)</td>
+                                                        </tr>
+                                                        <tr>
                                                             <td><span class="key">L</span></td>
                                                             <td data-i18n="controls.mk.mute">Mute</td>
                                                         </tr>
-                                                        <tr>
+                                                        <tr class="is-whisper-row">
                                                             <td><span class="key">T</span></td>
                                                             <td data-i18n="controls.mk.whisper">Post a whisper</td>
                                                         </tr>
@@ -380,11 +616,15 @@
                                                             <td data-i18n="controls.mk.respawn">Respawn</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><span class="key">NUM KEYS</span>/<span class="key">NUM PAD</span></td>
+                                                            <td><span class="key">ESC</span></td>
+                                                            <td data-i18n="controls.mk.menu">Menu / Sair</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.numKeys">TECLAS NUM.</span> / <span class="key">NUM PAD</span></td>
                                                             <td data-i18n="controls.mk.hydraulics">Activate hydraulics</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><span class="key">LEFT CLICK (DRAG)</span></td>
+                                                            <td><span class="key" data-i18n="controls.key.leftDrag">CLIQUE ESQ. (ARRASTAR)</span></td>
                                                             <td data-i18n="controls.mk.camera">Move camera</td>
                                                         </tr>
                                                         <tr>
@@ -511,8 +751,13 @@
                             <div class="content-inner">
                                 <div class="title" data-i18n="achievements.title">Conquistas</div>
                                 <div class="js-global-progress global-progress">
-                                    <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
-                                    <span class="js-time time">2h 30min 15s</span>
+                                    <div class="ach-progress-top">
+                                        <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
+                                        <span class="js-time time">2h 30min 15s</span>
+                                    </div>
+                                    <div class="ach-progress-track">
+                                        <span class="js-ach-progress-fill ach-progress-fill"></span>
+                                    </div>
                                 </div>
                                 <div class="rewards-container">
                                     <div class="title" data-i18n="achievements.rewards">Recompensas</div>
@@ -686,28 +931,36 @@
                             <div class="content-inner">
                                 <div class="title" data-i18n="bts.title">Bastidores</div>
 
-                                <h2 class="title" data-i18n="bts.about.title">Sobre esta experiência</h2>
-                                <p class="text" data-i18n-html="bts.about.text">Portfólio e linha do tempo interativa de Victor Neves.</p>
+                                <div class="bts-card">
+                                    <h2 class="title" data-i18n="bts.about.title">Sobre esta experiência</h2>
+                                    <p class="text" data-i18n-html="bts.about.text">Portfólio e linha do tempo interativa de Victor Neves.</p>
+                                </div>
 
-                                <h2 class="title" data-i18n="bts.stack.title">Stack técnica</h2>
-                                <ul class="text">
-                                    <li data-i18n-html="bts.stack.three">Three.js</li>
-                                    <li data-i18n-html="bts.stack.physics">Física ⇒ Rapier3D</li>
-                                    <li data-i18n-html="bts.stack.audio">Áudio ⇒ Howler.js</li>
-                                    <li data-i18n-html="bts.stack.anim">Animações ⇒ GSAP</li>
-                                    <li data-i18n-html="bts.stack.build">Build ⇒ Vite</li>
-                                </ul>
+                                <div class="bts-card">
+                                    <h2 class="title" data-i18n="bts.stack.title">Stack técnica</h2>
+                                    <ul class="text bts-stack-grid">
+                                        <li data-i18n-html="bts.stack.three">Three.js</li>
+                                        <li data-i18n-html="bts.stack.physics">Física ⇒ Rapier3D</li>
+                                        <li data-i18n-html="bts.stack.audio">Áudio ⇒ Howler.js</li>
+                                        <li data-i18n-html="bts.stack.anim">Animações ⇒ GSAP</li>
+                                        <li data-i18n-html="bts.stack.build">Build ⇒ Vite</li>
+                                    </ul>
+                                </div>
 
-                                <h2 class="title" data-i18n="bts.debug.title">Modo debug</h2>
-                                <p class="text" data-i18n-html="bts.debug.text">Adicione #debug ao final da URL.</p>
+                                <div class="bts-card bts-debug-callout">
+                                    <h2 class="title" data-i18n="bts.debug.title">Modo debug</h2>
+                                    <p class="text" data-i18n-html="bts.debug.text">Adicione #debug ao final da URL.</p>
+                                </div>
 
-                                <p class="text text-faded text-align-right">
+                                <p class="text text-faded text-align-right bts-sign">
                                     — Victor Neves
                                 </p>
                             </div>
                         </div>
 
                     </div>
+
+                    </div><!-- /.menu-body -->
 
                 </div>
 
@@ -814,7 +1067,7 @@
                                 </div>
                                 <p data-i18n="contact.lead">Quer tirar uma ideia do papel, melhorar um processo ou falar de dados e transformação digital?</p>
                                 <div class="button-container">
-                                    <a href="https://voaneves.com/#contato" target="_blank" rel="noreferrer" class="button" data-i18n="contact.direct.cta">
+                                    <a href="https://voaneves.com/#contato" target="_blank" rel="noreferrer" class="button is-primary" data-i18n="contact.direct.cta">
                                         Falar com Victor
                                     </a>
                                 </div>
@@ -852,6 +1105,22 @@
                 <div class="js-map-container map-container">
                     <img class="js-texture texture" loading="lazy">
                     <div class="js-player player"></div>
+                    <div class="map-footer">
+                        <div class="js-map-legend map-legend">
+                            <span class="legend-item is-unvisited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.unvisited">Explorar</span></span>
+                            <span class="legend-item is-visited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.visited">Visitado</span></span>
+                            <span class="legend-item is-stunt is-surface-only"><i class="dot"></i><span data-i18n="map.legend.stunts">Acrobacias</span></span>
+                            <span class="legend-item is-underwater is-surface-only"><i class="dot"></i><span data-i18n="map.legend.underwater">Subaquático</span></span>
+                            <span class="legend-item is-capsule is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.capsule">Cápsula</span></span>
+                            <span class="legend-item is-beacon is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.beacon">Retorno</span></span>
+                        </div>
+                        <div class="js-map-inspector map-inspector" aria-live="polite">
+                            <span class="js-map-inspector-dot inspector-dot"></span>
+                            <span class="js-map-inspector-name inspector-name"></span>
+                            <span class="js-map-inspector-cta inspector-cta" data-i18n="map.inspector.go">Teleportar ↵</span>
+                        </div>
+                        <div class="map-hint" data-i18n="map.hint">Clique em qualquer ponto para teleportar</div>
+                    </div>
                 </div>
             </div>
 

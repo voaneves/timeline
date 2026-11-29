@@ -31,8 +31,8 @@ export class PhysicsVehicle
         this.isUnderwater = false
         this.suspensionsHeights = {
             low: 0.88,
-            mid: 1.23,
-            high: 1.63
+            mid: 1.18,
+            high: 1.24
         }
         this.suspensionsStiffness = {
             low: 20,
@@ -96,7 +96,7 @@ export class PhysicsVehicle
             colliders: [
                 { shape: 'cuboid', mass: 2.5, parameters: [ 1.3, 0.4, 0.85 ], position: { x: 0, y: -0.1, z: 0 }, centerOfMass: { x: 0, y: -0.5, z: 0 } }, // Main
                 { shape: 'cuboid', mass: 0, parameters: [ 0.5, 0.15, 0.65 ], position: { x: 0, y: 0.4, z: 0 } }, // Top
-                { shape: 'cuboid', mass: 0, parameters: [ 1.5, 0.5, 0.9 ], position: { x: 0.1, y: -0.2, z: 0 }, category: 'bumper' }, // Bumper
+                { shape: 'cuboid', mass: 0, parameters: [ 1.45, 0.36, 0.88 ], position: { x: 0.1, y: -0.05, z: 0 }, category: 'bumper' }, // Bumper
             ],
             canSleep: false,
             waterGravityMultiplier: 0,
@@ -116,6 +116,7 @@ export class PhysicsVehicle
         this.wheels.inContactCount = 0
         this.wheels.justTouchedCount = 0
         this.wheels.items = []
+        this.lastGroundedTime = 0
 
         // Create wheels
         for(let i = 0; i < 4; i++)
@@ -126,6 +127,8 @@ export class PhysicsVehicle
             wheel.contactPoint = null
             wheel.suspensionLength = null
             wheel.suspensionState = 'low'
+            wheel.currentRestLength = this.suspensionsHeights.low
+            wheel.currentStiffness = this.suspensionsStiffness.low
             wheel.lastTouchTime = this.game.ticker.elapsed
 
             // Default wheel with random parameters
@@ -263,7 +266,7 @@ export class PhysicsVehicle
     setStuck()
     {
         this.stuck = {}
-        this.stuck.durationTest = 3
+        this.stuck.durationTest = 1.8
         this.stuck.durationSaved = 0
         this.stuck.savedItems = []
         this.stuck.distance = 0
@@ -459,6 +462,34 @@ export class PhysicsVehicle
         this.forward.set(1, 0, 0).applyQuaternion(quaternion)
     }
 
+    triggerJumpImpulse()
+    {
+        const body = this.chassis.physical.body
+        const lv = body.linvel()
+        if(lv.y < 0)
+            body.setLinvel({ x: lv.x, y: 0, z: lv.z }, true)
+
+        body.applyImpulse({
+            x: this.upward.x * 0.8 * this.chassis.mass,
+            y: 6.2 * this.chassis.mass,
+            z: this.upward.z * 0.8 * this.chassis.mass,
+        }, true)
+    }
+
+    rescueHop()
+    {
+        const body = this.chassis.physical.body
+        const lv = body.linvel()
+        if(lv.y < 0)
+            body.setLinvel({ x: lv.x, y: 0, z: lv.z }, true)
+
+        body.applyImpulse({
+            x: -this.forward.x * 1.5 * this.chassis.mass,
+            y: 5.5 * this.chassis.mass,
+            z: -this.forward.z * 1.5 * this.chassis.mass,
+        }, true)
+    }
+
     updatePrePhysics()
     {
         if(this.isUnderwater)
@@ -636,12 +667,23 @@ export class PhysicsVehicle
         this.controller.setWheelSteering(0, steer)
         this.controller.setWheelSteering(1, steer)
 
+        const dtSusp = Math.min(0.05, this.game.ticker.deltaScaled || 0.016)
+
         for(let i = 0; i < 4; i++)
         {
+            const wheel = this.wheels.items[i]
+            const state = this.game.player.suspensions[i]
+            const targetRest = this.suspensionsHeights[state]
+            const targetStiff = this.suspensionsStiffness[state]
+            const rate = targetRest > wheel.currentRestLength ? 24 : 10
+            const blend = 1 - Math.exp(-dtSusp * rate)
+            wheel.currentRestLength += (targetRest - wheel.currentRestLength) * blend
+            wheel.currentStiffness += (targetStiff - wheel.currentStiffness) * blend
+
             this.controller.setWheelBrake(i, brake)
             this.controller.setWheelEngineForce(i, engineForce)
-            this.controller.setWheelSuspensionRestLength(i, this.suspensionsHeights[this.game.player.suspensions[i]])
-            this.controller.setWheelSuspensionStiffness(i, this.suspensionsStiffness[this.game.player.suspensions[i]])
+            this.controller.setWheelSuspensionRestLength(i, wheel.currentRestLength)
+            this.controller.setWheelSuspensionStiffness(i, wheel.currentStiffness)
 
             // Ice slip
             const groundObject = this.controller.wheelGroundObject(i)
@@ -739,6 +781,8 @@ export class PhysicsVehicle
 
         this.wheels.inContactCount = inContactCount
         this.wheels.justTouchedCount = justTouchedCount
+        if(inContactCount >= 1)
+            this.lastGroundedTime = this.game.ticker.elapsed
 
         this.stop.test()
         this.upsideDown.test()

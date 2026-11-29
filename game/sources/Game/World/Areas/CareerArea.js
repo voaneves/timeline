@@ -4,6 +4,7 @@ import { color, float, Fn, luminance, max, mix, positionGeometry, step, texture,
 import gsap from 'gsap'
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Area } from './Area.js'
+import timelineChapters from '../../../data/timeline.js'
 
 export class CareerArea extends Area
 {
@@ -23,7 +24,62 @@ export class CareerArea extends Area
         this.setSounds()
         this.setLines()
         this.setYears()
+        this.setEditorialCard()
         this.setAchievement()
+    }
+
+    setEditorialCard()
+    {
+        this.editorialCard = {
+            element: document.querySelector('.js-timeline-card'),
+            activeIndex: -1,
+            visible: false,
+        }
+
+        if(!this.editorialCard.element)
+            return
+
+        this.editorialCard.render = (index) =>
+        {
+            const chapter = timelineChapters[clamp(index, 0, timelineChapters.length - 1)]
+            if(!chapter)
+                return
+
+            const total = timelineChapters.length
+            const dotsHtml = timelineChapters
+                .map((_, i) => `<span class="tl-dot${i === index ? ' is-active' : ''}"></span>`)
+                .join('')
+            const itemsHtml = this.game.i18n.pick(chapter.highlights)
+                .map(text => `<li>${text}</li>`)
+                .join('')
+
+            this.editorialCard.element.style.setProperty('--chapter-accent', chapter.accent)
+            this.editorialCard.element.innerHTML = /* html */`
+                <div class="tl-head">
+                    <span class="tl-period">${chapter.period}</span>
+                    <span class="tl-counter">${this.game.i18n.t('career.chapter', { current: index + 1, total })}</span>
+                </div>
+                <div class="tl-title">${this.game.i18n.pick(chapter.title)}</div>
+                <div class="tl-subtitle">${this.game.i18n.pick(chapter.subtitle)}</div>
+                <ul class="tl-highlights">${itemsHtml}</ul>
+                <div class="tl-foot">
+                    <div class="tl-dots">${dotsHtml}</div>
+                    <span class="tl-hint">${this.game.i18n.t('career.driveHint')}</span>
+                </div>
+            `
+        }
+
+        this.game.i18n.events.on('change', () =>
+        {
+            if(this.editorialCard.visible && this.editorialCard.activeIndex >= 0)
+                this.editorialCard.render(this.editorialCard.activeIndex)
+        })
+
+        this.events.on('boundingOut', () =>
+        {
+            this.editorialCard.visible = false
+            this.editorialCard.element.classList.remove('is-visible')
+        })
     }
 
     setSounds()
@@ -380,6 +436,33 @@ export class CareerArea extends Area
         {
             this.year.current = yearCurrent
             this.year.updateDigits(this.year.current)
+        }
+
+        // Editorial card sync (alinhado diretamente ao ano do display 7 segmentos)
+        if(this.editorialCard?.element)
+        {
+            const anyStoneUp = this.lines.items.some(l => l.isIn)
+
+            if(anyStoneUp && this.isIn)
+            {
+                const y = this.year.current
+                const idx = y <= 2011 ? 0 : y <= 2016 ? 1 : y <= 2018 ? 2 : y <= 2021 ? 3 : y <= 2024 ? 4 : 5
+                if(idx !== this.editorialCard.activeIndex || !this.editorialCard.visible)
+                {
+                    this.editorialCard.activeIndex = idx
+                    this.editorialCard.render(idx)
+                }
+                if(!this.editorialCard.visible)
+                {
+                    this.editorialCard.visible = true
+                    this.editorialCard.element.classList.add('is-visible')
+                }
+            }
+            else if(this.editorialCard.visible)
+            {
+                this.editorialCard.visible = false
+                this.editorialCard.element.classList.remove('is-visible')
+            }
         }
     }
 }

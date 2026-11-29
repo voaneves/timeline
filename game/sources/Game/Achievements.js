@@ -140,7 +140,7 @@ export class Achievements
                         localStorage.setItem('achievementsTimeEnd', this.globalProgress.timeEnd)
                     }
 
-                    this.globalProgress.timeElement.textContent = timeToReadableString(this.globalProgress.timeEnd - this.globalProgress.timeStart)
+                    this.globalProgress.timeElement.textContent = `${this.game.i18n.t('achievements.inTime')}${timeToReadableString(this.globalProgress.timeEnd - this.globalProgress.timeStart)}`
 
                     this.globalProgress.achieved = true
                     this.globalProgress.element.classList.add('is-achieved')
@@ -183,6 +183,7 @@ export class Achievements
             item.element = rewardElement
             item.threshold = Math.round(i / (this.rewards.count - 1) * this.globalProgress.totalCount)
             item.locked = true
+            item.tooltipElement = item.element.querySelector('.js-tooltip')
             item.tooltipTextElement = item.element.querySelector('.js-tooltip strong')
 
             item.element.addEventListener('click', (event) =>
@@ -253,6 +254,8 @@ export class Achievements
         {
             this.rewards.items.forEach(item =>
             {
+                const paintLabel = this.game.i18n.t(`achievements.paint.${item.name}`)
+
                 // Unlock
                 if(this.globalProgress.achievedCount >= item.threshold)
                 {
@@ -260,8 +263,10 @@ export class Achievements
                     {
                         item.locked = false
                         item.element.classList.remove('is-locked')
-                        item.element.classList.remove('has-tooltip')
                     }
+                    item.element.classList.add('has-tooltip')
+                    if(item.tooltipElement)
+                        item.tooltipElement.innerHTML = `<strong>${paintLabel}</strong>`
                 }
                 // Lock
                 else
@@ -277,7 +282,8 @@ export class Achievements
                             this.rewards.set(this.rewards.default.name)
                         }
                     }
-                    item.tooltipTextElement.textContent = item.threshold
+                    if(item.tooltipElement)
+                        item.tooltipElement.innerHTML = `<span>${this.game.i18n.t('achievements.unlockAt.label')}</span> <strong>${item.threshold}</strong>`
 
                     // Current should be locked (shouldn't happen but you never know)
                     if(item === this.rewards.current)
@@ -287,6 +293,11 @@ export class Achievements
                 }
             })
         }
+
+        this.game.i18n.events.on('change', () =>
+        {
+            this.rewards.update()
+        })
     }
 
     setGroups()

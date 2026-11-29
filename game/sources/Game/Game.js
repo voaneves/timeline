@@ -49,6 +49,7 @@ import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
 import { WorldManager } from './WorldManager.js'
+import { Hud } from './Hud.js'
 import { I18n } from './I18n.js'
 
 export class Game
@@ -202,6 +203,7 @@ export class Game
         // this.monitoring = new Monitoring()
         this.world.step(1)
         this.worldManager = new WorldManager()
+        this.hud = new Hud()
         this.overlay = new Overlay()
 
         // Pre-render if quality high

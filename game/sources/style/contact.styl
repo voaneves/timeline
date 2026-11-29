@@ -1,5 +1,24 @@
 .modal.contact
     .content
+        .close
+            top 20px
+            right 20px
+            width 38px
+            height 38px
+            border-radius 10px
+            background linear-gradient(135deg, #ff6b4a, #d93848)
+            border 1px solid rgba(255, 255, 255, 0.45)
+            box-shadow 0 6px 18px rgba(2, 12, 24, 0.45)
+            opacity 0.92
+
+            html:not(.is-mode-touch) &:hover
+                opacity 1
+                transform translateY(-1px)
+
+            .icon
+                width 15px
+                height 15px
+
         > .title
             text-align center
             margin-bottom 2rem
@@ -26,8 +45,9 @@
             margin-bottom 30px
             text-align center
             padding-top 1.7rem
-            border 1px solid #ffceca
+            border 1px solid rgba(104, 225, 253, 0.45)
             border-top none
+            border-radius 0 0 12px 12px
 
             @media only screen and (orientation portrait)
                 width auto
@@ -40,18 +60,17 @@
                 right 0
                 height 0
                 align-items center
-                gap 12px
                 gap 10px
 
                 .line
                     flex 1
                     height 1px
-                    background #ffceca
+                    background rgba(104, 225, 253, 0.45)
 
                 .title
                     flex 1
                     font-size 1.7rem
-                    color #ffceca
+                    color #68e1fd
                     white-space nowrap
                     margin-bottom 0
 
@@ -67,13 +86,22 @@
                 justify-content center
 
                 .button
-                    background #251f2b
+                    background #0a2239
                     opacity 1
-                    color #ffceca
-                    border-color #ffceca
+                    color #8beeff
+                    border-color rgba(104, 225, 253, 0.6)
+
+                    &.is-primary
+                        background linear-gradient(135deg, #22b8b0, #0f6e8c)
+                        border-color rgba(139, 238, 255, 0.85)
+                        color #ffffff
                     
                     html:not(.is-mode-touch) &:hover
                         color #ffffff
                         border-color #ffffff
+                        background #12487a
+
+                    html:not(.is-mode-touch) &.is-primary:hover
+                        background linear-gradient(135deg, #2cd6cd, #1485a8)
 
 

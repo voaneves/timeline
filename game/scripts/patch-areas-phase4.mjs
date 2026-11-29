@@ -13,8 +13,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const areasPath = resolve(root, 'static/areas/areas.glb')
 
 const TAU = Math.PI * 2
-const TARGET_LETTER_HEIGHT = 1.45
-const TARGET_LETTER_DEPTH = 0.46
+const TARGET_LETTER_HEIGHT = 0.90
+const TARGET_LETTER_DEPTH = 0.32
 const IVORY_UV = [ 0.7356, 0.5 ] // swatch #fff2e8 usado nas letras originais (x ~ 94)
 
 const makeLetterShapes = () =>
@@ -353,8 +353,8 @@ for(const child of [ ...landingNode.listChildren() ])
 
 const shapes = makeLetterShapes()
 const phrase = [ 'V', 'I', 'C', 'T', 'O', 'R', ' ', 'N', 'E', 'V', 'E', 'S' ]
-const letterSpacing = 0.22
-const spaceWidth = 0.82
+const letterSpacing = 0.12
+const spaceWidth = 0.44
 
 const builtLetters = phrase.map((ch) =>
 {
@@ -372,7 +372,7 @@ const rotationQuat = [ 0, 0.2164, 0, 0.9763 ]
 const angle = 2 * Math.asin(0.2164)
 const alongX = Math.cos(angle)
 const alongZ = -Math.sin(angle)
-const center = [ -5.211, -2.528, 3.086 ]
+const center = [ -4.65, -2.81, 0.55 ]
 
 let cursor = -totalWidth / 2
 let letterIndex = 0
@@ -409,7 +409,7 @@ for(let i = 0; i < builtLetters.length; i++)
 
     const collider = doc.createNode(`cuboid.letter${suffix}`)
         .setTranslation([ 0, 0, 0 ])
-        .setScale([ item.width, item.height, 0.44 ])
+        .setScale([ item.width, item.height, 0.32 ])
 
     node.addChild(collider)
     landingNode.addChild(node)

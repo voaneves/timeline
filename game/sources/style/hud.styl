@@ -1,0 +1,542 @@
+// ============================================================================
+// AAA 2025/2026 HUD — Tática, Cinética e Imersiva
+// ============================================================================
+
+.aaa-vignette
+    position fixed
+    inset 0
+    z-index 5
+    pointer-events none
+    --boost-fx 0
+    opacity var(--boost-fx)
+    background @css{ radial-gradient(ellipse at center, rgba(10, 30, 52, 0) 56%, rgba(34, 211, 238, 0.22) 86%, rgba(255, 107, 74, 0.34) 100%) }
+    transition opacity 0.12s linear
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &
+        opacity 0 !important
+
+// ----------------------------------------------------------------------------
+// Bússola Tática Superior (Top-Center)
+// ----------------------------------------------------------------------------
+.aaa-compass
+    display none
+    flex-direction column
+    align-items center
+    position fixed
+    top 12px
+    left 50%
+    transform translateX(-50%)
+    z-index 8
+    width @css{ min(440px, calc(100vw - 420px)) }
+    pointer-events none
+    user-select none
+    -webkit-user-select none
+    transition opacity 0.24s ease, transform 0.24s ease
+
+    html.is-started &
+        display flex
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &,
+    html.is-park-arcade &
+        opacity 0
+        transform translateX(-50%) translateY(-18px)
+
+    @media only screen and (max-width 860px)
+        display none !important
+
+    .compass-frame
+        position relative
+        width 100%
+        height 32px
+        overflow hidden
+        border-radius 8px
+        background linear-gradient(180deg, rgba(7, 22, 38, 0.84), rgba(11, 34, 58, 0.68))
+        border 1px solid rgba(104, 225, 253, 0.3)
+        box-shadow 0 8px 24px rgba(2, 12, 24, 0.45)
+        backdrop-filter blur(10px)
+        -webkit-mask-image @css{ linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) }
+        mask-image @css{ linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%) }
+
+    .compass-reticle
+        position absolute
+        top 2px
+        left 50%
+        transform translateX(-50%)
+        width 2px
+        height 10px
+        border-radius 2px
+        background #ffd166
+        box-shadow 0 0 8px #ffd166
+        z-index 3
+
+    .compass-track
+        position absolute
+        top 0
+        left 50%
+        height 100%
+        display flex
+        align-items center
+        will-change transform
+
+    .compass-tick
+        flex 0 0 26px
+        width 26px
+        text-align center
+        font-size 11px
+        font-weight 800
+        letter-spacing 0.04em
+        color rgba(226, 245, 255, 0.68)
+        transform translateX(-50%)
+
+        &.is-major
+            font-size 12px
+            color #ffffff
+
+        &.is-north
+            color #ff6b4a
+            text-shadow 0 0 8px rgba(255, 107, 74, 0.7)
+
+        &.is-pip
+            height 6px
+            position relative
+
+            &::after
+                content ''
+                position absolute
+                left 50%
+                top 50%
+                transform translate(-50%, -50%)
+                width 1px
+                height 6px
+                background rgba(104, 225, 253, 0.32)
+
+    .compass-pois
+        position absolute
+        left 50%
+        bottom 4px
+        height 7px
+        z-index 2
+
+    .compass-poi
+        position absolute
+        top 0
+        left -3.5px
+        width 7px
+        height 7px
+        border-radius 2px
+        transform-origin center
+        border 1px solid rgba(7, 22, 38, 0.85)
+
+    .compass-meta
+        display inline-flex
+        align-items center
+        gap 6px
+        margin-top 4px
+        padding 2px 10px
+        border-radius 999px
+        background rgba(7, 22, 38, 0.78)
+        border 1px solid rgba(104, 225, 253, 0.24)
+        font-size 10px
+        font-weight 800
+        letter-spacing 0.06em
+        font-variant-numeric tabular-nums
+        color #8beeff
+
+    .compass-deg
+        color #ffd166
+
+    .compass-sep
+        opacity 0.45
+
+    .compass-nearest
+        color #e2f5ff
+
+// ----------------------------------------------------------------------------
+// Telemetria de Setor Chanfrada (Top-Left)
+// ----------------------------------------------------------------------------
+.aaa-sector.zone-hud
+    display none
+    align-items stretch
+    gap 0
+    position fixed
+    top 14px
+    left 16px
+    z-index 8
+    padding 0
+    overflow hidden
+    --sector-accent #34cfc4
+    background linear-gradient(145deg, rgba(7, 22, 38, 0.9), rgba(13, 44, 74, 0.82))
+    border 1px solid rgba(104, 225, 253, 0.34)
+    box-shadow 0 12px 32px rgba(2, 12, 24, 0.5)
+    backdrop-filter blur(10px)
+    clip-path @css{ polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)) }
+    color #eef9ff
+    text-align left
+    user-select none
+    -webkit-user-select none
+    transition transform 0.2s ease, opacity 0.2s ease, border-color 0.18s ease
+
+    html.is-started:not(.is-underwater):not(.is-park-arcade) &
+        display flex
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &
+        opacity 0
+        transform translateY(-16px)
+        pointer-events none
+
+    html:not(.is-mode-touch) &:hover
+        transform translateY(-1px)
+        border-color var(--sector-accent)
+
+    .sector-bar
+        width 4px
+        background var(--sector-accent)
+        box-shadow 0 0 14px var(--sector-accent)
+
+    .sector-body
+        padding 7px 14px 8px 12px
+        min-width 196px
+
+    .sector-top
+        display flex
+        align-items center
+        justify-content space-between
+        gap 14px
+        font-size 10px
+        font-weight 800
+        letter-spacing 0.08em
+        text-transform uppercase
+
+    .sector-cycle
+        color #93c5fd
+
+    .sector-progress
+        font-variant-numeric tabular-nums
+        color #ffd166
+
+    .sector-main
+        display flex
+        align-items center
+        gap 7px
+        margin 3px 0 5px
+
+    .zone-dot
+        width 8px
+        height 8px
+        border-radius 2px
+        transform rotate(45deg)
+        background var(--sector-accent)
+        box-shadow 0 0 8px var(--sector-accent)
+        flex-shrink 0
+
+    .zone-name
+        font-size 14px
+        font-weight 900
+        letter-spacing 0.04em
+        text-transform uppercase
+        color #ffffff
+
+    .sector-foot
+        display flex
+        align-items center
+        justify-content space-between
+        gap 10px
+
+    .sector-trophies
+        display flex
+        align-items center
+        gap 5px
+
+    .trophy-pip
+        width 7px
+        height 7px
+        transform rotate(45deg)
+        border 1px solid rgba(255, 209, 102, 0.45)
+        background rgba(255, 255, 255, 0.06)
+        transition background 0.2s, box-shadow 0.2s, border-color 0.2s
+
+        &.is-lit
+            background #ffd166
+            border-color #fff3db
+            box-shadow 0 0 8px rgba(255, 209, 102, 0.9)
+
+    .zone-cta
+        padding 2px 7px
+        border-radius 4px
+        background rgba(104, 225, 253, 0.14)
+        border 1px solid rgba(104, 225, 253, 0.28)
+        color #8beeff
+        font-size 9.5px
+        font-weight 800
+        letter-spacing 0.06em
+        text-transform uppercase
+
+    @media only screen and (max-width 640px)
+        top 10px
+        left 10px
+        max-width @css{ calc(100vw - 76px) }
+
+        .sector-body
+            padding 6px 11px 7px 10px
+            min-width 0
+
+        .zone-name
+            font-size 12.5px
+
+        .zone-cta
+            display none
+
+// ----------------------------------------------------------------------------
+// Rail Direito com Badges de Atalho
+// ----------------------------------------------------------------------------
+.menu-trigger
+.map-trigger
+.audio-trigger
+    .button-inner
+        clip-path @css{ polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%) }
+
+    .key-badge
+        position absolute
+        right -3px
+        bottom -4px
+        z-index 2
+        padding 1px 4px
+        border-radius 4px
+        background #071626
+        border 1px solid rgba(104, 225, 253, 0.55)
+        color #8beeff
+        font-size 8.5px
+        font-weight 900
+        letter-spacing 0.04em
+        line-height 1.15
+        pointer-events none
+        transition opacity 0.18s
+
+        html.is-mode-touch &
+        html.input-filter-menu &,
+        html.input-filter-modal &,
+        html.input-filter-intro &,
+        html.input-filter-cinematic &
+            opacity 0
+
+// ----------------------------------------------------------------------------
+// Velocímetro Cinético SVG + Barra Turbo + Profundidade (Bottom-Right)
+// ----------------------------------------------------------------------------
+.aaa-speedo
+    display none
+    flex-direction column
+    align-items flex-end
+    gap 6px
+    position fixed
+    right 18px
+    bottom 16px
+    z-index 8
+    pointer-events none
+    user-select none
+    -webkit-user-select none
+    --dial-accent #34cfc4
+    transition opacity 0.24s ease, transform 0.24s ease
+
+    html.is-started &
+        display flex
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &
+        opacity 0
+        transform translateY(18px)
+
+    &.is-fast
+        --dial-accent #ffd166
+
+    &.is-boost
+        --dial-accent #ff6b4a
+
+    &.is-air
+        --dial-accent #a855f7
+
+    &.is-sub
+        --dial-accent #38bdf8
+
+    .speedo-row
+        display flex
+        align-items center
+        gap 10px
+
+    .speedo-depth
+        display none
+        flex-direction column
+        align-items center
+        gap 4px
+        padding 8px 6px
+        border-radius 8px
+        background rgba(6, 26, 46, 0.86)
+        border 1px solid rgba(104, 225, 253, 0.35)
+        backdrop-filter blur(8px)
+
+        html.is-underwater &
+            display flex
+
+        .depth-track
+            position relative
+            width 6px
+            height 74px
+            border-radius 999px
+            background rgba(255, 255, 255, 0.1)
+            overflow hidden
+
+        .depth-fill
+            position absolute
+            top 0
+            left 0
+            width 100%
+            height 40%
+            border-radius 999px
+            background linear-gradient(180deg, #68e1fd, #0ea5e9)
+            box-shadow 0 0 8px #38bdf8
+            transition height 0.12s linear
+
+        .depth-val
+            font-size 10px
+            font-weight 800
+            font-variant-numeric tabular-nums
+            color #8beeff
+
+    .speedo-dial
+        position relative
+        width 128px
+        height 122px
+        border-radius 18px
+        background radial-gradient(circle at 50% 48%, rgba(12, 42, 72, 0.84), rgba(6, 20, 36, 0.9))
+        border 1px solid rgba(104, 225, 253, 0.32)
+        box-shadow 0 12px 32px rgba(2, 12, 24, 0.55)
+        backdrop-filter blur(10px)
+        clip-path @css{ polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px) }
+
+    .speedo-svg
+        position absolute
+        top -4px
+        left -6px
+        width 140px
+        height 140px
+        transform rotate(150deg)
+
+        circle
+            fill none
+            stroke-width 8
+            stroke-linecap round
+
+        .arc-bg
+            stroke rgba(255, 255, 255, 0.1)
+
+        .arc-fg
+            stroke var(--dial-accent)
+            filter drop-shadow(0 0 6px var(--dial-accent))
+            transition stroke 0.2s ease
+
+    .speedo-center
+        position absolute
+        inset 0
+        display flex
+        flex-direction column
+        align-items center
+        justify-content center
+        padding-top 6px
+
+    .speedo-state
+        padding 1px 6px
+        border-radius 4px
+        background rgba(255, 255, 255, 0.08)
+        color var(--dial-accent)
+        font-size 8.5px
+        font-weight 900
+        letter-spacing 0.08em
+        text-transform uppercase
+        margin-bottom 1px
+
+    .speedo-val
+        font-size 34px
+        font-weight 900
+        line-height 0.95
+        font-variant-numeric tabular-nums
+        color #ffffff
+        text-shadow 0 2px 12px rgba(0, 0, 0, 0.45)
+
+    .speedo-unit
+        font-size 9.5px
+        font-weight 800
+        letter-spacing 0.12em
+        color #94a3b8
+        margin-top 2px
+
+    .speedo-wheels
+        position absolute
+        bottom 8px
+        left 50%
+        transform translateX(-50%)
+        display flex
+        gap 4px
+
+        html.is-underwater &
+            display none
+
+    .wheel-pip
+        width 10px
+        height 3px
+        border-radius 2px
+        background rgba(255, 255, 255, 0.18)
+        transition background 0.12s, box-shadow 0.12s
+
+        &.is-on
+            background #34cfc4
+            box-shadow 0 0 6px #34cfc4
+
+    .speedo-boost
+        display flex
+        align-items center
+        gap 3px
+        padding 4px 7px
+        border-radius 6px
+        background rgba(6, 20, 36, 0.84)
+        border 1px solid rgba(104, 225, 253, 0.26)
+
+    .boost-seg
+        width 7px
+        height 7px
+        transform skewX(-18deg)
+        border-radius 1px
+        background rgba(255, 255, 255, 0.12)
+        transition background 0.1s, box-shadow 0.1s
+
+        &.is-lit
+            background var(--dial-accent)
+            box-shadow 0 0 6px var(--dial-accent)
+
+    .speedo-keys
+        padding 3px 9px
+        border-radius 999px
+        background rgba(6, 20, 36, 0.76)
+        border 1px solid rgba(104, 225, 253, 0.2)
+        font-size 9.5px
+        font-weight 700
+        letter-spacing 0.04em
+        color #93c5fd
+
+    @media only screen and (max-width 640px)
+        right 10px
+        bottom 10px
+        transform scale(0.8)
+        transform-origin bottom right
+
+        .speedo-keys
+            display none

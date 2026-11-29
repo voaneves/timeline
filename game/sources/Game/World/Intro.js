@@ -27,7 +27,14 @@ export class Intro
         this.label.position.copy(this.center)
         this.label.rotation.reorder('YXZ')
         
-        if(this.game.quality.level === 0)
+        if(this.game.viewport.ratio < 0.85)
+        {
+            this.label.position.x += 0.35
+            this.label.position.z -= 2.2
+            this.label.position.y = 3.6
+            this.label.rotation.y = 0.25
+        }
+        else if(this.game.quality.level === 0)
         {
             this.label.position.x += 3.5
             this.label.position.z -= 1

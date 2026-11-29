@@ -20,6 +20,9 @@ export class Player
         this.boosting = 0
         this.braking = 0
         this.suspensions = ['low', 'low', 'low', 'low']
+        this.jumpState = { active: false, timer: 0, cooldown: 0, duration: 0.16 }
+        this.wasJumpActionActive = false
+        this.honkBounce = { index: -1, timer: 0 }
 
         const respawn = this.game.respawns.getDefault()
 
@@ -267,73 +270,97 @@ export class Player
                 this.honk()
         })
 
-        // Suspensions
-        const suspensionsUpdate = () =>
+        // Suspensions & Jump
+        this.game.inputs.events.on('suspensions', (action) =>
+        {
+            if(action.active && !this.wasJumpActionActive)
+            {
+                this.triggerJump()
+                if(this.game.inputs.mode === Inputs.MODE_TOUCH)
+                    this.game.inputs.nipple.jump()
+            }
+            this.wasJumpActionActive = action.active
+        })
+
+        const hydraulicNames = [
+            'suspensionsFront',
+            'suspensionsBack',
+            'suspensionsRight',
+            'suspensionsLeft',
+            'suspensionsFrontLeft',
+            'suspensionsFrontRight',
+            'suspensionsBackRight',
+            'suspensionsBackLeft',
+        ]
+        const onHydraulicChange = (action) =>
         {
             if(this.state !== Player.STATE_DEFAULT || this.game.worldManager?.isUnderwater)
                 return
 
-            const activeSuspensions = [
-                this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsFront').active || this.game.inputs.actions.get('suspensionsRight').active || this.game.inputs.actions.get('suspensionsFrontRight').active, // front right
-                this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsFront').active || this.game.inputs.actions.get('suspensionsLeft').active || this.game.inputs.actions.get('suspensionsFrontLeft').active, // front left
-                this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsBack').active || this.game.inputs.actions.get('suspensionsRight').active || this.game.inputs.actions.get('suspensionsBackRight').active, // back right
-                this.game.inputs.actions.get('suspensions').active || this.game.inputs.actions.get('suspensionsBack').active || this.game.inputs.actions.get('suspensionsLeft').active || this.game.inputs.actions.get('suspensionsBackLeft').active, // back left
-            ]
-
-            const activeState = this.game.inputs.actions.get('suspensions').active ? 'high' : 'mid' // high = jump, mid = lowride
-
-            for(let i = 0; i < 4; i++)
-                this.suspensions[i] = activeSuspensions[i] ? activeState : 'low'
-
-            const activeCount = activeSuspensions[0] + activeSuspensions[1] + activeSuspensions[2] + activeSuspensions[3]
-            
-
-            if(activeCount)
+            if(action.active)
             {
-                // Sound
-                this.sounds.suspensions.play(activeCount)
-
-                // Not a jump => Achievement
-                if(!this.game.inputs.actions.get('suspensions').active)
-                    this.game.achievements.addProgress('suspensions')
+                this.sounds.suspensions.play(2)
+                this.game.achievements.addProgress('suspensions')
             }
-                
         }
-
-        this.game.inputs.events.on('suspensions', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsFront', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsBack', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsRight', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsLeft', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsFrontLeft', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsFrontRight', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsBackRight', suspensionsUpdate)
-        this.game.inputs.events.on('suspensionsBackLeft', suspensionsUpdate)
-
-        this.game.inputs.events.on('suspensions', () =>
-        {
-            if(this.game.inputs.mode === Inputs.MODE_TOUCH)
-                this.game.inputs.nipple.jump()
-        })
+        for(const name of hydraulicNames)
+            this.game.inputs.events.on(name, onHydraulicChange)
 
         // Nipple tap jump
-        let nippleJumpTimeout = null
         this.game.inputs.nipple.events.on('tap', () =>
         {
             this.game.inputs.nipple.jump()
-
-            for(let i = 0; i < 4; i++)
-                this.suspensions[i] = 'high'
-
-            if(nippleJumpTimeout)
-                clearTimeout(nippleJumpTimeout)
-            
-            nippleJumpTimeout = setTimeout(() =>
-            {
-                for(let i = 0; i < 4; i++)
-                    this.suspensions[i] = 'low'
-            }, 200)
+            this.triggerJump()
         })
+
+        window.addEventListener('blur', () =>
+        {
+            this.jumpState.active = false
+            this.wasJumpActionActive = false
+            this.honkBounce.timer = 0
+            this.suspensions.fill('low')
+        })
+    }
+
+    triggerJump()
+    {
+        if(this.state !== Player.STATE_DEFAULT || this.game.worldManager?.isUnderwater)
+            return
+
+        const pv = this.game.physicalVehicle
+        if(pv.upsideDown.active || pv.upward.y < 0.55)
+        {
+            if(this.jumpState.cooldown <= 0)
+            {
+                this.jumpState.cooldown = 0.45
+                pv.flip.jump()
+                this.sounds.suspensions.play(4)
+            }
+            return
+        }
+
+        if(pv.stuck.active)
+        {
+            if(this.jumpState.cooldown <= 0)
+            {
+                this.jumpState.active = true
+                this.jumpState.timer = 0
+                this.jumpState.cooldown = 0.45
+                pv.rescueHop()
+                this.sounds.suspensions.play(4)
+            }
+            return
+        }
+
+        const groundedRecently = pv.wheels.inContactCount >= 1 || (this.game.ticker.elapsed - pv.lastGroundedTime) <= 0.15
+        if(this.jumpState.cooldown <= 0 && groundedRecently)
+        {
+            this.jumpState.active = true
+            this.jumpState.timer = 0
+            this.jumpState.cooldown = 0.45
+            pv.triggerJumpImpulse()
+            this.sounds.suspensions.play(4)
+        }
     }
 
     setDistanceDriven()
@@ -355,7 +382,7 @@ export class Player
     setUnstuck()
     {
         this.unstuck = {}
-        this.unstuck.duration = 3
+        this.unstuck.duration = 1.6
         this.unstuck.delay = null
 
         this.game.physicalVehicle.events.on('rightSideUp', () =>
@@ -535,18 +562,8 @@ export class Player
 
     honk()
     {
-        // Suspensions
-        const randomWheelIndex = Math.floor(Math.random() * 4)
-        const previousState = this.suspensions[randomWheelIndex]
-        this.suspensions[ randomWheelIndex ] = 'mid'
-
-        gsap.delayedCall(0.15, () =>
-        {
-            if(this.suspensions[ randomWheelIndex ] === 'mid')
-            {
-                this.suspensions[ randomWheelIndex ] = previousState
-            }
-        })
+        this.honkBounce.index = Math.floor(Math.random() * 4)
+        this.honkBounce.timer = 0.15
 
         // Achievement
         this.game.achievements.addProgress('honk')
@@ -554,6 +571,42 @@ export class Player
 
     updatePrePhysics()
     {
+        const dt = Math.min(0.05, this.game.ticker.delta || 0.016)
+        this.jumpState.cooldown = Math.max(0, this.jumpState.cooldown - dt)
+        if(this.jumpState.active)
+        {
+            this.jumpState.timer += dt
+            if(this.jumpState.timer >= this.jumpState.duration)
+                this.jumpState.active = false
+        }
+        if(this.honkBounce.timer > 0)
+            this.honkBounce.timer = Math.max(0, this.honkBounce.timer - dt)
+
+        if(this.state !== Player.STATE_DEFAULT || this.game.worldManager?.isUnderwater)
+        {
+            this.jumpState.active = false
+            this.wasJumpActionActive = false
+            this.suspensions.fill('low')
+        }
+        else if(this.jumpState.active)
+        {
+            this.suspensions.fill('high')
+        }
+        else
+        {
+            const acts = this.game.inputs.actions
+            const activeSuspensions = [
+                acts.get('suspensionsFront').active || acts.get('suspensionsRight').active || acts.get('suspensionsFrontRight').active,
+                acts.get('suspensionsFront').active || acts.get('suspensionsLeft').active || acts.get('suspensionsFrontLeft').active,
+                acts.get('suspensionsBack').active || acts.get('suspensionsRight').active || acts.get('suspensionsBackRight').active,
+                acts.get('suspensionsBack').active || acts.get('suspensionsLeft').active || acts.get('suspensionsBackLeft').active,
+            ]
+            for(let i = 0; i < 4; i++)
+                this.suspensions[i] = activeSuspensions[i] ? 'mid' : 'low'
+            if(this.honkBounce.timer > 0 && this.honkBounce.index >= 0 && this.suspensions[this.honkBounce.index] === 'low')
+                this.suspensions[this.honkBounce.index] = 'mid'
+        }
+
         this.accelerating = 0
         this.steering = 0
         this.boosting = 0

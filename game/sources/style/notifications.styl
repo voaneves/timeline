@@ -6,7 +6,7 @@
         --max-width @css{ min(350px, calc(100% - 88px)) }
 
     position absolute
-    top 20px
+    top 66px
     left calc(50% - var(--max-width) / 2)
     right 0
     width var(--max-width)
@@ -21,7 +21,12 @@
         position relative
         width 100%
         padding 12px 20px 15px 15px
-        background radial-gradient(ellipse at top left, #251f2b, #1d1721)
+        border-radius 12px
+        overflow hidden
+        background linear-gradient(150deg, rgba(10, 30, 52, 0.94), rgba(14, 46, 78, 0.9))
+        border 1px solid rgba(104, 225, 253, 0.35)
+        box-shadow 0 12px 30px rgba(2, 12, 24, 0.5)
+        backdrop-filter blur(8px)
         font-size 16px
         cursor pointer
         -webkit-user-select none
@@ -49,7 +54,7 @@
             left 0
             width 100%
             height 2px
-            background #ffceca
+            background #68e1fd
             transform-origin 100% 0
             will-change transform
 

@@ -4,5 +4,5 @@ export default [
     { name: 'GitHub', url: 'https://github.com/voaneves', align: 'right' },
     { name: 'LinkedIn', url: 'https://linkedin.com/in/voaneves', align: 'right' },
     { name: 'YouTube', url: 'https://youtube.com/c/voaneves', align: 'left' },
-    { name: 'Timeline 2D', url: 'https://voaneves.github.io/timeline/', align: 'left' },
+    { name: 'Repositório', url: 'https://github.com/voaneves/timeline', align: 'left' },
 ]

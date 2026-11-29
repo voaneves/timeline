@@ -11,6 +11,14 @@ export class Map
         this.initiated = false
         this.modal = this.game.modals.items.get('map')
         this.element = this.modal.element.querySelector('.js-map-container')
+        this.footerElement = this.element.querySelector('.map-footer')
+        this.inspector = {
+            element: this.element.querySelector('.js-map-inspector'),
+            dot: this.element.querySelector('.js-map-inspector-dot'),
+            name: this.element.querySelector('.js-map-inspector-name'),
+            cta: this.element.querySelector('.js-map-inspector-cta'),
+        }
+        this.activeItem = null
 
         this.setTrigger()
         this.setInputs()
@@ -24,6 +32,30 @@ export class Map
 
             this.texture.update()
             this.updateProgress()
+            this.clearHighlighted()
+
+            requestAnimationFrame(() =>
+            {
+                this.layoutLabels()
+                requestAnimationFrame(() => this.layoutLabels())
+            })
+        })
+
+        this.modal.events.on('close', () =>
+        {
+            this.clearHighlighted()
+        })
+
+        this.game.viewport.events.on('change', () =>
+        {
+            if(this.initiated && this.modal.isOpen)
+                this.layoutLabels()
+        })
+
+        this.game.viewport.events.on('throttleChange', () =>
+        {
+            if(this.initiated && this.modal.isOpen)
+                this.layoutLabels()
         })
     }
 
@@ -46,6 +78,8 @@ export class Map
                 null,
                 `area-${id}`
             )
+
+            this.game.hud?.refreshMeta?.()
 
             if(this.initiated)
                 this.updateProgress()
@@ -74,12 +108,12 @@ export class Map
             { key: 'map.achievements', respawnName: 'achievements', offset: { x: 0, y: -0.01 } },
             { key: 'map.altar', respawnName: 'altar', offset: { x: 0, y: -0.02 } },
             { key: 'map.career', respawnName: 'career', offset: { x: 0, y: -0.03 } },
-            { key: 'map.circuit', respawnName: 'circuit', offset: { x: 0, y: 0 } },
-            { key: 'map.lab', respawnName: 'lab', offset: { x: -0.01, y: 0 } },
+            { key: 'map.circuit', respawnName: 'circuit', offset: { x: -0.02, y: -0.02 } },
+            { key: 'map.lab', respawnName: 'lab', offset: { x: -0.02, y: 0.01 } },
             { key: 'map.landing', respawnName: 'landing', offset: { x: 0.02, y: 0 } },
-            { key: 'map.projects', respawnName: 'projects', offset: { x: 0, y: -0.01 } },
+            { key: 'map.projects', respawnName: 'projects', offset: { x: 0, y: -0.01 }, labelClass: 'is-label-below' },
             { key: 'map.social', respawnName: 'social', offset: { x: 0, y: -0.02 } },
-            { key: 'map.timeMachine', respawnName: 'timeMachine', offset: { x: 0, y: 0 } },
+            { key: 'map.timeMachine', respawnName: 'timeMachine', offset: { x: 0, y: 0 }, labelClass: 'is-label-below' },
         ]
 
         for(const item of this.locations.items)
@@ -97,21 +131,18 @@ export class Map
 
             const element = document.createElement('div')
             element.classList.add('location')
+            if(item.labelClass)
+                element.classList.add(item.labelClass)
             element.innerHTML = html
             element.style.left = `${(mapPosition.x + item.offset.x)* 100}%`
             element.style.top = `${(mapPosition.y + item.offset.y)* 100}%`
             element.style.zIndex = Math.round(mapPosition.y * 1000)
-            
+
             this.element.append(element)
             item.element = element
+            item.type = 'area'
 
-            const nameElement = element.querySelector('.name')
-            this.game.i18n.events.on('change', () =>
-            {
-                nameElement.innerHTML = this.game.i18n.t(item.key)
-            })
-
-            element.addEventListener('click', () =>
+            this.bindLocationEvents(item, () =>
             {
                 if(this.game.worldManager?.isUnderwater)
                     this.game.worldManager.exitUnderwater(item.respawnName)
@@ -122,29 +153,45 @@ export class Map
                         this.game.view.focusPoint.isTracking = true
                     })
                 }
-                this.game.modals.close()
             })
         }
 
-        // Pins especiais de transicao entre reinos e capsulas subaquaticas
+        // Pins especiais de transicao entre reinos, arena acrobatica e capsulas subaquaticas
         this.specialLocations = [
+            {
+                key: 'map.stunts',
+                realm: 'surface',
+                type: 'stunt',
+                className: 'is-stunt-pin is-label-below',
+                position: new THREE.Vector3(44, 0, 14),
+                onClick: () =>
+                {
+                    if(this.game.worldManager?.isUnderwater)
+                        this.game.worldManager.exitUnderwater()
+                    this.game.physicalVehicle.moveTo(new THREE.Vector3(24.5, 2.2, 10), Math.PI * 0.5)
+                    this.game.view.focusPoint.isTracking = true
+                }
+            },
             {
                 key: 'map.underwater',
                 realm: 'surface',
-                className: 'is-underwater-pin',
+                type: 'underwater',
+                className: 'is-underwater-pin is-label-right',
                 position: new THREE.Vector3(-74.5, 0, 58.5),
                 onClick: () => this.game.worldManager?.enterUnderwater()
             },
             {
                 key: 'map.surfaceBeacon',
                 realm: 'underwater',
-                className: 'is-surface-pin',
+                type: 'surface',
+                className: 'is-surface-pin is-label-below',
                 position: new THREE.Vector3(0, 0, 24),
                 onClick: () => this.game.worldManager?.exitUnderwater()
             },
             {
                 key: 'underwater.capsule.gitops.title',
                 realm: 'underwater',
+                type: 'underwater',
                 className: 'is-underwater-pin',
                 position: new THREE.Vector3(-32, 0, -10),
                 onClick: () =>
@@ -156,7 +203,8 @@ export class Map
             {
                 key: 'underwater.capsule.data.title',
                 realm: 'underwater',
-                className: 'is-underwater-pin',
+                type: 'underwater',
+                className: 'is-underwater-pin is-label-below',
                 position: new THREE.Vector3(32, 0, -12),
                 onClick: () =>
                 {
@@ -167,6 +215,7 @@ export class Map
             {
                 key: 'underwater.capsule.webgpu.title',
                 realm: 'underwater',
+                type: 'underwater',
                 className: 'is-underwater-pin',
                 position: new THREE.Vector3(-28, 0, -48),
                 onClick: () =>
@@ -178,6 +227,7 @@ export class Map
             {
                 key: 'underwater.capsule.oss.title',
                 realm: 'underwater',
+                type: 'underwater',
                 className: 'is-underwater-pin',
                 position: new THREE.Vector3(28, 0, -48),
                 onClick: () =>
@@ -198,7 +248,7 @@ export class Map
                 </div>
             `
             const element = document.createElement('div')
-            element.classList.add('location', item.className)
+            element.classList.add('location', ...item.className.split(/\s+/).filter(Boolean))
             element.innerHTML = html
             element.style.left = `${mapPosition.x * 100}%`
             element.style.top = `${mapPosition.y * 100}%`
@@ -207,17 +257,377 @@ export class Map
             this.element.append(element)
             item.element = element
 
-            const nameElement = element.querySelector('.name')
-            this.game.i18n.events.on('change', () =>
-            {
-                nameElement.innerHTML = this.game.i18n.t(item.key)
-            })
+            this.bindLocationEvents(item, () => item.onClick())
+        }
+    }
 
-            element.addEventListener('click', () =>
+    plainTitle(raw)
+    {
+        return String(raw || '').replace(/<br\s*\/?>\s*/gi, ' ').replace(/\s+/g, ' ').trim()
+    }
+
+    bindLocationEvents(item, onActivate)
+    {
+        const element = item.element
+        const nameElement = element.querySelector('.name')
+
+        element.setAttribute('tabindex', '0')
+        element.setAttribute('role', 'button')
+
+        const syncText = () =>
+        {
+            const raw = this.game.i18n.t(item.key)
+            nameElement.innerHTML = raw
+            element.setAttribute('aria-label', this.plainTitle(raw))
+            if(this.activeItem === item)
+                this.updateInspector(item)
+        }
+
+        syncText()
+
+        this.game.i18n.events.on('change', () =>
+        {
+            syncText()
+            if(this.initiated && this.modal.isOpen)
+                requestAnimationFrame(() => this.layoutLabels())
+        })
+
+        const trigger = () =>
+        {
+            this.clearHighlighted()
+            onActivate()
+            this.game.modals.close()
+        }
+
+        element.addEventListener('click', trigger)
+        element.addEventListener('keydown', (event) =>
+        {
+            if(event.key === 'Enter' || event.key === ' ')
             {
-                item.onClick()
-                this.game.modals.close()
-            })
+                event.preventDefault()
+                trigger()
+            }
+        })
+        element.addEventListener('mouseenter', () => this.setHighlighted(item))
+        element.addEventListener('focus', () => this.setHighlighted(item))
+        element.addEventListener('mouseleave', () => this.clearHighlighted(item))
+        element.addEventListener('blur', () => this.clearHighlighted(item))
+    }
+
+    setHighlighted(item)
+    {
+        if(this.activeItem && this.activeItem !== item)
+            this.activeItem.element.classList.remove('is-highlighted')
+
+        this.activeItem = item
+        item.element.classList.add('is-highlighted')
+        this.element.classList.add('has-active-pin')
+        this.updateInspector(item)
+    }
+
+    clearHighlighted(item = null)
+    {
+        if(item && this.activeItem !== item)
+            return
+
+        if(this.activeItem)
+            this.activeItem.element.classList.remove('is-highlighted')
+
+        this.activeItem = null
+        this.element.classList.remove('has-active-pin')
+        if(this.inspector?.element)
+            this.inspector.element.classList.remove('is-visible')
+    }
+
+    updateInspector(item)
+    {
+        if(!this.inspector?.element || !item)
+            return
+
+        const title = this.plainTitle(this.game.i18n.t(item.key))
+        const ctaKey = item.key === 'map.underwater'
+            ? 'map.inspector.dive'
+            : (item.key === 'map.surfaceBeacon' ? 'map.inspector.surface' : 'map.inspector.go')
+
+        this.inspector.name.textContent = title
+        this.inspector.cta.textContent = this.game.i18n.t(ctaKey)
+
+        const dot = this.inspector.dot
+        dot.classList.remove('is-visited', 'is-stunt', 'is-underwater', 'is-surface')
+        if(item.type === 'stunt')
+            dot.classList.add('is-stunt')
+        else if(item.type === 'underwater')
+            dot.classList.add('is-underwater')
+        else if(item.type === 'surface')
+            dot.classList.add('is-surface')
+        else if(item.element.classList.contains('is-visited'))
+            dot.classList.add('is-visited')
+
+        this.inspector.element.classList.add('is-visible')
+    }
+
+    layoutLabels()
+    {
+        if(!this.initiated || !this.modal.isOpen)
+            return
+
+        const containerRect = this.element.getBoundingClientRect()
+        if(containerRect.width < 20 || containerRect.height < 20)
+            return
+
+        const padX = containerRect.width < 460 ? 8 : 12
+        const discoveredRect = this.progress?.element?.getBoundingClientRect()
+        const footerRect = this.footerElement?.getBoundingClientRect()
+        const safeTop = discoveredRect && discoveredRect.height > 0
+            ? Math.max(8, (discoveredRect.bottom - containerRect.top) + 6)
+            : 44
+        const safeBottom = footerRect && footerRect.height > 0
+            ? Math.min(containerRect.height - 8, (footerRect.top - containerRect.top) - 6)
+            : containerRect.height - 56
+
+        const visibleItems = [
+            ...this.locations.items,
+            ...this.specialLocations
+        ].filter((item) => item.element && item.element.style.display !== 'none')
+
+        // Reset offsets & auto flip classes before measuring clean baseline rects
+        for(const item of visibleItems)
+        {
+            const el = item.element
+            const nc = el.querySelector('.name-container')
+            el.classList.remove('is-auto-below', 'is-auto-above')
+            nc.style.setProperty('--label-shift-x', '0px')
+            nc.style.setProperty('--label-shift-y', '0px')
+        }
+
+        const measureBox = (item) =>
+        {
+            const el = item.element
+            const nc = el.querySelector('.name-container')
+            const nameEl = el.querySelector('.name')
+            const rect = nameEl.getBoundingClientRect()
+            const elRect = el.getBoundingClientRect()
+            const w = rect.width
+            const h = rect.height
+            const hoverPadX = Math.ceil(w * 0.05) + 4
+            const hoverPadY = Math.ceil(h * 0.05) + 3
+            return {
+                item,
+                el,
+                nc,
+                isRight: el.classList.contains('is-label-right'),
+                isBelow: (el.classList.contains('is-label-below') || el.classList.contains('is-auto-below')) && !el.classList.contains('is-auto-above'),
+                pinX: elRect.left - containerRect.left + elRect.width * 0.5,
+                pinY: elRect.top - containerRect.top + elRect.height * 0.5,
+                left: rect.left - containerRect.left,
+                top: rect.top - containerRect.top,
+                w,
+                h,
+                hoverPadX,
+                hoverPadY,
+                shiftX: 0,
+                shiftY: 0,
+            }
+        }
+
+        const clampBox = (box) =>
+        {
+            const minLeft = padX + box.hoverPadX
+            const maxRight = containerRect.width - padX - box.hoverPadX
+            const curLeft = box.left + box.shiftX
+            const curRight = curLeft + box.w
+            if(curLeft < minLeft)
+                box.shiftX += (minLeft - curLeft)
+            else if(curRight > maxRight)
+                box.shiftX -= (curRight - maxRight)
+
+            const minTop = safeTop + box.hoverPadY
+            const maxBottom = safeBottom - box.hoverPadY
+            const curTop = box.top + box.shiftY
+            const curBottom = curTop + box.h
+            if(curTop < minTop)
+                box.shiftY += (minTop - curTop)
+            else if(curBottom > maxBottom)
+                box.shiftY -= (curBottom - maxBottom)
+        }
+
+        const flipVertical = (box) =>
+        {
+            if(box.isRight)
+                return false
+
+            const nextBelow = !box.isBelow
+            box.el.classList.toggle('is-auto-below', nextBelow && !box.el.classList.contains('is-label-below'))
+            box.el.classList.toggle('is-auto-above', !nextBelow && box.el.classList.contains('is-label-below'))
+
+            // Also handle default above pins flipped below or vice versa
+            if(box.el.classList.contains('is-label-below') && !nextBelow)
+            {
+                box.el.classList.add('is-auto-above')
+                box.el.classList.remove('is-auto-below')
+            }
+            else if(!box.el.classList.contains('is-label-below') && nextBelow)
+            {
+                box.el.classList.add('is-auto-below')
+                box.el.classList.remove('is-auto-above')
+            }
+            else
+            {
+                box.el.classList.remove('is-auto-below', 'is-auto-above')
+            }
+
+            box.nc.style.setProperty('--label-shift-x', '0px')
+            box.nc.style.setProperty('--label-shift-y', '0px')
+            const updated = measureBox(box.item)
+            Object.assign(box, updated)
+            clampBox(box)
+            return true
+        }
+
+        // Pass 1: initial measure, edge flip & strict safe clamping
+        const boxes = visibleItems.map(measureBox)
+        for(const box of boxes)
+        {
+            if(!box.isRight)
+            {
+                const topClipped = !box.isBelow && (box.top - box.hoverPadY < safeTop)
+                const botClipped = box.isBelow && (box.top + box.h + box.hoverPadY > safeBottom)
+                if(topClipped || botClipped)
+                    flipVertical(box)
+            }
+            clampBox(box)
+        }
+
+        // Pass 2: collision resolution between visible labels
+        boxes.sort((a, b) => (a.pinY - b.pinY) || (a.pinX - b.pinX))
+        const gapX = 4
+        const gapY = 3
+
+        const getOverlap = (a, b) =>
+        {
+            const aL = a.left + a.shiftX - gapX
+            const aR = a.left + a.shiftX + a.w + gapX
+            const aT = a.top + a.shiftY - gapY
+            const aB = a.top + a.shiftY + a.h + gapY
+
+            const bL = b.left + b.shiftX - gapX
+            const bR = b.left + b.shiftX + b.w + gapX
+            const bT = b.top + b.shiftY - gapY
+            const bB = b.top + b.shiftY + b.h + gapY
+
+            const ox = Math.min(aR, bR) - Math.max(aL, bL)
+            const oy = Math.min(aB, bB) - Math.max(aT, bT)
+            return ox > 0 && oy > 0 ? { ox, oy, area: ox * oy } : null
+        }
+
+        const totalOverlapArea = (target) =>
+        {
+            let total = 0
+            for(const other of boxes)
+            {
+                if(other === target) continue
+                const pairOv = getOverlap(target, other)
+                if(pairOv) total += pairOv.area
+            }
+            return total
+        }
+
+        for(let pass = 0; pass < 6; pass++)
+        {
+            for(let i = 0; i < boxes.length; i++)
+            {
+                for(let j = i + 1; j < boxes.length; j++)
+                {
+                    const a = boxes[i]
+                    const b = boxes[j]
+                    let ov = getOverlap(a, b)
+                    if(!ov)
+                        continue
+
+                    const tryFlip = (target) =>
+                    {
+                        if(target.isRight)
+                            return false
+                        const prevTotal = totalOverlapArea(target)
+                        const snapshot = {
+                            left: target.left,
+                            top: target.top,
+                            w: target.w,
+                            h: target.h,
+                            isBelow: target.isBelow,
+                            shiftX: target.shiftX,
+                            shiftY: target.shiftY,
+                            hadBelow: target.el.classList.contains('is-auto-below'),
+                            hadAbove: target.el.classList.contains('is-auto-above'),
+                        }
+                        flipVertical(target)
+                        const flippedWithinSafe = (target.top - target.hoverPadY >= safeTop) && (target.top + target.h + target.hoverPadY <= safeBottom)
+                        const nextTotal = flippedWithinSafe ? totalOverlapArea(target) : prevTotal
+                        if(flippedWithinSafe && nextTotal < prevTotal)
+                        {
+                            ov = getOverlap(a, b)
+                            return true
+                        }
+                        target.el.classList.toggle('is-auto-below', snapshot.hadBelow)
+                        target.el.classList.toggle('is-auto-above', snapshot.hadAbove)
+                        target.left = snapshot.left
+                        target.top = snapshot.top
+                        target.w = snapshot.w
+                        target.h = snapshot.h
+                        target.isBelow = snapshot.isBelow
+                        target.shiftX = snapshot.shiftX
+                        target.shiftY = snapshot.shiftY
+                        return false
+                    }
+
+                    if(tryFlip(b) && !ov)
+                        continue
+                    if(ov && tryFlip(a) && !ov)
+                        continue
+
+                    // Separate horizontally or vertically within clamped bounds (transfer residual to sibling if wall-blocked)
+                    if(ov.ox <= ov.oy * 2.2)
+                    {
+                        const aCx = a.left + a.shiftX + a.w * 0.5
+                        const bCx = b.left + b.shiftX + b.w * 0.5
+                        const dir = aCx <= bCx ? -1 : 1
+                        const push = ov.ox * 0.52 + 1.5
+                        const prevA = a.shiftX
+                        const prevB = b.shiftX
+                        a.shiftX += dir * push
+                        b.shiftX -= dir * push
+                        clampBox(a)
+                        clampBox(b)
+                        const remA = push - Math.abs(a.shiftX - prevA)
+                        const remB = push - Math.abs(b.shiftX - prevB)
+                        if(remA > 0.5) { b.shiftX -= dir * remA; clampBox(b) }
+                        if(remB > 0.5) { a.shiftX += dir * remB; clampBox(a) }
+                    }
+                    else
+                    {
+                        const aCy = a.top + a.shiftY + a.h * 0.5
+                        const bCy = b.top + b.shiftY + b.h * 0.5
+                        const dir = aCy <= bCy ? -1 : 1
+                        const push = ov.oy * 0.52 + 1.5
+                        const prevA = a.shiftY
+                        const prevB = b.shiftY
+                        a.shiftY += dir * push
+                        b.shiftY -= dir * push
+                        clampBox(a)
+                        clampBox(b)
+                        const remA = push - Math.abs(a.shiftY - prevA)
+                        const remB = push - Math.abs(b.shiftY - prevB)
+                        if(remA > 0.5) { b.shiftY -= dir * remA; clampBox(b) }
+                        if(remB > 0.5) { a.shiftY += dir * remB; clampBox(a) }
+                    }
+                }
+            }
+        }
+
+        for(const box of boxes)
+        {
+            box.nc.style.setProperty('--label-shift-x', `${Math.round(box.shiftX)}px`)
+            box.nc.style.setProperty('--label-shift-y', `${Math.round(box.shiftY)}px`)
         }
     }
     
@@ -258,11 +668,24 @@ export class Map
         const visited = group && group.progress instanceof Set ? group.progress : new Set()
         // Conquista conta 13 areas (inclui a cabine escondida, sem pin); o mapa mostra so as com pin
         const count = this.locations.items.filter(item => visited.has(item.respawnName)).length
+        let parkCount = 0
+        try
+        {
+            const raw = localStorage.getItem('vn_park_trophies_v1')
+            const list = raw ? JSON.parse(raw) : []
+            if(Array.isArray(list))
+                parkCount = list.length
+        }
+        catch(e) {}
 
-        this.progress.element.textContent = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
+        const areasText = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
+        const trophiesText = this.game.i18n.t('map.parkTrophies', { count: parkCount })
+        this.progress.element.textContent = `${areasText} · ${trophiesText}`
 
         for(const item of this.locations.items)
             item.element.classList.toggle('is-visited', visited.has(item.respawnName))
+
+        this.game.hud?.refreshMeta?.()
     }
 
     setPlayer()

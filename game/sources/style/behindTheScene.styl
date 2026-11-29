@@ -1,9 +1,55 @@
 .behindTheScene-content
+    .bts-card
+        padding 13px 16px
+        margin-bottom 12px
+        border-radius 10px
+        background rgba(11, 36, 62, 0.56)
+        border 1px solid rgba(104, 225, 253, 0.24)
+
+    .bts-debug-callout
+        background rgba(14, 48, 78, 0.72)
+        border-color rgba(104, 225, 253, 0.45)
+        border-left 3px solid #68e1fd
+
+    h2.title
+        font-size 0.95rem !important
+        letter-spacing 0.08em
+        color #68e1fd !important
+        margin-bottom 0.45em !important
+
     p.text
-        margin-bottom 1em
+        font-size 0.86rem
+        line-height 1.5
+        color #d6ebfc
+        margin-bottom 0
 
         a
-            font-weight 700
+            font-weight 800
+            color #8beeff
 
-    h2
-        font-size 2rem
+    ul.bts-stack-grid
+        display grid
+        grid-template-columns repeat(2, 1fr)
+        gap 8px
+        list-style none
+        padding-left 0
+        margin-bottom 0
+
+        @media only screen and (max-width 520px)
+            grid-template-columns 1fr
+
+        li
+            padding 8px 10px
+            border-radius 8px
+            background rgba(7, 22, 38, 0.65)
+            border 1px solid rgba(104, 225, 253, 0.2)
+            font-size 0.8rem
+            color #e2f5ff
+
+            a
+                font-weight 800
+                color #68e1fd
+
+    .bts-sign
+        margin-top 10px
+        font-size 0.82rem

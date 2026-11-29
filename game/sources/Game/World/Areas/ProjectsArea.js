@@ -171,6 +171,32 @@ export class ProjectsArea extends Area
             if(this.state === ProjectsArea.STATE_OPEN)
                 this.close()
         })
+
+        // Desktop cinematic bar controls
+        const cinBar = document.querySelector('.js-cinematic-bar')
+        if(cinBar)
+        {
+            cinBar.querySelector('.js-cin-prev')?.addEventListener('click', () =>
+            {
+                if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
+                    this.previous()
+            })
+            cinBar.querySelector('.js-cin-next')?.addEventListener('click', () =>
+            {
+                if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
+                    this.next()
+            })
+            cinBar.querySelector('.js-cin-open')?.addEventListener('click', () =>
+            {
+                if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
+                    this.url.open()
+            })
+            cinBar.querySelector('.js-cin-close')?.addEventListener('click', () =>
+            {
+                if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
+                    this.close()
+            })
+        }
     }
 
     setCinematic()

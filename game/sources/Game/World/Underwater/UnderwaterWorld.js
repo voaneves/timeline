@@ -77,8 +77,17 @@ export class UnderwaterWorld
         this.hud = {
             statusEl: document.querySelector('.js-uw-status'),
             metaEl: document.querySelector('.js-uw-meta'),
+            sonarBtn: document.querySelector('.js-uw-sonar-btn'),
             lastStatus: '',
             lastMeta: '',
+        }
+        if(this.hud.sonarBtn)
+        {
+            this.hud.sonarBtn.addEventListener('click', (e) =>
+            {
+                e.stopPropagation()
+                this.triggerSonar()
+            })
         }
         this.game.i18n.events.on('change', () =>
         {
@@ -89,7 +98,7 @@ export class UnderwaterWorld
 
         window.addEventListener('keydown', (e) =>
         {
-            if(this.active && e.code === 'KeyF')
+            if(this.active && e.code === 'KeyF' && this.game.inputs.filters.has('wandering'))
                 this.triggerSonar()
         })
 
@@ -993,6 +1002,8 @@ export class UnderwaterWorld
             this.sonarMesh.scale.setScalar(1 + p * 54)
             this.sonarMesh.visible = this.sonarPingTimer > 0.04
         }
+        if(this.hud?.sonarBtn)
+            this.hud.sonarBtn.classList.toggle('is-cooling', this.sonarPingTimer > 0)
 
         // 5 Amêijoas Gigantes com Pérolas
         const playerPos = this.game.player.position

@@ -205,11 +205,13 @@ export class ParkArcadeHud
         this.el.hint.textContent = hint || ''
         this.setTimingGauge(false)
         this.root.classList.add('is-active')
+        document.documentElement.classList.add('is-park-arcade')
     }
 
     hideHud()
     {
         this.root.classList.remove('is-active')
+        document.documentElement.classList.remove('is-park-arcade')
         this.setTimingGauge(false)
         this.showCountdown(null)
     }

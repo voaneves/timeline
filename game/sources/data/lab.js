@@ -24,8 +24,8 @@ export default [
         imageMini: 'lab-poupig-mini'
     },
     {
-        title: 'Timeline 2D Acessível',
-        url: 'https://voaneves.github.io/timeline/#carreira',
+        title: 'Timeline 3D · Código-Fonte',
+        url: 'https://github.com/voaneves/timeline',
         image: 'lab-timeline-2d',
         imageMini: 'lab-timeline-2d-mini'
     },

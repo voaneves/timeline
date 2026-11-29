@@ -22,12 +22,18 @@ export class Menu
         this.events = new Events()
 
         this.setTrigger()
+        this.setAudioTrigger()
+        this.setHomeActions()
         this.setClose()
         this.setItems()
         this.setGamepad()
+        this.setTelemetry()
         
-        this.element.addEventListener('transitionend', () =>
+        this.element.addEventListener('transitionend', (event) =>
         {
+            if(event.target !== this.element)
+                return
+
             this.onTransitionEnded()
         })
     }
@@ -67,6 +73,58 @@ export class Menu
         {
             event.preventDefault()
         })
+    }
+
+    setAudioTrigger()
+    {
+        const element = document.querySelector('.js-audio-trigger')
+        if(!element)
+            return
+
+        element.addEventListener('click', (event) =>
+        {
+            event.preventDefault()
+            this.game.audio.mute.toggle()
+        })
+        element.addEventListener('keydown', (event) =>
+        {
+            event.preventDefault()
+        })
+    }
+
+    setHomeActions()
+    {
+        const buttons = this.element.querySelectorAll('[data-home-action]')
+        const teleportTo = (respawnName) =>
+        {
+            this.close()
+            if(this.game.worldManager?.isUnderwater)
+            {
+                this.game.worldManager.exitUnderwater(respawnName)
+            }
+            else
+            {
+                this.game.player.respawn(respawnName, () =>
+                {
+                    this.game.view.focusPoint.isTracking = true
+                })
+            }
+        }
+
+        for(const button of buttons)
+        {
+            button.addEventListener('click', (event) =>
+            {
+                event.preventDefault()
+                const action = button.dataset.homeAction
+                if(action === 'map')
+                    this.game.modals.open('map')
+                else if(action === 'contact')
+                    this.game.modals.open('contact')
+                else if(action === 'career' || action === 'projects')
+                    teleportTo(action)
+            })
+        }
     }
 
     setClose()
@@ -146,26 +204,136 @@ export class Menu
     setGamepad()
     {
         this.game.inputs.addActions([
-            { name: 'next', categories: [ 'menu' ], keys: [ 'Gamepad.r1' ] },
-            { name: 'prev', categories: [ 'menu' ], keys: [ 'Gamepad.l1' ] }
+            { name: 'next', categories: [ 'menu' ], keys: [ 'Gamepad.r1', 'Keyboard.KeyE' ] },
+            { name: 'prev', categories: [ 'menu' ], keys: [ 'Gamepad.l1', 'Keyboard.KeyQ' ] }
         ])
 
+        const isTyping = () =>
+        {
+            const el = document.activeElement
+            return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
+        }
+
         // Respawn
+        const getVisibleNeighbors = () =>
+        {
+            const visible = [...this.items.values()].filter(i => i.navigationElement.offsetParent !== null)
+            if(!visible.length || !this.current)
+                return null
+            const idx = Math.max(0, visible.indexOf(this.current))
+            return {
+                prev: visible[(idx - 1 + visible.length) % visible.length],
+                next: visible[(idx + 1) % visible.length]
+            }
+        }
+
+        const goPrev = () =>
+        {
+            const neighbors = getVisibleNeighbors()
+            if(neighbors)
+                this.open(neighbors.prev.name)
+        }
+
+        const goNext = () =>
+        {
+            const neighbors = getVisibleNeighbors()
+            if(neighbors)
+                this.open(neighbors.next.name)
+        }
+
         this.game.inputs.events.on('next', (action) =>
         {
-            if(action.active)
-            {
-                this.open(this.current.nextName)
-            }
+            if(action.active && !isTyping())
+                goNext()
         })
         this.game.inputs.events.on('prev', (action) =>
         {
-            if(action.active)
-            {
-                this.open(this.current.prevName)
-            }
+            if(action.active && !isTyping())
+                goPrev()
         })
 
+        const prevBtn = this.element.querySelector('.js-menu-prev')
+        const nextBtn = this.element.querySelector('.js-menu-next')
+        if(prevBtn) prevBtn.addEventListener('click', (e) => { e.preventDefault(); goPrev() })
+        if(nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); goNext() })
+    }
+
+    setTelemetry()
+    {
+        this.telemetry = {
+            liveSector: this.element.querySelector('.js-menu-live-sector'),
+            cycle: this.element.querySelector('.js-menu-cycle'),
+            sector: this.element.querySelector('.js-menu-sector'),
+            areas: this.element.querySelector('.js-menu-stat-areas'),
+            areasBar: this.element.querySelector('.js-menu-stat-areas-bar'),
+            trophies: this.element.querySelector('.js-menu-stat-trophies'),
+            trophyPips: [ ...this.element.querySelectorAll('.js-menu-dossier-trophies .trophy-pip') ],
+            distance: this.element.querySelector('.js-menu-stat-distance'),
+            ach: this.element.querySelector('.js-menu-stat-ach'),
+            achBar: this.element.querySelector('.js-ach-progress-fill'),
+            achCurrent: this.element.querySelector('.achievements-content .js-current'),
+            achTotal: this.element.querySelector('.achievements-content .js-total'),
+        }
+
+        const sync = () =>
+        {
+            if(this.state === Menu.OPEN || this.state === Menu.OPENING)
+                this.updateTelemetry()
+        }
+        this.game.i18n?.events?.on('change', sync)
+        this.game.achievements?.events?.on('areaDiscovered', sync)
+    }
+
+    updateTelemetry()
+    {
+        const tel = this.telemetry
+        if(!tel)
+            return
+
+        const isUw = !!this.game.worldManager?.isUnderwater
+        const sectorKey = isUw ? 'hud.underwater.title' : (this.game.hud?.currentSectorKey || 'hud.zone.island')
+        const sectorName = this.game.i18n.t(sectorKey).replace(/<br\s*\/?>\s*/gi, ' ').toUpperCase()
+        if(tel.liveSector) tel.liveSector.textContent = sectorName
+        if(tel.sector) tel.sector.textContent = sectorName
+
+        let cycleText = this.game.hud?.el?.sectorCycle?.textContent
+        if(!cycleText)
+        {
+            if(isUw)
+                cycleText = `🌊 ${this.game.i18n.t('hud.cycle.abyss')}`
+            else
+                cycleText = `☀ ${this.game.i18n.t('hud.cycle.day')}`
+        }
+        if(tel.cycle) tel.cycle.textContent = cycleText
+
+        const pinKeys = [ 'achievements', 'altar', 'career', 'circuit', 'lab', 'landing', 'projects', 'social', 'timeMachine' ]
+        const areaGroup = this.game.achievements?.groups?.get('areas')
+        const visited = areaGroup && areaGroup.progress instanceof Set ? areaGroup.progress : new Set()
+        const areaCount = pinKeys.filter(k => visited.has(k)).length
+        if(tel.areas) tel.areas.textContent = `${areaCount} / ${pinKeys.length}`
+        if(tel.areasBar) tel.areasBar.style.width = `${Math.round((areaCount / pinKeys.length) * 100)}%`
+
+        let trophyCount = 0
+        try
+        {
+            const raw = localStorage.getItem('vn_park_trophies_v1')
+            const list = raw ? JSON.parse(raw) : []
+            if(Array.isArray(list))
+                trophyCount = list.length
+        }
+        catch(e) {}
+        if(tel.trophies) tel.trophies.textContent = `${trophyCount} / 5`
+        for(let i = 0; i < tel.trophyPips.length; i++)
+            tel.trophyPips[i].classList.toggle('is-lit', i < trophyCount)
+
+        const dist = this.game.player?.distanceDriven?.value || 0
+        if(tel.distance)
+            tel.distance.textContent = dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist)} m`
+
+        const curAch = parseInt(tel.achCurrent?.textContent || '0', 10) || 0
+        const totAch = parseInt(tel.achTotal?.textContent || '0', 10) || 0
+        if(tel.ach) tel.ach.textContent = `${curAch} / ${totAch}`
+        if(tel.achBar) tel.achBar.style.width = `${totAch > 0 ? Math.round((curAch / totAch) * 100) : 0}%`
     }
 
     open(name = null)
@@ -216,10 +384,6 @@ export class Menu
         item.isOpen = true
         
         this.current = item
-        
-        // // Tabs resize
-        // if(item.tabs)
-        //     item.tabs.resize()
 
         if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
         {
@@ -236,6 +400,7 @@ export class Menu
         // Events
         this.events.trigger('open')
         this.current.events.trigger('open')
+        this.updateTelemetry()
         
         // Need open
         if(this.state === Menu.CLOSED || this.state === Menu.CLOSING)

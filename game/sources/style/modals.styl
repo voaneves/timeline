@@ -6,6 +6,8 @@
     align-items center
     justify-content center
     color #ffffff
+    background rgba(4, 14, 26, 0.66)
+    backdrop-filter blur(6px)
     opacity 0
     transition opacity 0.3s
 
@@ -16,8 +18,8 @@
         opacity 1
 
     *::selection
-        color #251f2b
-        background-color #ffffff
+        color #071626
+        background-color #68e1fd
 
     .modal
         display none
@@ -71,7 +73,10 @@
     .content
         position relative
         padding 25px 40px 40px 40px
-        background radial-gradient(ellipse at top left, #251f2b, #1d1721)
+        border-radius 14px
+        background linear-gradient(155deg, #0b2239, #071626)
+        border 1px solid rgba(104, 225, 253, 0.32)
+        box-shadow 0 24px 64px rgba(2, 12, 24, 0.65)
 
         @media only screen and (max-width 520px)
             padding 20px 30px 30px 30px

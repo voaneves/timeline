@@ -166,35 +166,62 @@ export class StuntPark
     {
         const slopeAngle = Math.atan2(height, length)
         const slopeLen = Math.hypot(length, height)
+        const halfT = 0.12
+        const deckY = height * 0.5 - halfT * Math.cos(slopeAngle)
+        const deckZ = halfT * Math.sin(slopeAngle)
 
         const model = new THREE.Group()
         model.position.set(x, 0, z)
         model.rotation.y = yaw
 
-        // Rampa principal inclinada com entrada suave no nivel do chao
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.22, slopeLen), this.mats.dark)
-        deck.position.set(0, height * 0.5 - 0.11, 0)
+        // Corpo em cunha totalmente fechado por baixo/atras/laterais (impossivel enroscar sob a rampa)
+        const wedgeShape = new THREE.Shape()
+        wedgeShape.moveTo(-length * 0.495, 0)
+        wedgeShape.lineTo(length * 0.495, 0)
+        wedgeShape.lineTo(length * 0.495, Math.max(0.1, height - 0.04))
+        wedgeShape.closePath()
+
+        const wedgeGeo = new THREE.ExtrudeGeometry(wedgeShape, {
+            depth: width - 0.08,
+            bevelEnabled: false,
+        })
+        wedgeGeo.translate(0, 0, -(width - 0.08) * 0.5)
+        wedgeGeo.rotateY(-Math.PI * 0.5)
+        const wedgeMesh = new THREE.Mesh(wedgeGeo, this.mats.steel)
+        wedgeMesh.castShadow = true
+        wedgeMesh.receiveShadow = true
+        model.add(wedgeMesh)
+
+        // Faixa traseira de alerta indicando parede solida de sentido unico
+        const rearWarning = new THREE.Mesh(new THREE.BoxGeometry(width - 0.14, 0.20, 0.06), railMat)
+        rearWarning.position.set(0, height * 0.55, length * 0.5)
+        model.add(rearWarning)
+
+        // Rampa principal inclinada com entrada rente ao chao (top face y=0 na frente)
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, halfT * 2, slopeLen), this.mats.dark)
+        deck.position.set(0, deckY, deckZ)
         deck.rotation.x = -slopeAngle
         deck.castShadow = true
         deck.receiveShadow = true
         model.add(deck)
 
-        // Faixa central esportiva branca + trilhos laterais neon
-        const centerStripe = new THREE.Mesh(new THREE.BoxGeometry(width * 0.22, 0.24, slopeLen * 0.96), this.mats.ivory)
+        // Faixa central esportiva branca + setas direcionais animadas + trilhos laterais neon
+        const centerStripe = new THREE.Mesh(new THREE.BoxGeometry(width * 0.22, halfT * 2 + 0.02, slopeLen * 0.96), this.mats.ivory)
         centerStripe.position.copy(deck.position)
         centerStripe.rotation.x = -slopeAngle
         model.add(centerStripe)
 
+        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.48, slopeLen * 0.88), this.mats.turboPad)
+        arrowOverlay.position.set(0, height * 0.5 + 0.02 * Math.cos(slopeAngle), 0)
+        arrowOverlay.rotation.x = -Math.PI * 0.5 - slopeAngle
+        model.add(arrowOverlay)
+
         for(const side of [ -1, 1 ])
         {
             const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.30, slopeLen * 0.98), railMat)
-            rail.position.set(side * (width * 0.5 + 0.06), height * 0.5 - 0.06, 0)
+            rail.position.set(side * (width * 0.5 + 0.06), deckY + 0.06, deckZ)
             rail.rotation.x = -slopeAngle
             model.add(rail)
-
-            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, height * 0.85, 0.24), this.mats.steel)
-            leg.position.set(side * (width * 0.44), height * 0.42, length * 0.42)
-            model.add(leg)
         }
 
         const qDeck = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -slopeAngle)
@@ -210,12 +237,29 @@ export class StuntPark
                 friction: 0.45,
                 restitution: 0.05,
                 colliders: [
+                    // Superficie inclinada principal (top face flush y=0 na entrada)
                     {
                         shape: 'cuboid',
-                        parameters: [ width * 0.5, 0.12, slopeLen * 0.5 ],
-                        position: { x: 0, y: height * 0.5 - 0.12, z: 0 },
+                        parameters: [ width * 0.5, halfT, slopeLen * 0.5 ],
+                        position: { x: 0, y: deckY, z: deckZ },
                         rotation: qDeck,
                         category: 'floor'
+                    },
+                    // 3 blocos solidos inscritos sob a rampa fechando traseira e laterais sem sobresair do declive
+                    {
+                        shape: 'cuboid',
+                        parameters: [ width * 0.49, height * 0.33, length * 0.15 ],
+                        position: { x: 0, y: height * 0.33, z: length * 0.35 },
+                    },
+                    {
+                        shape: 'cuboid',
+                        parameters: [ width * 0.49, height * 0.18, length * 0.30 ],
+                        position: { x: 0, y: height * 0.18, z: length * 0.20 },
+                    },
+                    {
+                        shape: 'cuboid',
+                        parameters: [ width * 0.49, height * 0.075, length * 0.41 ],
+                        position: { x: 0, y: height * 0.075, z: length * 0.09 },
                     }
                 ]
             }
@@ -228,6 +272,13 @@ export class StuntPark
         model.position.set(x, 0, z)
         model.rotation.y = yaw
 
+        const baseH = Math.max(0.2, height - 0.14)
+        const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(width - 0.08, baseH, length - 0.08), this.mats.dark)
+        baseMesh.position.set(0, baseH * 0.5, 0)
+        baseMesh.castShadow = true
+        baseMesh.receiveShadow = true
+        model.add(baseMesh)
+
         const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.26, length), this.mats.steel)
         deck.position.set(0, height - 0.13, 0)
         deck.castShadow = true
@@ -239,12 +290,6 @@ export class StuntPark
             const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, length), railMat)
             rail.position.set(side * (width * 0.5 + 0.06), height - 0.08, 0)
             model.add(rail)
-            for(const pz of [ -length * 0.38, length * 0.38 ])
-            {
-                const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.28, height, 0.28), this.mats.dark)
-                pillar.position.set(side * (width * 0.42), height * 0.5, pz)
-                model.add(pillar)
-            }
         }
 
         const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
@@ -262,6 +307,12 @@ export class StuntPark
                         parameters: [ width * 0.5, 0.13, length * 0.5 ],
                         position: { x: 0, y: height - 0.13, z: 0 },
                         category: 'floor'
+                    },
+                    // Bloco solido fechando toda a base sob o deck do tabletop
+                    {
+                        shape: 'cuboid',
+                        parameters: [ width * 0.49, baseH * 0.5, length * 0.49 ],
+                        position: { x: 0, y: baseH * 0.5, z: 0 },
                     }
                 ]
             }
@@ -287,7 +338,7 @@ export class StuntPark
         this.turboPads.push({ pos: new THREE.Vector3(x, 0, z), dir, cooldown: 0 })
     }
 
-    addStuntHoop(x, y, z, yaw, radius = 2.6, hexColor = '#facc15', label = '🔥 ARO AÉREO! +500')
+    addStuntHoop(x, y, z, yaw, radius = 2.6, hexColor = '#facc15', labelKey = 'stunt.turboHoop')
     {
         const mat = this.glowMat(hexColor, 2.1)
         const group = new THREE.Group()
@@ -308,7 +359,7 @@ export class StuntPark
         }
 
         this.group.add(group)
-        this.hoops.push({ group, ring, pos: new THREE.Vector3(x, y, z), radius, hexColor, label, cooldown: 0 })
+        this.hoops.push({ group, ring, pos: new THREE.Vector3(x, y, z), radius, hexColor, labelKey, cooldown: 0 })
     }
 
     buildParkZones()
@@ -316,34 +367,34 @@ export class StuntPark
         // ====================================================================
         // 1. ARENA ACROBATICA DO LESTE (39, 0, 10) — Rampa Dupla + Ring of Fire
         // ====================================================================
-        this.addTurboPad(29.0, 10.0, Math.PI * 0.5)
-        this.addRamp(33.8, 10.0, Math.PI * 0.5, 4.0, 5.2, 1.85, this.mats.orangeGlow)
-        this.addTurboPad(49.0, 10.0, -Math.PI * 0.5)
-        this.addRamp(44.2, 10.0, -Math.PI * 0.5, 4.0, 5.2, 1.85, this.mats.gold)
-        this.addStuntHoop(39.0, 4.5, 10.0, Math.PI * 0.5, 2.75, '#facc15', '🔥 RING OF FIRE! +600')
+        this.addTurboPad(28.2, 10.0, Math.PI * 0.5, 3.2, 4.0)
+        this.addRamp(33.0, 10.0, Math.PI * 0.5, 4.0, 5.6, 1.75, this.mats.orangeGlow)
+        this.addTurboPad(49.8, 10.0, -Math.PI * 0.5, 3.2, 4.0)
+        this.addRamp(45.0, 10.0, -Math.PI * 0.5, 4.0, 5.6, 1.75, this.mats.gold)
+        this.addStuntHoop(39.0, 4.4, 10.0, Math.PI * 0.5, 2.75, '#facc15', 'stunt.ringOfFire')
 
         // Aro lateral ciano para salto em diagonal (em frente aos distritos sul/norte)
-        this.addTurboPad(39.0, 22.8, Math.PI)
-        this.addRamp(39.0, 18.2, Math.PI, 3.6, 4.8, 1.65, this.mats.cyan)
-        this.addStuntHoop(39.0, 4.0, 14.0, 0, 2.4, '#22d3ee', '⚡ TURBO HOOP! +500')
+        this.addTurboPad(39.0, 23.4, Math.PI, 3.2, 3.8)
+        this.addRamp(39.0, 18.6, Math.PI, 3.8, 5.4, 1.60, this.mats.cyan)
+        this.addStuntHoop(39.0, 3.9, 14.0, 0, 2.4, '#22d3ee', 'stunt.turboHoop')
 
         // ====================================================================
         // 2. OVERPASS TABLETOP OESTE (-59, 0, -34) — Ponte Aerea de Manobras
         // ====================================================================
-        this.addTurboPad(-59.0, -23.5, Math.PI)
-        this.addRamp(-59.0, -28.0, Math.PI, 3.8, 5.2, 1.95, this.mats.magenta)
-        this.addFlatDeck(-59.0, -34.0, 0, 3.8, 6.8, 1.95, this.mats.magenta)
-        this.addRamp(-59.0, -40.0, 0, 3.8, 5.2, 1.95, this.mats.cyan)
-        this.addTurboPad(-59.0, -44.5, 0)
-        this.addStuntHoop(-59.0, 4.4, -34.0, 0, 2.45, '#e879f9', '🌀 TABLETOP HOOP! +550')
+        this.addTurboPad(-59.0, -23.0, Math.PI, 3.2, 3.8)
+        this.addRamp(-59.0, -27.9, Math.PI, 3.8, 5.8, 1.75, this.mats.magenta)
+        this.addFlatDeck(-59.0, -34.0, 0, 3.8, 6.8, 1.75, this.mats.magenta)
+        this.addRamp(-59.0, -40.1, 0, 3.8, 5.8, 1.75, this.mats.cyan)
+        this.addTurboPad(-59.0, -45.0, 0, 3.2, 3.8)
+        this.addStuntHoop(-59.0, 4.2, -34.0, 0, 2.45, '#e879f9', 'stunt.tabletopHoop')
 
         // ====================================================================
         // 3. SALTO POR DO SOL SUDOESTE (-33, 0, 17.5) — Rampa Seca + Duplo Aro
         // ====================================================================
-        this.addTurboPad(-33.0, 21.8, Math.PI)
-        this.addRamp(-33.0, 17.4, Math.PI, 3.8, 5.0, 1.75, this.mats.orangeGlow)
-        this.addStuntHoop(-33.0, 3.8, 12.8, 0, 2.45, '#fb923c', '🌅 SALTO COSTEIRO! +500')
-        this.addStuntHoop(-33.0, 4.3, 9.2, 0, 2.55, '#34cfc4', '✨ DUPLO ARO! +800')
+        this.addTurboPad(-33.0, 22.6, Math.PI, 3.2, 3.8)
+        this.addRamp(-33.0, 17.8, Math.PI, 3.8, 5.6, 1.65, this.mats.orangeGlow)
+        this.addStuntHoop(-33.0, 3.7, 12.8, 0, 2.45, '#fb923c', 'stunt.coastalJump')
+        this.addStuntHoop(-33.0, 4.2, 9.2, 0, 2.55, '#34cfc4', 'stunt.doubleHoop')
     }
 
     update()
@@ -378,22 +429,26 @@ export class StuntPark
             b.ring.visible = p < 0.92
         }
 
-        // Boost Turbo Pads no chao
+        // Boost Turbo Pads direcionais no chao (dispara apenas alinhado com o sentido da rampa)
         for(const pad of this.turboPads)
         {
             if(pad.cooldown > 0) pad.cooldown = Math.max(0, pad.cooldown - dt)
-            if(pad.cooldown === 0 && Math.hypot(playerPos.x - pad.pos.x, playerPos.z - pad.pos.z) < 2.6 && playerPos.y < 1.8)
+            if(pad.cooldown === 0 && Math.hypot(playerPos.x - pad.pos.x, playerPos.z - pad.pos.z) < 2.5 && playerPos.y < 1.8)
             {
+                const alignedForward = pv.forward.dot(pad.dir) > 0.20 || pv.direction.dot(pad.dir) > 0.25
+                if(!alignedForward)
+                    continue
+
                 pad.cooldown = 1.2
                 const body = pv.chassis?.physical?.body
                 if(body && pv.xzSpeed < 27)
                 {
                     const impulse = pad.dir.clone().multiplyScalar(pv.chassis.mass * 9.5)
-                    body.applyImpulse({ x: impulse.x, y: pv.chassis.mass * 1.1, z: impulse.z }, true)
+                    body.applyImpulse({ x: impulse.x, y: pv.chassis.mass * 0.9, z: impulse.z }, true)
                 }
                 this.spawnBurst(pad.pos, '#22d3ee')
                 this.playSynthChord([ 440, 659.25, 880 ], 0.25, 'sawtooth', 0.075)
-                this.showToast('⚡ TURBO LAUNCH!', 'cyan', 950)
+                this.showToast(this.game.i18n.t('stunt.turbo'), 'cyan', 950)
             }
         }
 
@@ -409,7 +464,8 @@ export class StuntPark
                 this.spawnBurst(h.pos, h.hexColor)
                 this.game.world?.confetti?.pop(h.pos.clone())
                 this.playSynthChord([ 523.25, 659.25, 783.99, 1046.5 ], 0.38, 'triangle', 0.12)
-                this.showToast(this.hoopCombo > 1 ? `${h.label} x${this.hoopCombo}` : h.label, 'gold', 1500)
+                const baseLabel = this.game.i18n.t(h.labelKey)
+                this.showToast(this.hoopCombo > 1 ? `${baseLabel} x${this.hoopCombo}` : baseLabel, 'gold', 1500)
             }
         }
 
@@ -449,22 +505,22 @@ export class StuntPark
             if(this.airTime >= 0.48)
             {
                 const absSpin = Math.abs(this.airSpin)
-                let label = `✨ SALTO LIMPO! (${this.airTime.toFixed(1)}s)`
+                let label = this.game.i18n.t('stunt.cleanJump', { time: this.airTime.toFixed(1) })
                 let pts = Math.round(this.airTime * 300)
                 if(absSpin >= 4.4)
                 {
                     pts += 800
-                    label = `🌀 360° ACROBATICO! +${pts}`
+                    label = this.game.i18n.t('stunt.spin360', { pts })
                 }
                 else if(absSpin >= 2.3)
                 {
                     pts += 450
-                    label = `🌀 180° DRIFT AIR! +${pts}`
+                    label = this.game.i18n.t('stunt.spin180', { pts })
                 }
                 else if(this.airTime >= 1.25 || this.maxAirY >= 3.8)
                 {
                     pts += 500
-                    label = `🚀 MEGA AIR ${this.airTime.toFixed(1)}s! +${pts}`
+                    label = this.game.i18n.t('stunt.megaAir', { time: this.airTime.toFixed(1), pts })
                 }
                 this.spawnBurst(playerPos, '#f97316')
                 this.game.world?.confetti?.pop(playerPos.clone().setY(playerPos.y + 1.4))

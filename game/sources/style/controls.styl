@@ -3,37 +3,60 @@
         display flex
         align-items center
         justify-content center
-        white-space nowrap
-        
+        width 100%
+
         table
-            border-spacing 0 10px
-
-            @media only screen and (max-height 620px)
-                border-spacing 0 5px
-
-            @media only screen and (max-height 540px)
-                border-spacing 0 0
+            width 100%
+            max-width 540px
+            border-collapse separate
+            border-spacing 0 6px
 
         tr
-            td:first-child
-                text-align right
-                padding-right 15px
+            background rgba(11, 36, 62, 0.46)
+            transition background 0.14s
+
+            html:not(.is-mode-touch) &:hover
+                background rgba(18, 54, 92, 0.72)
+
+                .key
+                    border-color rgba(104, 225, 253, 0.75)
+                    box-shadow @css{ 0 3px 0 #040d18, 0 0 10px rgba(104, 225, 253, 0.25) }
+
+            td
+                padding 6px 12px
+                border-top 1px solid rgba(104, 225, 253, 0.16)
+                border-bottom 1px solid rgba(104, 225, 253, 0.16)
+
+                &:first-child
+                    width 48%
+                    text-align right
+                    padding-right 14px
+                    border-left 1px solid rgba(104, 225, 253, 0.16)
+                    border-radius 8px 0 0 8px
+
+                &:last-child
+                    font-size 0.82rem
+                    font-weight 700
+                    color #e2f5ff
+                    border-right 1px solid rgba(104, 225, 253, 0.16)
+                    border-radius 0 8px 8px 0
 
         .key
             display inline-block
-            padding 0 4px
-            border 1px solid #ffffff33
-            border-radius 4px
-            font-weight 700
+            padding 2px 7px
+            background linear-gradient(180deg, rgba(24, 62, 102, 0.92), rgba(10, 30, 52, 0.96))
+            border 1px solid rgba(104, 225, 253, 0.38)
+            box-shadow 0 3px 0 #040d18
+            border-radius 6px
+            color #ffffff
+            font-size 0.72rem
+            font-weight 800
+            letter-spacing 0.04em
+            white-space nowrap
+            transition border-color 0.14s, box-shadow 0.14s
 
         .is-gamepad-button
             display none
-
-            @media only screen and (max-width 520px)
-                transform scale(0.8, 0.8)
-
-            @media only screen and (max-width 440px)
-                transform scale(0.7, 0.7)
 
             &.is-playstation
                 .is-gamepad-default &
@@ -47,7 +70,7 @@
             &.is-icon
                 background-size cover
                 vertical-align middle
-                
+
                 &.circle
                     width 15px
                     height 15px
@@ -67,4 +90,3 @@
                     width 14px
                     height 13px
                     background-image url('../ui/controls/gamepad-cross.webp')
-        
