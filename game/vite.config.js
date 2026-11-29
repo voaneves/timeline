@@ -93,6 +93,20 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
                 removeFile(f)
         }
 
+        // 5. Remover pastas sazonais sem referencia no codigo
+        for(const dirName of [ 'christmas', 'blackFriday', 'easter' ])
+        {
+            const deadDir = join(distDir, dirName)
+            if(existsSync(deadDir))
+            {
+                for(const f of walkFiles(deadDir))
+                    removeFile(f)
+                rmSync(deadDir, { recursive: true, force: true })
+            }
+        }
+        removeFile(join(distDir, 'ui', 'previews', 'easter.png'))
+        removeFile(join(distDir, 'ui', 'previews', 'easter.webp'))
+
         const savedMb = (removedBytes / (1024 * 1024)).toFixed(2)
         console.log(`[prune-dist] Removidos ${removedCount} arquivos redundantes (-${savedMb} MB) em dist/`)
     }

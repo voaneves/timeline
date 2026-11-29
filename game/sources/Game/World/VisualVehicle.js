@@ -188,7 +188,7 @@ export class VisualVehicle
         
         // Celestial
         {
-            const material = new THREE.MeshBasicMaterial({ wireframe: false })
+            const material = new THREE.MeshBasicNodeMaterial({ wireframe: false })
             const fresnelColor = uniform(color('#7ce8ff'))
             const fresnelIntensity = uniform(22)
             const starsIntensity = uniform(12)

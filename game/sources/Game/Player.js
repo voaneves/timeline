@@ -319,6 +319,12 @@ export class Player
             this.wasJumpActionActive = false
             this.honkBounce.timer = 0
             this.suspensions.fill('low')
+            this.distanceDriven?.flush?.()
+        })
+
+        window.addEventListener('pagehide', () =>
+        {
+            this.distanceDriven?.flush?.()
         })
     }
 
@@ -370,11 +376,23 @@ export class Player
         const localDistanceDriven = localStorage.getItem('distanceDriven')
         this.distanceDriven.value = localDistanceDriven ? parseInt(localDistanceDriven) : 0
         this.distanceDriven.floored = Math.floor(this.distanceDriven.value)
+        this.distanceDriven.lastSaved = this.distanceDriven.floored
+        this.distanceDriven.flush = () =>
+        {
+            const floored = Math.floor(this.distanceDriven.value)
+            if(floored !== this.distanceDriven.lastSaved)
+            {
+                localStorage.setItem('distanceDriven', floored)
+                this.distanceDriven.lastSaved = floored
+                this.distanceDriven.floored = floored
+            }
+        }
         this.distanceDriven.reset = () =>
         {
             localStorage.removeItem('distanceDriven')
             this.distanceDriven.value = 0
             this.distanceDriven.floored = 0
+            this.distanceDriven.lastSaved = 0
         }
         
     }
@@ -745,14 +763,15 @@ export class Player
         // if(this.game.achievements.groups.get('speed') && speedKmPerHour > this.game.achievements.groups.get('speed').progress)
         //     this.game.achievements.setProgress('speed', speedKmPerHour)
 
-        // Distance driven
+        // Distance driven (batch localStorage writes every 10m + flush on blur/pagehide)
         this.distanceDriven.value += this.game.physicalVehicle.xzSpeed * this.game.ticker.deltaScaled
         const flooredDistanceDriven = Math.floor(this.distanceDriven.value)
+        this.distanceDriven.floored = flooredDistanceDriven
 
-        if(flooredDistanceDriven !== this.distanceDriven.floored)
+        if(flooredDistanceDriven - this.distanceDriven.lastSaved >= 10)
         {
             localStorage.setItem('distanceDriven', flooredDistanceDriven)
-            this.distanceDriven.floored = flooredDistanceDriven
+            this.distanceDriven.lastSaved = flooredDistanceDriven
         }
         
         // Achievement

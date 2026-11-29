@@ -52,7 +52,7 @@ export class LandingArea extends Area
                 mapTexture.magFilter = THREE.LinearFilter
                 mapTexture.needsUpdate = true
 
-                const updatedMat = new MeshDefaultMaterial({ colorNode: texture(mapTexture) })
+                const updatedMat = new MeshDefaultMaterial({ colorNode: texture(mapTexture).rgb })
                 this.game.materials.save('stylizedMap', updatedMat)
 
                 for(const obj of this.objects.items)

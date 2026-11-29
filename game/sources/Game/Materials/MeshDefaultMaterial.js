@@ -66,8 +66,8 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
          */
         this.outputNode = Fn(() =>
         {
-            const baseColor = this._colorNode.toVar()
-            const outputColor = this._colorNode.toVar()
+            const baseColor = this._colorNode.rgb.toVar()
+            const outputColor = this._colorNode.rgb.toVar()
             // outputColor.assign(vec3(0))
             // outputColor.assign(vec3(0.8))
 

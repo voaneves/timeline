@@ -178,6 +178,16 @@ function scanSubpathAndI18n()
                 if(!ptKeys.has(m[1]) || !enKeys.has(m[1]))
                     issues.push(`missing i18n key "${m[1]}" used in ${file}`)
             }
+            for(const m of txt.matchAll(/window\.open\([^)]*['"]_blank['"][^)]*\)/g))
+            {
+                if(!m[0].includes('noopener'))
+                    issues.push(`window.open(_blank) without noopener in ${file}: ${m[0]}`)
+            }
+            for(const m of txt.matchAll(/new\s+MeshDefaultMaterial\(\s*\{[\s\S]{0,250}?\}\s*\)/g))
+            {
+                if(/colorNode\s*:\s*[^,\n}]*texture\([^)]*\)(?!\.rgb|\.xyz)/.test(m[0]))
+                    issues.push(`MeshDefaultMaterial colorNode texture without .rgb/.xyz in ${file}`)
+            }
         }
         else if(file.endsWith('.html'))
         {
@@ -187,6 +197,8 @@ function scanSubpathAndI18n()
                 if(!ptKeys.has(m[1]) || !enKeys.has(m[1]))
                     issues.push(`missing i18n key "${m[1]}" in HTML ${file}`)
             }
+            if(txt.includes('ui/flags/fr.webp'))
+                issues.push(`default flag ui/flags/fr.webp found in ${file}`)
         }
     }
 

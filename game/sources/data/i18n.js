@@ -347,6 +347,8 @@ export const pt = {
     'circuit.notTop10': 'Que pena, você não entrou no top 10.',
     'whispers.previewPlaceholder': 'Sua mensagem aqui',
     'menu.tab.whispers': 'Sussurros',
+    'social.website': 'Site',
+    'social.repo': 'Repositório',
 }
 
 export const en = {
@@ -684,6 +686,8 @@ export const en = {
     'circuit.notTop10': 'Sorry, you didn\'t make it into the top 10.',
     'whispers.previewPlaceholder': 'Your message here',
     'menu.tab.whispers': 'Whispers',
+    'social.website': 'Website',
+    'social.repo': 'Repository',
 }
 
 export default { 'pt-BR': pt, en }
