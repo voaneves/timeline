@@ -4,6 +4,7 @@ import { Game } from './Game.js'
 import { timeToReadableString } from './utilities/time.js'
 import { uniform } from 'three/tsl'
 import { Events } from './Events.js'
+import { storageGet, storageGetJson, storageRemove, storageSet } from './utilities/storage.js'
 
 export class Achievements
 {
@@ -61,17 +62,13 @@ export class Achievements
             })
 
             const encodedData = JSON.stringify(data)
-            localStorage.setItem('achievements', encodedData)
+            storageSet('achievements', encodedData)
         }
 
         this.storage.get = () =>
         {
-            const localAchievements = localStorage.getItem('achievements')
-
-            if(localAchievements)
-                return JSON.parse(localAchievements)
-
-            return {}
+            const data = storageGetJson('achievements', null)
+            return data && typeof data === 'object' ? data : {}
         }
     }
 
@@ -92,7 +89,7 @@ export class Achievements
         this.globalProgress.timeStart = 0
         this.globalProgress.timeEnd = 0
 
-        let localTimeStart = localStorage.getItem('achievementsTimeStart')
+        let localTimeStart = storageGet('achievementsTimeStart')
         if(localTimeStart)
         {
             localTimeStart = parseFloat(localTimeStart)
@@ -101,7 +98,7 @@ export class Achievements
                 this.globalProgress.timeStart = localTimeStart
         }
 
-        let localTimeEnd = localStorage.getItem('achievementsTimeEnd')
+        let localTimeEnd = storageGet('achievementsTimeEnd')
         if(localTimeEnd)
         {
             localTimeEnd = parseFloat(localTimeEnd)
@@ -134,10 +131,10 @@ export class Achievements
                 if(!this.globalProgress.achieved)
                 {
                     // Not already ended
-                    if(!localStorage.getItem('achievementsTimeEnd'))
+                    if(!storageGet('achievementsTimeEnd'))
                     {
                         this.globalProgress.timeEnd = this.game.player.timePlayed.all
-                        localStorage.setItem('achievementsTimeEnd', this.globalProgress.timeEnd)
+                        storageSet('achievementsTimeEnd', this.globalProgress.timeEnd)
                     }
 
                     this.globalProgress.timeElement.textContent = `${this.game.i18n.t('achievements.inTime')}${timeToReadableString(this.globalProgress.timeEnd - this.globalProgress.timeStart)}`
@@ -157,8 +154,8 @@ export class Achievements
 
             this.globalProgress.timeStart = this.game.player.timePlayed.all
             this.globalProgress.timeEnd = 0
-            localStorage.setItem('achievementsTimeStart', this.globalProgress.timeStart)
-            localStorage.removeItem('achievementsTimeEnd')
+            storageSet('achievementsTimeStart', this.globalProgress.timeStart)
+            storageRemove('achievementsTimeEnd')
             
             this.globalProgress.element.classList.remove('is-achieved')
         }
@@ -209,7 +206,7 @@ export class Achievements
         // Current
         this.rewards.current = this.rewards.default
 
-        const rawRewardName = localStorage.getItem('achievementsReward')
+        const rawRewardName = storageGet('achievementsReward')
         const localRewardName = rawRewardName === 'abyssal' ? 'celestial' : rawRewardName
         if(localRewardName)
         {
@@ -241,7 +238,7 @@ export class Achievements
                 this.events.trigger('rewardActiveChange', [ this.rewards.current ])
 
                 // Save
-                localStorage.setItem('achievementsReward', item.name)
+                storageSet('achievementsReward', item.name)
 
                 return true
             }

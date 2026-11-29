@@ -188,6 +188,19 @@ function scanSubpathAndI18n()
                 if(/colorNode\s*:\s*[^,\n}]*texture\([^)]*\)(?!\.rgb|\.xyz)/.test(m[0]))
                     issues.push(`MeshDefaultMaterial colorNode texture without .rgb/.xyz in ${file}`)
             }
+            if(!file.replaceAll('\\', '/').endsWith('utilities/storage.js'))
+            {
+                const lines = txt.split('\n')
+                lines.forEach((line, idx) =>
+                {
+                    if(/localStorage\./.test(line) && !/^\s*\/\//.test(line))
+                    {
+                        const ctx = lines.slice(Math.max(0, idx - 4), Math.min(lines.length, idx + 3)).join(' ')
+                        if(!/\btry\s*\{/.test(ctx))
+                            issues.push(`unguarded localStorage in ${file}:${idx + 1}`)
+                    }
+                })
+            }
         }
         else if(file.endsWith('.html'))
         {
@@ -200,6 +213,13 @@ function scanSubpathAndI18n()
             if(txt.includes('ui/flags/fr.webp'))
                 issues.push(`default flag ui/flags/fr.webp found in ${file}`)
         }
+    }
+
+    // 4. Fontes em dist/fonts/: apenas woff2 estaticas (sem eot/ttf/woff/Pally-Variable)
+    for(const f of walk(join(distDir, 'fonts')))
+    {
+        if(!f.endsWith('.woff2') || f.includes('Pally-Variable'))
+            issues.push(`unexpected legacy font in dist/fonts: ${f}`)
     }
 
     return issues

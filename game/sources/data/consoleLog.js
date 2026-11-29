@@ -15,7 +15,7 @@ const text = `
 
 ╔═ Links ═══════════════╗
 ║ Website     ⇒ https://voaneves.com/#contato
-║ Timeline 2D ⇒ https://voaneves.github.io/timeline/
+║ Timeline 3D ⇒ https://voaneves.github.io/timeline/
 ║ GitHub      ⇒ https://github.com/voaneves
 ║ LinkedIn    ⇒ https://linkedin.com/in/voaneves
 ║ YouTube     ⇒ https://youtube.com/c/voaneves

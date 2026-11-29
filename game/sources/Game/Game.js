@@ -67,7 +67,62 @@ export class Game
 
         Game.instance = this
 
-        this.init()
+        this.init().catch((error) => this.handleFatalError(error))
+    }
+
+    handleFatalError(error)
+    {
+        console.error('Fatal initialization error:', error)
+        const host = this.domElement || document.querySelector('.game') || document.body
+        if(!host || host.querySelector('.js-fatal-fallback'))
+            return
+
+        const isPt = (this.i18n?.lang || document.documentElement.lang || 'pt-BR').startsWith('pt')
+        const card = document.createElement('div')
+        card.className = 'js-fatal-fallback'
+        card.setAttribute('role', 'alert')
+        card.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#0c2a48,#05101d);color:#eef9ff;font-family:Nunito,system-ui,sans-serif;'
+
+        const box = document.createElement('div')
+        box.style.cssText = 'max-width:460px;width:100%;padding:28px;border-radius:16px;background:rgba(7,22,38,0.92);border:1px solid rgba(104,225,253,0.35);box-shadow:0 20px 50px rgba(0,0,0,0.55);'
+
+        const h1 = document.createElement('h1')
+        h1.style.cssText = 'margin:0 0 10px;font-size:22px;font-weight:900;color:#ffffff;'
+        h1.textContent = isPt ? 'Não foi possível iniciar o cenário 3D' : 'Unable to start the 3D experience'
+
+        const p = document.createElement('p')
+        p.style.cssText = 'margin:0 0 18px;font-size:14px;line-height:1.5;color:#cbd5e1;'
+        p.textContent = isPt
+            ? 'Seu navegador pode estar com aceleração de hardware/WebGPU desativada ou restrição de rede ao carregar os assets.'
+            : 'Your browser may have hardware acceleration/WebGPU disabled or a network restriction loading assets.'
+
+        const actions = document.createElement('div')
+        actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;'
+
+        const reloadBtn = document.createElement('button')
+        reloadBtn.type = 'button'
+        reloadBtn.textContent = isPt ? 'Tentar novamente' : 'Try again'
+        reloadBtn.style.cssText = 'padding:9px 16px;border-radius:8px;border:0;background:#34cfc4;color:#061424;font-weight:800;cursor:pointer;'
+        reloadBtn.addEventListener('click', () => location.reload())
+
+        const siteLink = document.createElement('a')
+        siteLink.href = 'https://voaneves.com/#contato'
+        siteLink.target = '_blank'
+        siteLink.rel = 'noopener noreferrer'
+        siteLink.textContent = isPt ? 'Contato direto' : 'Direct contact'
+        siteLink.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
+
+        const ghLink = document.createElement('a')
+        ghLink.href = 'https://github.com/voaneves/timeline'
+        ghLink.target = '_blank'
+        ghLink.rel = 'noopener noreferrer'
+        ghLink.textContent = 'GitHub'
+        ghLink.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
+
+        actions.append(reloadBtn, siteLink, ghLink)
+        box.append(h1, p, actions)
+        card.append(box)
+        host.append(card)
     }
 
     async init()

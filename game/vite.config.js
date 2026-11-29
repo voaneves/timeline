@@ -107,6 +107,14 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
         removeFile(join(distDir, 'ui', 'previews', 'easter.png'))
         removeFile(join(distDir, 'ui', 'previews', 'easter.webp'))
 
+        // 6. Manter apenas fontes woff2 usadas (Pally-Regular/Medium/Bold.woff2)
+        const fontsDir = join(distDir, 'fonts')
+        for(const f of walkFiles(fontsDir))
+        {
+            if(!f.endsWith('.woff2') || f.includes('Pally-Variable'))
+                removeFile(f)
+        }
+
         const savedMb = (removedBytes / (1024 * 1024)).toFixed(2)
         console.log(`[prune-dist] Removidos ${removedCount} arquivos redundantes (-${savedMb} MB) em dist/`)
     }

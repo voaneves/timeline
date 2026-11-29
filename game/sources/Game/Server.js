@@ -1,5 +1,6 @@
 import { Events } from './Events.js'
 import { Game } from './Game.js'
+import { storageGet, storageSet } from './utilities/storage.js'
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
@@ -18,11 +19,11 @@ export class Server
         this.game = Game.getInstance()
 
         // Unique session ID
-        this.uuid = localStorage.getItem('uuid')
+        this.uuid = storageGet('uuid')
         if(!this.uuid)
         {
             this.uuid = generateUuid()
-            localStorage.setItem('uuid', this.uuid)
+            storageSet('uuid', this.uuid)
         }
 
         this.connected = false

@@ -6,7 +6,8 @@ export class Title
     {
         this.game = Game.getInstance()
 
-        this.interval = 1/60
+        this.interval = 0.15
+        this.reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
         this.lastTime = 0
         this.offset = 0
         this.offsetRounded = 0
@@ -23,6 +24,9 @@ export class Title
 
     update()
     {
+        if(document.hidden || this.reducedMotion)
+            return
+
         this.offset += this.game.physicalVehicle.forwardSpeed * this.game.ticker.deltaScaled
         const offsetRounded = Math.floor(this.offset)
 

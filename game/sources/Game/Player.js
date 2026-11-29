@@ -4,6 +4,7 @@ import { remapClamp, smallestAngle } from './utilities/maths.js'
 import * as THREE from 'three/webgpu'
 import { Inputs } from './Inputs/Inputs.js'
 import { clamp } from 'three/src/math/MathUtils.js'
+import { storageGet, storageRemove, storageSet } from './utilities/storage.js'
 
 export class Player
 {
@@ -373,7 +374,7 @@ export class Player
     {
         this.distanceDriven = {}
 
-        const localDistanceDriven = localStorage.getItem('distanceDriven')
+        const localDistanceDriven = storageGet('distanceDriven')
         this.distanceDriven.value = localDistanceDriven ? parseInt(localDistanceDriven) : 0
         this.distanceDriven.floored = Math.floor(this.distanceDriven.value)
         this.distanceDriven.lastSaved = this.distanceDriven.floored
@@ -382,14 +383,14 @@ export class Player
             const floored = Math.floor(this.distanceDriven.value)
             if(floored !== this.distanceDriven.lastSaved)
             {
-                localStorage.setItem('distanceDriven', floored)
+                storageSet('distanceDriven', floored)
                 this.distanceDriven.lastSaved = floored
                 this.distanceDriven.floored = floored
             }
         }
         this.distanceDriven.reset = () =>
         {
-            localStorage.removeItem('distanceDriven')
+            storageRemove('distanceDriven')
             this.distanceDriven.value = 0
             this.distanceDriven.floored = 0
             this.distanceDriven.lastSaved = 0
@@ -509,7 +510,7 @@ export class Player
 
     setTimePlayed()
     {
-        const localTimePlayed = localStorage.getItem('timePlayed')
+        const localTimePlayed = storageGet('timePlayed')
         this.timePlayed = {}
         this.timePlayed.all = localTimePlayed ? parseFloat(localTimePlayed) : 0
         this.timePlayed.session = 0
@@ -517,7 +518,7 @@ export class Player
 
         setInterval(() =>
         {
-            localStorage.setItem('timePlayed', this.timePlayed.all)
+            storageSet('timePlayed', this.timePlayed.all)
         }, 1000)
     }
 
@@ -770,7 +771,7 @@ export class Player
 
         if(flooredDistanceDriven - this.distanceDriven.lastSaved >= 10)
         {
-            localStorage.setItem('distanceDriven', flooredDistanceDriven)
+            storageSet('distanceDriven', flooredDistanceDriven)
             this.distanceDriven.lastSaved = flooredDistanceDriven
         }
         

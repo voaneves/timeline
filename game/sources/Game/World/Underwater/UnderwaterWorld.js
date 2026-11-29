@@ -5,6 +5,7 @@ import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { KelpForest } from './KelpForest.js'
 import { MarineLife } from './MarineLife.js'
+import { storageGet, storageSet } from '../../utilities/storage.js'
 
 const UW_CIRCUIT_BEST_KEY = 'vn_uw_circuit_v1'
 
@@ -30,6 +31,8 @@ export class UnderwaterWorld
         this.bumpCooldown = 0
         this.sonarPingTimer = 0
         this.timeUniform = uniform(0)
+        const storedBest = parseInt(storageGet(UW_CIRCUIT_BEST_KEY, ''), 10)
+        this.bestMs = Number.isFinite(storedBest) && storedBest > 0 ? storedBest : Infinity
 
         this.group = new THREE.Group()
         this.group.visible = false
@@ -681,6 +684,7 @@ export class UnderwaterWorld
         this.group.add(column)
 
         const haloMat = this.glowMat('#ffe066', 2.1)
+        this.beaconBaseY = baseY
         this.returnHalo = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.11, 8, 32), haloMat)
         this.returnHalo.rotation.x = Math.PI * 0.5
         this.returnHalo.position.set(0, baseY + 6.5, 22.8)
@@ -925,25 +929,22 @@ export class UnderwaterWorld
 
         const capGroup = this.game.achievements.groups.get('underwaterCapsules')
         const capCount = capGroup && capGroup.progress instanceof Set ? capGroup.progress.size : 0
-        let bestMs = Infinity
-        try { bestMs = parseInt(localStorage.getItem(UW_CIRCUIT_BEST_KEY), 10) || Infinity } catch(e) {}
+        const bestMs = this.bestMs
         const bestPart = Number.isFinite(bestMs)
             ? this.game.i18n.t('hud.underwater.best', { time: `${(bestMs / 1000).toFixed(2)}s` })
             : this.game.i18n.t('hud.underwater.noBest')
         const depthVal = Math.max(0.5, Math.round((13 - (this.game.player?.position?.y ?? 3)) * 2) / 2).toFixed(1)
         const depthPart = this.game.i18n.t('hud.underwater.depth', { depth: depthVal })
-        metaTextFix: {
-            const metaText = `${this.game.i18n.t('hud.underwater.capsules', { count: capCount, total: 4, pearls: this.pearlsFound })} · ${depthPart} · ${bestPart}`
-            if(statusText !== this.hud.lastStatus)
-            {
-                this.hud.statusEl.textContent = statusText
-                this.hud.lastStatus = statusText
-            }
-            if(metaText !== this.hud.lastMeta)
-            {
-                this.hud.metaEl.textContent = metaText
-                this.hud.lastMeta = metaText
-            }
+        const metaText = `${this.game.i18n.t('hud.underwater.capsules', { count: capCount, total: 4, pearls: this.pearlsFound })} · ${depthPart} · ${bestPart}`
+        if(statusText !== this.hud.lastStatus)
+        {
+            this.hud.statusEl.textContent = statusText
+            this.hud.lastStatus = statusText
+        }
+        if(metaText !== this.hud.lastMeta)
+        {
+            this.hud.metaEl.textContent = metaText
+            this.hud.lastMeta = metaText
         }
     }
 
@@ -961,7 +962,7 @@ export class UnderwaterWorld
 
         if(this.returnHalo)
         {
-            this.returnHalo.position.y = UnderwaterWorld.sampleSeabedHeight(this.beaconPos.x, this.beaconPos.z) + 6.5 + Math.sin(t * 2.0) * 0.35
+            this.returnHalo.position.y = this.beaconBaseY + 6.5 + Math.sin(t * 2.0) * 0.35
             this.returnHalo.rotation.z = t * 0.65
         }
 
@@ -980,7 +981,14 @@ export class UnderwaterWorld
             this.sonarMesh.visible = this.sonarPingTimer > 0.04
         }
         if(this.hud?.sonarBtn)
-            this.hud.sonarBtn.classList.toggle('is-cooling', this.sonarPingTimer > 0)
+        {
+            const isCooling = this.sonarPingTimer > 0
+            if(isCooling !== this.hud.wasCooling)
+            {
+                this.hud.sonarBtn.classList.toggle('is-cooling', isCooling)
+                this.hud.wasCooling = isCooling
+            }
+        }
 
         // 5 Amêijoas Gigantes com Pérolas
         const playerPos = this.game.player.position
@@ -1050,12 +1058,11 @@ export class UnderwaterWorld
             if(this.course.nextIndex >= this.course.rings.length)
             {
                 const elapsedMs = Math.round((this.game.ticker.elapsed - this.course.startTime) * 1000)
-                let bestMs = Infinity
-                try { bestMs = parseInt(localStorage.getItem(UW_CIRCUIT_BEST_KEY), 10) || Infinity } catch(e) {}
-                const isNewBest = elapsedMs < bestMs
+                const isNewBest = elapsedMs < this.bestMs
                 if(isNewBest)
                 {
-                    try { localStorage.setItem(UW_CIRCUIT_BEST_KEY, String(elapsedMs)) } catch(e) {}
+                    this.bestMs = elapsedMs
+                    storageSet(UW_CIRCUIT_BEST_KEY, String(elapsedMs))
                 }
 
                 this.sounds.finish.play()
