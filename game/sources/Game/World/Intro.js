@@ -272,10 +272,11 @@ export class Intro
             }
         })
 
-        this.game.audio.events.on('muteChange', (active) =>
+        this.soundButton.onMuteChange = (active) =>
         {
             texture.offset.x = active ? 0.5 : 0
-        })
+        }
+        this.game.audio.events.on('muteChange', this.soundButton.onMuteChange)
 
         this.soundButton.mesh = mesh
     }
@@ -362,5 +363,7 @@ export class Intro
         this.game.ticker.events.off('tick', this.update)
         this.game.inputs.gamepad.events.off('typeChange', this.text.updateTexture)
         this.game.inputs.events.off('modeChange', this.text.updateTexture)
+        if(this.soundButton?.onMuteChange)
+            this.game.audio.events.off('muteChange', this.soundButton.onMuteChange)
     }
 }

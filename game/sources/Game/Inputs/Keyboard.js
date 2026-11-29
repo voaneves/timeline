@@ -20,11 +20,18 @@ export default class Keyboard
         // Key down event
         addEventListener('keydown', (_event) =>
         {
-            // On input, but not Escape key
-            if(document.activeElement.matches('input, textarea, [contenteditable]') && _event.code !== 'Escape')
+            // Ignore browser modifier chords (Ctrl+R, Ctrl+L, Cmd+..., Alt+...) while preserving ControlLeft brake
+            if((_event.ctrlKey || _event.metaKey || _event.altKey) && _event.code !== 'ControlLeft' && _event.code !== 'ControlRight')
                 return
-                
-            this.pressed.push(_event.code, _event.key)
+
+            // On input, but not Escape key
+            if(document.activeElement?.matches?.('input, textarea, [contenteditable]') && _event.code !== 'Escape')
+                return
+
+            if(!this.pressed.includes(_event.code))
+                this.pressed.push(_event.code)
+            if(!this.pressed.includes(_event.key))
+                this.pressed.push(_event.key)
             this.events.trigger('down', [ _event.code, _event.key ])
         })
 

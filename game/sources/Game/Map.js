@@ -669,14 +669,22 @@ export class Map
         // Conquista conta 13 areas (inclui a cabine escondida, sem pin); o mapa mostra so as com pin
         const count = this.locations.items.filter(item => visited.has(item.respawnName)).length
         let parkCount = 0
-        try
+        const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
+        if(unlockedSet instanceof Set)
         {
-            const raw = localStorage.getItem('vn_park_trophies_v1')
-            const list = raw ? JSON.parse(raw) : []
-            if(Array.isArray(list))
-                parkCount = list.length
+            parkCount = unlockedSet.size
         }
-        catch(e) {}
+        else
+        {
+            try
+            {
+                const raw = localStorage.getItem('vn_park_trophies_v1')
+                const list = raw ? JSON.parse(raw) : []
+                if(Array.isArray(list))
+                    parkCount = list.length
+            }
+            catch(e) {}
+        }
 
         const areasText = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
         const trophiesText = this.game.i18n.t('map.parkTrophies', { count: parkCount })

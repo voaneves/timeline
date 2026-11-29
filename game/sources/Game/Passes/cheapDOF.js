@@ -1,4 +1,4 @@
-import { hashBlur } from 'three/examples/jsm/tsl/display/hashBlur.js'
+import { hashBlur } from 'three/addons/tsl/display/hashBlur.js'
 import { convertToTexture, Fn, mix, nodeObject, uniform, uv } from 'three/tsl'
 import { Node } from 'three/webgpu'
 

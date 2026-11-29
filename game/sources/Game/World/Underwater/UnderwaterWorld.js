@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, min, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
-import { Howler } from 'howler'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
@@ -238,29 +237,7 @@ export class UnderwaterWorld
 
     playUwTone(freq, duration = 0.25, wave = 'sine', peak = 0.11, endFreq = null)
     {
-        if(this.game.audio?.mute?.active) return
-        try
-        {
-            const ctx = Howler.ctx || new (window.AudioContext || window.webkitAudioContext)()
-            if(!ctx) return
-            if(ctx.state === 'suspended') ctx.resume()
-            const dest = Howler.masterGain || ctx.destination
-            const t0 = ctx.currentTime
-            const osc = ctx.createOscillator()
-            const gain = ctx.createGain()
-            osc.type = wave
-            osc.frequency.setValueAtTime(freq, t0)
-            if(endFreq)
-                osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration)
-            gain.gain.setValueAtTime(0.0001, t0)
-            gain.gain.linearRampToValueAtTime(peak, t0 + 0.015)
-            gain.gain.exponentialRampToValueAtTime(0.0006, t0 + duration)
-            osc.connect(gain)
-            gain.connect(dest)
-            osc.start(t0)
-            osc.stop(t0 + duration + 0.03)
-        }
-        catch(e) {}
+        this.game.audio?.playSynthTone({ freq, endFreq, duration, wave, peak })
     }
 
     mat(hex)

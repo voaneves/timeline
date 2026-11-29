@@ -23,8 +23,11 @@ export class Modals
         this.setItems()
         this.preopen()
         
-        this.element.addEventListener('transitionend', () =>
+        this.element.addEventListener('transitionend', (event) =>
         {
+            if(event.target !== this.element)
+                return
+
             this.onTransitionEnded()
         })
     }

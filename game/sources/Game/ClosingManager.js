@@ -90,9 +90,14 @@ export class ClosingManager
                 this.game.modals.close()
         })
 
-        // On modal close => Go to wandering or racing
+        // On modal close => Go to wandering or racing (only if neither menu nor modal is active)
         const modalMenuCloseCallback = () =>
         {
+            const modalActive = this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING
+            const menuActive = this.game.menu.state === Menu.OPEN || this.game.menu.state === Menu.OPENING
+            if(modalActive || menuActive)
+                return
+
             this.game.inputs.filters.clear()
 
             if(

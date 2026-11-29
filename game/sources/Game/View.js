@@ -7,8 +7,8 @@ import gsap from 'gsap'
 import { Pointer } from './Inputs/Pointer.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { alea } from 'seedrandom'
-import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
-import { Line2 } from 'three/examples/jsm/lines/webgpu/Line2.js'
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
+import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 
 CameraControls.install( { THREE: THREE } )
 

@@ -6,43 +6,7 @@ import { loadEnv } from 'vite'
 import restart from 'vite-plugin-restart'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
-
-const STYLE_ID_RE = /\.(styl|css|scss|sass|less)(\?|$)/i
 const gameDir = dirname(fileURLToPath(import.meta.url))
-
-const safeNodePolyfills = () =>
-{
-    const plugins = nodePolyfills()
-    const injectPlugin = plugins.find(p => p.name === 'vite-plugin-node-polyfills:inject')
-    const mainPlugin = plugins.find(p => p.name === 'vite-plugin-node-polyfills')
-
-    if(injectPlugin && typeof injectPlugin.transform === 'function')
-    {
-        const origTransform = injectPlugin.transform
-        const wrapped = function(code, id, options)
-        {
-            if(STYLE_ID_RE.test(id))
-                return null
-            return origTransform.call(this, code, id, options)
-        }
-        injectPlugin.transform = wrapped
-
-        if(mainPlugin && typeof mainPlugin.config === 'function')
-        {
-            const origConfig = mainPlugin.config
-            mainPlugin.config = function(...args)
-            {
-                const res = origConfig.apply(this, args)
-                if(origTransform.filter)
-                    wrapped.filter = { ...origTransform.filter, id: { exclude: STYLE_ID_RE } }
-                return res
-            }
-        }
-    }
-
-    return plugins
-}
 
 function walkFiles(dir, out = [])
 {
@@ -81,9 +45,14 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
 
         const files = walkFiles(distDir)
 
-        // 1. Encoders Draco nao sao usados no browser
-        removeFile(join(distDir, 'draco', 'draco_encoder.js'))
-        removeFile(join(distDir, 'draco', 'gltf', 'draco_encoder.js'))
+        // 1. Encoders e copia static/draco redundantes (Three.js r187 empacota os decoders em assets/)
+        const dracoDir = join(distDir, 'draco')
+        if(existsSync(dracoDir))
+        {
+            for(const f of walkFiles(dracoDir))
+                removeFile(f)
+            rmSync(dracoDir, { recursive: true, force: true })
+        }
 
         // 2. Quando modelos comprimidos estao ativos, remover .glb bruto que ja tem irmao -compressed.glb
         if(compressedModels)
@@ -162,7 +131,6 @@ export default ({ mode }) =>
         [
             wasm(),
             restart({ restart: [ '../static/**', ] }), // Restart server on static file change
-            safeNodePolyfills(),
             pruneDistPlugin(compressed, compressedModels),
             // basicSsl()
         ]

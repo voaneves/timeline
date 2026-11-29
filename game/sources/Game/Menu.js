@@ -280,8 +280,9 @@ export class Menu
             if(this.state === Menu.OPEN || this.state === Menu.OPENING)
                 this.updateTelemetry()
         }
+        this.syncTelemetry = sync
+        this.lateEventsBound = false
         this.game.i18n?.events?.on('change', sync)
-        this.game.achievements?.events?.on('areaDiscovered', sync)
     }
 
     updateTelemetry()
@@ -289,6 +290,13 @@ export class Menu
         const tel = this.telemetry
         if(!tel)
             return
+
+        if(!this.lateEventsBound && this.game.achievements)
+        {
+            this.game.achievements.events.on('areaDiscovered', this.syncTelemetry)
+            this.game.worldManager?.events?.on('realmChange', this.syncTelemetry)
+            this.lateEventsBound = true
+        }
 
         const isUw = !!this.game.worldManager?.isUnderwater
         const sectorKey = isUw ? 'hud.underwater.title' : (this.game.hud?.currentSectorKey || 'hud.zone.island')
@@ -314,14 +322,22 @@ export class Menu
         if(tel.areasBar) tel.areasBar.style.width = `${Math.round((areaCount / pinKeys.length) * 100)}%`
 
         let trophyCount = 0
-        try
+        const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
+        if(unlockedSet instanceof Set)
         {
-            const raw = localStorage.getItem('vn_park_trophies_v1')
-            const list = raw ? JSON.parse(raw) : []
-            if(Array.isArray(list))
-                trophyCount = list.length
+            trophyCount = unlockedSet.size
         }
-        catch(e) {}
+        else
+        {
+            try
+            {
+                const raw = localStorage.getItem('vn_park_trophies_v1')
+                const list = raw ? JSON.parse(raw) : []
+                if(Array.isArray(list))
+                    trophyCount = list.length
+            }
+            catch(e) {}
+        }
         if(tel.trophies) tel.trophies.textContent = `${trophyCount} / 5`
         for(let i = 0; i < tel.trophyPips.length; i++)
             tel.trophyPips[i].classList.toggle('is-lit', i < trophyCount)

@@ -1,6 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 
@@ -11,6 +10,19 @@ export class ResourcesLoader
         this.game = Game.getInstance()
         this.loaders = new Map()
         this.cache = new Map()
+    }
+
+    async initKtx2()
+    {
+        if(this.loaders.has('textureKtx'))
+            return this.loaders.get('textureKtx')
+
+        const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js')
+        const loader = new KTX2Loader()
+        loader.setTranscoderPath('./basis/')
+        loader.detectSupport(this.game.rendering.renderer)
+        this.loaders.set('textureKtx', loader)
+        return loader
     }
 
     getLoader(_type)
@@ -24,30 +36,23 @@ export class ResourcesLoader
         {
             loader = new THREE.TextureLoader()
         }
-        else if(_type === 'textureKtx')
-        {
-            loader = new KTX2Loader()
-            loader.setTranscoderPath('./basis/')
-            loader.detectSupport(this.game.rendering.renderer)
-        }
         else if(_type === 'draco')
         {
             loader = new DRACOLoader()
-            loader.setDecoderPath('./draco/')
             loader.preload()
         }
         else if(_type === 'gltf')
         {
             const dracoLoader = this.getLoader('draco')
-
-            const ktx2Loader = this.getLoader('textureKtx')
-            
             loader = new GLTFLoader()
             loader.setDRACOLoader(dracoLoader)
-            loader.setKTX2Loader(ktx2Loader)
+
+            if(this.loaders.has('textureKtx'))
+                loader.setKTX2Loader(this.loaders.get('textureKtx'))
         }
 
-        this.loaders.set(_type, loader)
+        if(loader)
+            this.loaders.set(_type, loader)
 
         return loader
     }

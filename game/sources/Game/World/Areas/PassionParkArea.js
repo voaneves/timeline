@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, sin, uv, vec4 } from 'three/tsl'
-import { Howler } from 'howler'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
@@ -214,13 +213,31 @@ export class PassionParkArea extends Area
 
     spawnVictorySpectacle(pos, hexColor = '#ffd166', medal = 'gold')
     {
-        const pillarMat = this.alphaGlowMat(hexColor, 0.55, 2.2)
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 22, 16, 1, true), pillarMat)
+        if(!this.spectaclePillarGeo)
+        {
+            this.spectaclePillarGeo = new THREE.CylinderGeometry(1.1, 1.8, 22, 16, 1, true)
+            this.spectacleRingGeo = new THREE.RingGeometry(0.9, 1.35, 28)
+            this.spectaclePillarMats = new Map()
+            this.spectacleRingMats = new Map()
+        }
+
+        let pillarMat = this.spectaclePillarMats.get(hexColor)
+        if(!pillarMat)
+        {
+            pillarMat = this.alphaGlowMat(hexColor, 0.55, 2.2)
+            this.spectaclePillarMats.set(hexColor, pillarMat)
+        }
+        const pillar = new THREE.Mesh(this.spectaclePillarGeo, pillarMat)
         pillar.position.set(pos.x, 11, pos.z)
         this.fxGroup.add(pillar)
 
-        const ringMat = this.alphaGlowMat(hexColor, 0.85, 2.2)
-        const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.35, 28), ringMat)
+        let ringMat = this.spectacleRingMats.get(hexColor)
+        if(!ringMat)
+        {
+            ringMat = this.alphaGlowMat(hexColor, 0.85, 2.2)
+            this.spectacleRingMats.set(hexColor, ringMat)
+        }
+        const ring = new THREE.Mesh(this.spectacleRingGeo, ringMat)
         ring.rotation.x = -Math.PI * 0.5
         ring.position.set(pos.x, 0.16, pos.z)
         this.fxGroup.add(ring)
@@ -356,6 +373,7 @@ export class PassionParkArea extends Area
     {
         this.game.achievements.setProgress('parkTrophies', id)
         this.game.world?.visualVehicle?.unlockCargoTrophy(id)
+        this.game.hud?.refreshMeta?.()
 
         if(!this.completed.has(id))
         {
@@ -377,30 +395,7 @@ export class PassionParkArea extends Area
 
     playSynthTone(freq, duration = 0.45, wave = 'triangle', gainPeak = 0.12)
     {
-        if(this.game.audio?.mute?.active)
-            return
-        try
-        {
-            const ctx = Howler.ctx || new (window.AudioContext || window.webkitAudioContext)()
-            if(!ctx)
-                return
-            if(ctx.state === 'suspended')
-                ctx.resume()
-            const dest = Howler.masterGain || ctx.destination
-            const now = ctx.currentTime
-            const osc = ctx.createOscillator()
-            const gain = ctx.createGain()
-            osc.type = wave
-            osc.frequency.setValueAtTime(freq, now)
-            gain.gain.setValueAtTime(0.0001, now)
-            gain.gain.linearRampToValueAtTime(gainPeak, now + 0.025)
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration)
-            osc.connect(gain)
-            gain.connect(dest)
-            osc.start(now)
-            osc.stop(now + duration + 0.04)
-        }
-        catch(e) {}
+        this.game.audio?.playSynthTone({ freq, duration, wave, peak: gainPeak })
     }
 
     // ========================================================================
@@ -1665,8 +1660,6 @@ export class PassionParkArea extends Area
             {
                 this.fxGroup.remove(sp.pillar)
                 this.fxGroup.remove(sp.ring)
-                sp.pillar.geometry.dispose()
-                sp.ring.geometry.dispose()
                 this.spectacles.splice(i, 1)
                 continue
             }

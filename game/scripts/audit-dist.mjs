@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import projectsData from '../sources/data/projects.js'
 import labData from '../sources/data/lab.js'
+import i18nDict from '../sources/data/i18n.js'
 
 const gameDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourcesDir = join(gameDir, 'sources')
@@ -133,6 +134,65 @@ function scanLegacyAndOccult()
     return hits
 }
 
+function scanSubpathAndI18n()
+{
+    const issues = []
+
+    // 1. Root-relative URLs em dist/index.html quebram em /timeline/
+    const distHtml = readFileSync(join(distDir, 'index.html'), 'utf8')
+    for(const m of distHtml.matchAll(/(?:href|src)=["'](\/[^"'/][^"']*)["']/g))
+        issues.push(`root-relative URL in dist/index.html: ${m[1]}`)
+
+    // 2. Webmanifest: sem "bruno" nem caminhos root-relative
+    const manifestPath = join(distDir, 'favicons', 'site.webmanifest')
+    if(existsSync(manifestPath))
+    {
+        const mf = readFileSync(manifestPath, 'utf8')
+        if(/bruno/i.test(mf))
+            issues.push('legacy name in dist/favicons/site.webmanifest')
+        for(const m of mf.matchAll(/"src"\s*:\s*"(\/[^"]+)"/g))
+            issues.push(`root-relative icon in site.webmanifest: ${m[1]}`)
+    }
+
+    // 3. Paridade e cobertura de chaves i18n
+    const ptKeys = new Set(Object.keys(i18nDict['pt-BR'] || {}))
+    const enKeys = new Set(Object.keys(i18nDict.en || {}))
+    for(const k of ptKeys)
+    {
+        if(!enKeys.has(k))
+            issues.push(`i18n key missing in en: ${k}`)
+    }
+    for(const k of enKeys)
+    {
+        if(!ptKeys.has(k))
+            issues.push(`i18n key missing in pt-BR: ${k}`)
+    }
+
+    for(const file of walk(sourcesDir))
+    {
+        if(file.endsWith('.js'))
+        {
+            const txt = readFileSync(file, 'utf8')
+            for(const m of txt.matchAll(/(?:i18n|\bthis\.i18n|\bgame\.i18n)\.t\(\s*['"]([^'"]+)['"]/g))
+            {
+                if(!ptKeys.has(m[1]) || !enKeys.has(m[1]))
+                    issues.push(`missing i18n key "${m[1]}" used in ${file}`)
+            }
+        }
+        else if(file.endsWith('.html'))
+        {
+            const txt = readFileSync(file, 'utf8')
+            for(const m of txt.matchAll(/data-i18n(?:-[a-z]+)?=["']([^"']+)["']/g))
+            {
+                if(!ptKeys.has(m[1]) || !enKeys.has(m[1]))
+                    issues.push(`missing i18n key "${m[1]}" in HTML ${file}`)
+            }
+        }
+    }
+
+    return issues
+}
+
 async function runPreviewAudit(urls)
 {
     const child = spawn(process.execPath, [ './node_modules/vite/bin/vite.js', 'preview', '--port', '4175', '--strictPort' ], {
@@ -201,6 +261,7 @@ async function main()
     const urls = collectRuntimeAssetUrls(env)
     const preview = await runPreviewAudit(urls)
     const legacyHits = scanLegacyAndOccult()
+    const g6PlusIssues = scanSubpathAndI18n()
 
     const distFiles = walk(distDir)
     let totalBytes = 0
@@ -225,6 +286,7 @@ async function main()
         hasPreload: preview.hasPreload,
         missingUrls: preview.missing,
         legacyHits,
+        g6PlusIssues,
         distTotalMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
         distWithoutMusicsMB: Number(((totalBytes - musicBytes) / (1024 * 1024)).toFixed(2)),
         glbTotal,
@@ -232,7 +294,7 @@ async function main()
         ktxCount,
     }, null, 2))
 
-    if(preview.hasPreload || preview.missing.length > 0 || legacyHits.length > 0)
+    if(preview.hasPreload || preview.missing.length > 0 || legacyHits.length > 0 || g6PlusIssues.length > 0)
         process.exitCode = 1
 }
 

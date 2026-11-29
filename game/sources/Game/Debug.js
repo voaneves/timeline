@@ -1,27 +1,37 @@
 import * as THREE from 'three/webgpu'
-import { Pane } from 'tweakpane'
-import * as EssentialsPlugin from '@tweakpane/plugin-essentials'
-import * as CamerakitPlugin from '@tweakpane/plugin-camerakit'
 
 export class Debug
 {
     constructor()
     {
-        
-        this.active = location.hash.match(/debug/i)
+        this.active = Boolean(location.hash.match(/debug/i))
+        this.panel = null
+    }
 
-        if(this.active)
+    async init()
+    {
+        if(!this.active || this.panel)
+            return
+
+        const [
+            { Pane },
+            EssentialsPlugin,
+            CamerakitPlugin,
+        ] = await Promise.all([
+            import('tweakpane'),
+            import('@tweakpane/plugin-essentials'),
+            import('@tweakpane/plugin-camerakit'),
+        ])
+
+        this.panel = new Pane()
+        this.panel.registerPlugin(EssentialsPlugin)
+        this.panel.registerPlugin(CamerakitPlugin)
+
+        addEventListener('keydown', (event) =>
         {
-            this.panel = new Pane()
-            this.panel.registerPlugin(EssentialsPlugin)
-            this.panel.registerPlugin(CamerakitPlugin)
-
-            addEventListener('keydown', (event) =>
-            {
-                if(event.code === 'KeyH')
-                    this.panel.hidden = !this.panel.hidden
-            })
-        }
+            if(event.code === 'KeyH')
+                this.panel.hidden = !this.panel.hidden
+        })
     }
 
     addManualBinding(panel, object, property, settings, update, manual = false)

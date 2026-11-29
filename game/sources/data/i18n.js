@@ -340,6 +340,13 @@ export const pt = {
     'stunt.spin360': '🌀 360° ACROBÁTICO! +{pts}',
     'stunt.spin180': '🌀 180° DRIFT AIR! +{pts}',
     'stunt.megaAir': '🚀 MEGA AIR {time}s! +{pts}',
+
+    // Extras & Palco Musical
+    'prompt.musicStage': 'Tocar Acorde',
+    'personal.music.toast': 'Acorde Dó maior 9ª · Piano & Violão',
+    'circuit.notTop10': 'Que pena, você não entrou no top 10.',
+    'whispers.previewPlaceholder': 'Sua mensagem aqui',
+    'menu.tab.whispers': 'Sussurros',
 }
 
 export const en = {
@@ -670,6 +677,13 @@ export const en = {
     'stunt.spin360': '🌀 360° STUNT SPIN! +{pts}',
     'stunt.spin180': '🌀 180° AIR DRIFT! +{pts}',
     'stunt.megaAir': '🚀 MEGA AIR {time}s! +{pts}',
+
+    // Extras & Music Stage
+    'prompt.musicStage': 'Play Chord',
+    'personal.music.toast': 'Cmaj9 Chord · Piano & Acoustic Guitar',
+    'circuit.notTop10': 'Sorry, you didn\'t make it into the top 10.',
+    'whispers.previewPlaceholder': 'Your message here',
+    'menu.tab.whispers': 'Whispers',
 }
 
 export default { 'pt-BR': pt, en }

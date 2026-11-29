@@ -1,7 +1,15 @@
-import msgpack from 'msgpack-lite'
-import { v4 as uuidv4 } from 'uuid'
 import { Events } from './Events.js'
 import { Game } from './Game.js'
+
+const textEncoder = new TextEncoder()
+const textDecoder = new TextDecoder()
+
+function generateUuid()
+{
+    if(typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        return crypto.randomUUID()
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 export class Server
 {
@@ -13,7 +21,7 @@ export class Server
         this.uuid = localStorage.getItem('uuid')
         if(!this.uuid)
         {
-            this.uuid = uuidv4()
+            this.uuid = generateUuid()
             localStorage.setItem('uuid', this.uuid)
         }
 
@@ -133,11 +141,11 @@ export class Server
 
     decode(data)
     {
-        return msgpack.decode(new Uint8Array(data))
+        return JSON.parse(textDecoder.decode(new Uint8Array(data)))
     }
 
     encode(data)
     {
-        return msgpack.encode(data)
+        return textEncoder.encode(JSON.stringify(data))
     }
 }

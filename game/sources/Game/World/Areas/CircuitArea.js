@@ -1197,11 +1197,18 @@ export class CircuitArea extends Area
                     if(country)
                         flag = /* html */`<img width="27" height="18" src="${country.imageUrl}" loading="lazy">`
 
+                    const safeName = String(score[0] ?? '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;')
+
                     html += /* html */`
                         <tr>
                             <td>${rank}</td>
                             <td>${flag}</td>
-                            <td>${score[0]}</td>
+                            <td>${safeName}</td>
                             <td>${timeToRaceString(score[2] / 1000)}<span class="medal-icon is-${CircuitArea.getMedal(score[2])}" title="${this.game.i18n.t(`circuit.medal.${CircuitArea.getMedal(score[2])}`)}"></span></td>
                         </tr>
                     `

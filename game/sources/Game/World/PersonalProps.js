@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, sin, uv, vec4 } from 'three/tsl'
-import { Howler } from 'howler'
 import { Game } from '../Game.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -571,37 +570,13 @@ export class PersonalProps
 
     playMusicalChord(cx, cz)
     {
-        if(!this.game.audio?.mute?.active)
-        {
-            try
-            {
-                const ctx = Howler.ctx || new (window.AudioContext || window.webkitAudioContext)()
-                if(ctx)
-                {
-                    if(ctx.state === 'suspended')
-                        ctx.resume()
-                    const dest = Howler.masterGain || ctx.destination
-                    const now = ctx.currentTime
-                    // Acorde quente Do maior com 9a (piano + violao dedilhado)
-                    const freqs = [ 261.63, 329.63, 392.00, 493.88, 587.33 ]
-                    freqs.forEach((f, idx) =>
-                    {
-                        const osc = ctx.createOscillator()
-                        const gain = ctx.createGain()
-                        osc.type = idx % 2 === 0 ? 'triangle' : 'sine'
-                        osc.frequency.setValueAtTime(f, now + idx * 0.075)
-                        gain.gain.setValueAtTime(0.0001, now + idx * 0.075)
-                        gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.075 + 0.03)
-                        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.075 + 1.35)
-                        osc.connect(gain)
-                        gain.connect(dest)
-                        osc.start(now + idx * 0.075)
-                        osc.stop(now + idx * 0.075 + 1.4)
-                    })
-                }
-            }
-            catch(e) {}
-        }
+        this.game.audio?.playSynthChord([ 261.63, 329.63, 392.00, 493.88, 587.33 ], {
+            duration: 1.35,
+            wave: 'triangle',
+            peak: 0.11,
+            stagger: 0.075,
+            alternateSine: true,
+        })
 
         if(this.game.world?.confetti)
             this.game.world.confetti.pop(new THREE.Vector3(cx, 2.2, cz))

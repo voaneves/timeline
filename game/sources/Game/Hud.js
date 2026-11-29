@@ -65,6 +65,15 @@ export class Hud
         this.currentSectorAccent = '#34cfc4'
         this.poiPool = []
         this.cache = {}
+        this.compassFrameW = this.el.compassTrack?.parentElement?.clientWidth || 380
+        requestAnimationFrame(() =>
+        {
+            if(this.el.compassTrack?.parentElement?.clientWidth)
+                this.compassFrameW = this.el.compassTrack.parentElement.clientWidth
+        })
+
+        if(this.el.speedoArc)
+            this.el.speedoArc.style.strokeDasharray = `${DIAL_ARC.toFixed(1)} ${DIAL_CIRC.toFixed(1)}`
 
         this.buildCompassTrack()
         this.buildPoiList()
@@ -163,6 +172,12 @@ export class Hud
         this.game.i18n.events.on('change', refreshAll)
         this.game.achievements.events.on('areaDiscovered', refreshAll)
         this.game.worldManager?.events?.on('realmChange', refreshAll)
+        this.game.viewport.events.on('change', () =>
+        {
+            const w = this.el.compassTrack?.parentElement?.clientWidth
+            if(w)
+                this.compassFrameW = w
+        })
     }
 
     refreshMeta()
@@ -203,14 +218,22 @@ export class Hud
         if(this.el.trophyPips.length)
         {
             let count = 0
-            try
+            const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
+            if(unlockedSet instanceof Set)
             {
-                const raw = localStorage.getItem('vn_park_trophies_v1')
-                const list = raw ? JSON.parse(raw) : []
-                if(Array.isArray(list))
-                    count = list.length
+                count = unlockedSet.size
             }
-            catch(e) {}
+            else
+            {
+                try
+                {
+                    const raw = localStorage.getItem('vn_park_trophies_v1')
+                    const list = raw ? JSON.parse(raw) : []
+                    if(Array.isArray(list))
+                        count = list.length
+                }
+                catch(e) {}
+            }
 
             if(count !== this.cache.trophyCount)
             {
@@ -265,7 +288,15 @@ export class Hud
         }
 
         if(isUw)
+        {
+            if(this.currentSectorKey !== 'hud.underwater.title' || this.currentSectorAccent !== '#34cfc4')
+            {
+                this.currentSectorKey = 'hud.underwater.title'
+                this.currentSectorAccent = '#34cfc4'
+            }
+            this.refreshMeta()
             return
+        }
 
         const pos = this.game.player?.position
         const areas = this.game.world?.areas
@@ -353,7 +384,7 @@ export class Hud
         const list = isUw ? this.underwaterPois : this.surfacePois
         const px = this.game.player.position.x
         const pz = this.game.player.position.z
-        const frameW = this.el.compassTrack?.parentElement?.clientWidth || 380
+        const frameW = this.compassFrameW || 380
 
         let nearest = null
         let nearestDist = Infinity
@@ -364,7 +395,11 @@ export class Hud
             const poi = list[i]
             if(!poi)
             {
-                dot.style.display = 'none'
+                if(dot._vis !== false)
+                {
+                    dot.style.display = 'none'
+                    dot._vis = false
+                }
                 continue
             }
 
@@ -384,15 +419,28 @@ export class Hud
 
             if(Math.abs(delta) <= 84 && dist > 6)
             {
-                const xOffset = (delta / 84) * (frameW * 0.48)
-                dot.style.display = 'block'
-                dot.style.transform = `translate3d(${xOffset.toFixed(1)}px, 0, 0)`
-                dot.style.background = poi.color
-                dot.style.boxShadow = `0 0 8px ${poi.color}`
+                const xOffset = Math.round(((delta / 84) * (frameW * 0.48)) * 10) / 10
+                if(dot._vis !== true)
+                {
+                    dot.style.display = 'block'
+                    dot._vis = true
+                }
+                if(dot._x !== xOffset)
+                {
+                    dot.style.transform = `translate3d(${xOffset}px, 0, 0)`
+                    dot._x = xOffset
+                }
+                if(dot._color !== poi.color)
+                {
+                    dot.style.background = poi.color
+                    dot.style.boxShadow = `0 0 8px ${poi.color}`
+                    dot._color = poi.color
+                }
             }
-            else
+            else if(dot._vis !== false)
             {
                 dot.style.display = 'none'
+                dot._vis = false
             }
         }
 
@@ -444,9 +492,12 @@ export class Hud
 
         if(this.el.speedoArc)
         {
-            const offset = DIAL_ARC * (1 - speedRatio)
-            this.el.speedoArc.style.strokeDasharray = `${DIAL_ARC.toFixed(1)} ${DIAL_CIRC.toFixed(1)}`
-            this.el.speedoArc.style.strokeDashoffset = offset.toFixed(1)
+            const offsetStr = (DIAL_ARC * (1 - speedRatio)).toFixed(1)
+            if(offsetStr !== this.cache.arcOffset)
+            {
+                this.el.speedoArc.style.strokeDashoffset = offsetStr
+                this.cache.arcOffset = offsetStr
+            }
         }
 
         const uwTurbo = this.game.world?.underwaterWorld?.turboTimer || 0
@@ -457,16 +508,18 @@ export class Hud
         else
             this.airTime = 0
 
-        this.el.speedo.classList.toggle('is-fast', speedRatio > 0.56)
-        this.el.speedo.classList.toggle('is-boost', isBoosting)
-        this.el.speedo.classList.toggle('is-air', isAir && this.airTime > 0.18)
-        this.el.speedo.classList.toggle('is-sub', isUw)
+        const isFast = speedRatio > 0.56
+        const isAirActive = isAir && this.airTime > 0.18
+        if(isFast !== this.cache.isFast) { this.el.speedo.classList.toggle('is-fast', isFast); this.cache.isFast = isFast }
+        if(isBoosting !== this.cache.isBoost) { this.el.speedo.classList.toggle('is-boost', isBoosting); this.cache.isBoost = isBoosting }
+        if(isAirActive !== this.cache.isAir) { this.el.speedo.classList.toggle('is-air', isAirActive); this.cache.isAir = isAirActive }
+        if(isUw !== this.cache.isSub) { this.el.speedo.classList.toggle('is-sub', isUw); this.cache.isSub = isUw }
 
         // Estado chip
         if(this.el.speedoState)
         {
             let stateText = this.game.i18n.t(isUw ? 'hud.state.sub' : 'hud.state.drive')
-            if(isAir && this.airTime > 0.18)
+            if(isAirActive)
                 stateText = `${this.game.i18n.t('hud.state.air')} ${this.airTime.toFixed(1)}s`
             else if(isBoosting)
                 stateText = `⚡ ${this.game.i18n.t('hud.state.boost')}`
@@ -479,10 +532,20 @@ export class Hud
         }
 
         // 4 Rodas (tracao)
-        for(let i = 0; i < this.el.wheelPips.length; i++)
+        let wheelMask = 0
+        if(!isUw)
         {
-            const on = !isUw && !!pv.wheels.items[i]?.inContact
-            this.el.wheelPips[i].classList.toggle('is-on', on)
+            for(let i = 0; i < this.el.wheelPips.length; i++)
+            {
+                if(pv.wheels.items[i]?.inContact)
+                    wheelMask |= (1 << i)
+            }
+        }
+        if(wheelMask !== this.cache.wheelMask)
+        {
+            this.cache.wheelMask = wheelMask
+            for(let i = 0; i < this.el.wheelPips.length; i++)
+                this.el.wheelPips[i].classList.toggle('is-on', (wheelMask & (1 << i)) !== 0)
         }
 
         // Barra turbo segmentada (12 segmentos)
@@ -509,8 +572,12 @@ export class Hud
                 this.el.depthVal.textContent = depthText
                 this.cache.depthText = depthText
             }
-            const pct = clamp((rawDepth / 14) * 100, 8, 100)
-            this.el.depthFill.style.height = `${pct.toFixed(0)}%`
+            const pctStr = `${clamp((rawDepth / 14) * 100, 8, 100).toFixed(0)}%`
+            if(pctStr !== this.cache.depthPct)
+            {
+                this.el.depthFill.style.height = pctStr
+                this.cache.depthPct = pctStr
+            }
         }
 
         // Vinheta cinetica nas bordas
@@ -520,7 +587,12 @@ export class Hud
                 ? clamp(0.45 + speedRatio * 0.55, 0, 1)
                 : clamp((speedRatio - 0.52) * 1.15, 0, 0.7)
             this.smoothedBoostFx += (targetFx - this.smoothedBoostFx) * Math.min(1, dt * 8)
-            this.el.vignette.style.setProperty('--boost-fx', this.smoothedBoostFx.toFixed(3))
+            const fxStr = this.smoothedBoostFx < 0.002 ? '0' : this.smoothedBoostFx.toFixed(3)
+            if(fxStr !== this.cache.boostFx)
+            {
+                this.el.vignette.style.setProperty('--boost-fx', fxStr)
+                this.cache.boostFx = fxStr
+            }
         }
     }
 

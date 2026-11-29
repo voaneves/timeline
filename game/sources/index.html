@@ -9,19 +9,19 @@
 
     <meta itemprop="name" content="Victor Neves — Linha do Tempo &amp; Portfólio 3D">
     <meta itemprop="description" content="Linha do tempo interativa e portfólio 3D de Victor Neves">
-    <meta itemprop="image" content="https://voaneves.github.io/timeline/assets/img/og-img.webp">
+    <meta itemprop="image" content="https://voaneves.github.io/timeline/social/share-image.png">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Victor Neves — Linha do Tempo &amp; Portfólio 3D">
     <meta name="twitter:description" content="Linha do tempo interativa e portfólio 3D de Victor Neves">
-    <meta name="twitter:image" content="https://voaneves.github.io/timeline/assets/img/og-img.webp">
+    <meta name="twitter:image" content="https://voaneves.github.io/timeline/social/share-image.png">
 
     <meta property="og:site_name" content="Victor Neves">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://voaneves.github.io/timeline/">
     <meta property="og:title" content="Victor Neves — Linha do Tempo &amp; Portfólio 3D">
     <meta property="og:description" content="Linha do tempo interativa e portfólio 3D de Victor Neves">
-    <meta property="og:image" content="https://voaneves.github.io/timeline/assets/img/og-img.webp">
+    <meta property="og:image" content="https://voaneves.github.io/timeline/social/share-image.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,12 +29,12 @@
     
     <link rel="stylesheet" href="./style/index.styl">
 
-    <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" loading="lazy" />
-    <link rel="shortcut icon" href="/favicons/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./favicons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicons/favicon.svg" />
+    <link rel="shortcut icon" href="./favicons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./favicons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Victor Neves — Linha do Tempo &amp; Portfólio 3D" />
-    <link rel="manifest" href="/favicons/site.webmanifest" />
+    <link rel="manifest" href="./favicons/site.webmanifest" />
 </head>
 <body>
 
@@ -283,6 +283,7 @@
                                     <span class="icon-container">
                                         <img src="ui/whispers/whisper-fill.svg" loading="lazy" alt="">
                                     </span>
+                                    <span class="nav-label" data-i18n="menu.tab.whispers">Sussurros</span>
                                 </button>
 
                                 <!-- Behind the scene -->
@@ -345,7 +346,7 @@
                             <!-- Whispers -->
                             <div class="js-preview preview whispers-preview">
                                 <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false">
-                                <div class="js-preview-message message title"> <span class="js-text text" contenteditable="">Your message here</span><div class="js-flag flag"></div> </div>
+                                <div class="js-preview-message message title"> <span class="js-text text" contenteditable="" data-i18n="whispers.previewPlaceholder">Sua mensagem aqui</span><div class="js-flag flag"></div> </div>
                             </div>
 
                             <!-- Behind the scene -->
@@ -694,15 +695,15 @@
                                                         </tr>
                                                         <tr>
                                                             <td>
-                                                                <span class="is-gamepad-button is-xbox key">LT</span>
-                                                                <span class="is-gamepad-button is-playstation key">L2</span>
+                                                                <span class="is-gamepad-button is-xbox key">RT</span>
+                                                                <span class="is-gamepad-button is-playstation key">R2</span>
                                                             </td>
                                                             <td data-i18n="controls.gp.accelerate">Accelerate</td>
                                                         </tr>
                                                         <tr>
                                                             <td>
-                                                                <span class="is-gamepad-button is-xbox key">RT</span>
-                                                                <span class="is-gamepad-button is-playstation key">R2</span>
+                                                                <span class="is-gamepad-button is-xbox key">LT</span>
+                                                                <span class="is-gamepad-button is-playstation key">L2</span>
                                                             </td>
                                                             <td data-i18n="controls.gp.reverse">Backward accelerate</td>
                                                         </tr>
@@ -855,7 +856,7 @@
                                     </button>
                                 
                                     <button class="js-button-end button">
-                                        <svg class="icon icon-flag" class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <svg class="icon icon-flag none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="#ffffff"/>
                                         </svg>
                                         <span data-i18n="circuit.end">Encerrar</span>
@@ -891,7 +892,7 @@
                                 <form class="js-input-group input-group is-message" action="#">
                                     <div class="js-input-flag input-flag">
                                         <div class="js-flag-button flag-button">
-                                            <img class="js-flag flag" src="ui/flags/fr.webp" loading="lazy">
+                                            <img class="js-flag flag" src="ui/flags/br.webp" loading="lazy">
                                             <svg class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="white"/>
                                             </svg>
@@ -991,7 +992,7 @@
                             <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> <span data-i18n="circuit.offline">Servidor offline. Os tempos não podem ser salvos.</span>
                         </p>
 
-                        <p class="not-top-10 text">
+                        <p class="not-top-10 text" data-i18n="circuit.notTop10">
                             Que pena, você não entrou no top 10.
                         </p>
 

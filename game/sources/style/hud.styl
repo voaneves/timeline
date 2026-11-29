@@ -538,5 +538,24 @@
         transform scale(0.8)
         transform-origin bottom right
 
+        html.input-filter-menu &,
+        html.input-filter-modal &,
+        html.input-filter-intro &,
+        html.input-filter-cinematic &
+            transform scale(0.8) translateY(18px)
+
         .speedo-keys
             display none
+
+@media (prefers-reduced-motion reduce)
+    .aaa-vignette
+        display none !important
+
+    .aaa-compass,
+    .aaa-sector.zone-hud,
+    .aaa-speedo,
+    .aaa-speedo .arc-fg,
+    .aaa-speedo .depth-fill,
+    .aaa-speedo .wheel-pip,
+    .aaa-speedo .boost-seg
+        transition none !important

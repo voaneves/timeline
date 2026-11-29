@@ -81,6 +81,7 @@ export class Game
         // First batch for intro
         this.scene = new THREE.Scene()
         this.debug = new Debug()
+        await this.debug.init()
         this.resourcesLoader = new ResourcesLoader()
         this.quality = new Quality()
         this.server = new Server()
@@ -103,6 +104,9 @@ export class Game
         const compressedModelSuffix = compressedModels ? '-compressed' : ''
         const compressedTextureFormat = compressed ? 'textureKtx' : 'texture'
         const compressedTextureExtension = compressed ? 'ktx' : 'png'
+
+        if(compressed)
+            await this.resourcesLoader.initKtx2()
 
         const cb = '?cb=1'
         this.resources = await this.resourcesLoader.load([

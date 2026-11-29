@@ -14,6 +14,8 @@ export class Audio
         this.initiated = false
         this.groups = new Map()
         this.events = new Events()
+        this._tempPos = new THREE.Vector3()
+        this._fallbackSynthCtx = null
 
         this.setMute()
 
@@ -736,6 +738,65 @@ export class Audio
         catch(error) {}
     }
 
+    getSynthContext()
+    {
+        if(Howler.ctx)
+            return Howler.ctx
+        if(!this._fallbackSynthCtx)
+        {
+            const Ctx = window.AudioContext || window.webkitAudioContext
+            if(Ctx)
+                this._fallbackSynthCtx = new Ctx()
+        }
+        return this._fallbackSynthCtx
+    }
+
+    playSynthTone({ freq, endFreq = null, duration = 0.25, wave = 'triangle', peak = 0.11, delay = 0 } = {})
+    {
+        if(this.mute?.active)
+            return
+        try
+        {
+            const ctx = this.getSynthContext()
+            if(!ctx)
+                return
+            if(ctx.state === 'suspended')
+                ctx.resume()
+            const dest = Howler.masterGain || ctx.destination
+            const t0 = ctx.currentTime + delay
+            const osc = ctx.createOscillator()
+            const gain = ctx.createGain()
+            osc.type = wave
+            osc.frequency.setValueAtTime(freq, t0)
+            if(endFreq)
+                osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration)
+            gain.gain.setValueAtTime(0.0001, t0)
+            gain.gain.linearRampToValueAtTime(peak, t0 + 0.018)
+            gain.gain.exponentialRampToValueAtTime(0.0006, t0 + duration)
+            osc.connect(gain)
+            gain.connect(dest)
+            osc.start(t0)
+            osc.stop(t0 + duration + 0.03)
+        }
+        catch(e) {}
+    }
+
+    playSynthChord(freqs, { duration = 0.35, wave = 'triangle', peak = 0.10, stagger = 0.045, alternateSine = false } = {})
+    {
+        if(this.mute?.active || !Array.isArray(freqs))
+            return
+        for(let idx = 0; idx < freqs.length; idx++)
+        {
+            this.playSynthTone({
+                freq: freqs[idx],
+                duration,
+                wave: alternateSine && idx % 2 !== 0 ? 'sine' : wave,
+                peak,
+                delay: idx * stagger,
+            })
+        }
+    }
+
     update()
     {
         this.globalRate = this.game.time.scale / this.game.time.defaultScale
@@ -749,9 +810,12 @@ export class Audio
                     item.onPlaying(item)
                 }
 
+                if(!item.howl.playing())
+                    continue
+
                 // Positional and distance fade
                 let distanceFadeMultiplier = 1
-                if(item.positions && item.howl.playing())
+                if(item.positions)
                 {
                     let closestDistance = Infinity
                     let closestPosition = null
@@ -767,28 +831,45 @@ export class Audio
                         }
                     }
 
-                    const cameraRelativePosition = closestPosition.clone()
-                    cameraRelativePosition.applyMatrix4(this.game.view.camera.matrixWorldInverse)
-                    cameraRelativePosition.normalize()
-                    cameraRelativePosition.z *= 0.1
-
-                    if(item.distanceFade)
+                    if(closestPosition)
                     {
-                        distanceFadeMultiplier = remapClamp(closestDistance, 0, item.distanceFade, 1, 0)
-                    }
+                        this._tempPos.copy(closestPosition)
+                        this._tempPos.applyMatrix4(this.game.view.camera.matrixWorldInverse)
+                        this._tempPos.normalize()
+                        this._tempPos.z *= 0.1
 
-                    if(distanceFadeMultiplier > 0)
-                        item.howl.pos(cameraRelativePosition.x, cameraRelativePosition.y, cameraRelativePosition.z)
+                        if(item.distanceFade)
+                        {
+                            distanceFadeMultiplier = remapClamp(closestDistance, 0, item.distanceFade, 1, 0)
+                        }
+
+                        if(distanceFadeMultiplier > 0)
+                            item.howl.pos(this._tempPos.x, this._tempPos.y, this._tempPos.z)
+                    }
                 }
 
                 // Rate (apply global too)
-                item.howl.rate(clamp(item.rate * this.globalRate, 0.5, 4))
+                const targetRate = clamp(item.rate * this.globalRate, 0.5, 4)
+                if(item._lastRate !== targetRate)
+                {
+                    item._lastRate = targetRate
+                    item.howl.rate(targetRate)
+                }
 
                 // Volume
                 const volume = item.volume * distanceFadeMultiplier
-                item.howl.volume(item.volume * distanceFadeMultiplier)
+                if(item._lastVol !== volume)
+                {
+                    item._lastVol = volume
+                    item.howl.volume(volume)
+                }
 
-                item.howl.mute(volume < 0.01)
+                const muted = volume < 0.01
+                if(item._lastMuted !== muted)
+                {
+                    item._lastMuted = muted
+                    item.howl.mute(muted)
+                }
             }
         })
     }

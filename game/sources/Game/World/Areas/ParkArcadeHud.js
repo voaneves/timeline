@@ -1,5 +1,3 @@
-import { Howler } from 'howler'
-
 const STORAGE_KEY = 'vn_park_records_v1'
 const MEDAL_RANK = { none: 0, bronze: 1, silver: 2, gold: 3 }
 const MEDAL_ICON = { none: '🎯', bronze: '🥉', silver: '🥈', gold: '🏆' }
@@ -310,30 +308,10 @@ export class ParkArcadeHud
         this.resultEl.classList.remove('is-active')
     }
 
-    // Audio procedural leve via Howler.ctx
+    // Audio procedural leve via Audio centralizado
     playTone(freq, duration = 0.25, wave = 'triangle', peak = 0.11, delay = 0)
     {
-        if(this.game.audio?.mute?.active) return
-        try
-        {
-            const ctx = Howler.ctx || new (window.AudioContext || window.webkitAudioContext)()
-            if(!ctx) return
-            if(ctx.state === 'suspended') ctx.resume()
-            const dest = Howler.masterGain || ctx.destination
-            const t0 = ctx.currentTime + delay
-            const osc = ctx.createOscillator()
-            const gain = ctx.createGain()
-            osc.type = wave
-            osc.frequency.setValueAtTime(freq, t0)
-            gain.gain.setValueAtTime(0.0001, t0)
-            gain.gain.linearRampToValueAtTime(peak, t0 + 0.018)
-            gain.gain.exponentialRampToValueAtTime(0.0006, t0 + duration)
-            osc.connect(gain)
-            gain.connect(dest)
-            osc.start(t0)
-            osc.stop(t0 + duration + 0.03)
-        }
-        catch(e) {}
+        this.game.audio?.playSynthTone({ freq, duration, wave, peak, delay })
     }
 
     playCountdownBeep(isGo = false)

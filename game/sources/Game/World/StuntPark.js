@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, sin, uv, vec4 } from 'three/tsl'
-import { Howler } from 'howler'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -112,30 +111,7 @@ export class StuntPark
 
     playSynthChord(freqs, dur = 0.35, wave = 'triangle', peak = 0.10)
     {
-        if(this.game.audio?.mute?.active) return
-        try
-        {
-            const ctx = Howler.ctx || new (window.AudioContext || window.webkitAudioContext)()
-            if(!ctx) return
-            if(ctx.state === 'suspended') ctx.resume()
-            const dest = Howler.masterGain || ctx.destination
-            const t0 = ctx.currentTime
-            freqs.forEach((f, idx) =>
-            {
-                const osc = ctx.createOscillator()
-                const gain = ctx.createGain()
-                osc.type = wave
-                osc.frequency.setValueAtTime(f, t0 + idx * 0.045)
-                gain.gain.setValueAtTime(0.0001, t0 + idx * 0.045)
-                gain.gain.linearRampToValueAtTime(peak, t0 + idx * 0.045 + 0.02)
-                gain.gain.exponentialRampToValueAtTime(0.0006, t0 + idx * 0.045 + dur)
-                osc.connect(gain)
-                gain.connect(dest)
-                osc.start(t0 + idx * 0.045)
-                osc.stop(t0 + idx * 0.045 + dur + 0.03)
-            })
-        }
-        catch(e) {}
+        this.game.audio?.playSynthChord(freqs, { duration: dur, wave, peak, stagger: 0.045 })
     }
 
     setAirAura()
@@ -152,10 +128,19 @@ export class StuntPark
 
     spawnBurst(pos, hexColor = '#facc15')
     {
-        const ring = new THREE.Mesh(
-            new THREE.RingGeometry(0.9, 1.35, 28),
-            this.alphaGlowMat(hexColor, 0.85, 2.2)
-        )
+        if(!this.burstGeo)
+            this.burstGeo = new THREE.RingGeometry(0.9, 1.35, 28)
+        if(!this.burstMats)
+            this.burstMats = new Map()
+
+        let mat = this.burstMats.get(hexColor)
+        if(!mat)
+        {
+            mat = this.alphaGlowMat(hexColor, 0.85, 2.2)
+            this.burstMats.set(hexColor, mat)
+        }
+
+        const ring = new THREE.Mesh(this.burstGeo, mat)
         ring.rotation.x = -Math.PI * 0.5
         ring.position.set(pos.x, Math.max(0.18, pos.y), pos.z)
         this.group.add(ring)
@@ -421,7 +406,6 @@ export class StuntPark
             if(p >= 1)
             {
                 this.group.remove(b.ring)
-                b.ring.geometry.dispose()
                 this.bursts.splice(i, 1)
                 continue
             }
