@@ -559,3 +559,50 @@
     .aaa-speedo .wheel-pip,
     .aaa-speedo .boost-seg
         transition none !important
+
+// ----------------------------------------------------------------------------
+// Controles Touch Verticais no Submarino (Bottom-Left)
+// ----------------------------------------------------------------------------
+.uw-touch-vertical
+    display none
+    flex-direction column
+    gap 8px
+    position fixed
+    left 14px
+    bottom 18px
+    z-index 12
+    user-select none
+    -webkit-user-select none
+
+    html.is-started.is-mode-touch.is-underwater &
+        display flex
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &
+        display none !important
+
+    .uw-vbtn
+        width 46px
+        height 46px
+        display inline-flex
+        align-items center
+        justify-content center
+        border-radius 12px
+        border 1px solid rgba(104, 225, 253, 0.45)
+        background rgba(7, 22, 38, 0.86)
+        box-shadow 0 8px 22px rgba(2, 12, 24, 0.5)
+        backdrop-filter blur(8px)
+        color #8beeff
+        font-size 16px
+        font-weight 900
+        touch-action none
+        transition transform 0.1s, background 0.15s, border-color 0.15s
+
+        &.is-pressed,
+        &:active
+            transform scale(0.94)
+            background rgba(56, 189, 248, 0.28)
+            border-color #ffd166
+            color #ffffff

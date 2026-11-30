@@ -349,6 +349,12 @@ export const pt = {
     'menu.tab.whispers': 'Sussurros',
     'social.website': 'Site',
     'social.repo': 'Repositório',
+    'career.prevChapter': 'Capítulo anterior',
+    'career.nextChapter': 'Próximo capítulo',
+    'career.allChaptersToast': 'Linha do Tempo completa! (6 / 6 capítulos · 1994 – 2026)',
+    'career.progress': '{count}/6 vistos',
+    'cinematic.map': 'Mapa',
+    'menu.home.cta.careerSubProgress': '{count} / 6 capítulos vistos · 1994 – 2026',
 }
 
 export const en = {
@@ -688,6 +694,12 @@ export const en = {
     'menu.tab.whispers': 'Whispers',
     'social.website': 'Website',
     'social.repo': 'Repository',
+    'career.prevChapter': 'Previous chapter',
+    'career.nextChapter': 'Next chapter',
+    'career.allChaptersToast': 'Timeline complete! (6 / 6 chapters · 1994 – 2026)',
+    'career.progress': '{count}/6 read',
+    'cinematic.map': 'Map',
+    'menu.home.cta.careerSubProgress': '{count} / 6 chapters read · 1994 – 2026',
 }
 
 export default { 'pt-BR': pt, en }

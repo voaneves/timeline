@@ -46,6 +46,36 @@ export class WorldManager
                     this.exitUnderwater()
             })
         }
+
+        // Botoes touch verticais no modo subaquatico (subir / descer)
+        const bindVerticalTouch = (selector, prop) =>
+        {
+            const btn = document.querySelector(selector)
+            if(!btn)
+                return
+            const setActive = (val, event) =>
+            {
+                if(event)
+                    event.preventDefault()
+                if(this.game.physicalVehicle)
+                    this.game.physicalVehicle[prop] = val
+                btn.classList.toggle('is-pressed', val)
+            }
+            btn.addEventListener('pointerdown', (e) => setActive(true, e))
+            btn.addEventListener('pointerup', (e) => setActive(false, e))
+            btn.addEventListener('pointercancel', () => setActive(false))
+            btn.addEventListener('pointerleave', () => setActive(false))
+        }
+        bindVerticalTouch('.js-uw-ascend', 'touchAscend')
+        bindVerticalTouch('.js-uw-descend', 'touchDescend')
+        window.addEventListener('blur', () =>
+        {
+            if(this.game.physicalVehicle)
+            {
+                this.game.physicalVehicle.touchAscend = false
+                this.game.physicalVehicle.touchDescend = false
+            }
+        })
     }
 
     isVehicleOrCoreSceneChild(child)
@@ -204,6 +234,8 @@ export class WorldManager
             // 3. Restaurar atmosfera, veiculo e audio
             this.game.dayCycles.override.end(0)
             this.game.weather.override.end(0)
+            this.game.physicalVehicle.touchAscend = false
+            this.game.physicalVehicle.touchDescend = false
             this.game.physicalVehicle.setUnderwaterMode(false)
             this.game.world.visualVehicle.setSubmarineMode(false)
             this.game.audio.setUnderwaterFilter(false)

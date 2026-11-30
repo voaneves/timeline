@@ -5,6 +5,10 @@ import gsap from 'gsap'
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Area } from './Area.js'
 import timelineChapters from '../../../data/timeline.js'
+import { storageGetJson, storageSet } from '../../utilities/storage.js'
+
+const TIMELINE_CHAPTERS_KEY = 'vn_timeline_chapters_v1'
+const CHAPTER_T = [ 1.5 / 14, 4.0 / 14, 6.0 / 14, 8.0 / 14, 10.5 / 14, 13.0 / 14 ]
 
 export class CareerArea extends Area
 {
@@ -30,14 +34,68 @@ export class CareerArea extends Area
 
     setEditorialCard()
     {
+        const saved = storageGetJson(TIMELINE_CHAPTERS_KEY, [])
+        const visited = new Set(
+            Array.isArray(saved)
+                ? saved.filter(n => Number.isInteger(n) && n >= 0 && n < timelineChapters.length)
+                : []
+        )
+
         this.editorialCard = {
             element: document.querySelector('.js-timeline-card'),
             activeIndex: -1,
             visible: false,
+            visited,
+            completedToastShown: visited.size >= timelineChapters.length,
         }
 
         if(!this.editorialCard.element)
             return
+
+        this.editorialCard.markVisited = (index) =>
+        {
+            if(index < 0 || index >= timelineChapters.length)
+                return
+
+            if(!visited.has(index))
+            {
+                visited.add(index)
+                storageSet(TIMELINE_CHAPTERS_KEY, JSON.stringify([ ...visited ].sort((a, b) => a - b)))
+                this.game.menu?.updateTelemetry?.()
+            }
+
+            if(visited.size >= timelineChapters.length && !this.editorialCard.completedToastShown)
+            {
+                this.editorialCard.completedToastShown = true
+                const pos = this.game.player?.position
+                if(pos && this.game.world?.confetti)
+                    this.game.world.confetti.pop(pos.clone().setY(pos.y + 2))
+                this.game.audio?.playSynthChord([ 523.25, 659.25, 783.99, 1046.5 ], { duration: 0.4, peak: 0.1 })
+                this.game.notifications?.show(
+                    /* html */`<div class="discovery">${this.game.i18n.t('career.allChaptersToast')}</div>`,
+                    'discovery',
+                    4.2,
+                    null,
+                    'timeline-complete'
+                )
+            }
+        }
+
+        this.editorialCard.jumpToChapter = (index) =>
+        {
+            const idx = clamp(index, 0, timelineChapters.length - 1)
+            const targetZ = this.year.originZ - CHAPTER_T[idx] * this.year.size
+            const respawn = this.game.respawns?.getByName('career')
+            const basePos = respawn?.position || this.game.player.position
+            const rot = respawn?.rotation ?? (-Math.PI * 0.5)
+
+            this.game.physicalVehicle.moveTo(
+                new THREE.Vector3(basePos.x, Math.max(0.6, basePos.y), targetZ),
+                rot
+            )
+            this.game.view.focusPoint.isTracking = true
+            this.game.audio.groups.get('click')?.play(true)
+        }
 
         this.editorialCard.render = (index) =>
         {
@@ -47,7 +105,17 @@ export class CareerArea extends Area
 
             const total = timelineChapters.length
             const dotsHtml = timelineChapters
-                .map((_, i) => `<span class="tl-dot${i === index ? ' is-active' : ''}"></span>`)
+                .map((ch, i) =>
+                {
+                    const cls = [
+                        'tl-dot',
+                        'js-tl-dot',
+                        visited.has(i) ? 'is-visited' : '',
+                        i === index ? 'is-active' : '',
+                    ].filter(Boolean).join(' ')
+                    const label = `${ch.period} · ${this.game.i18n.pick(ch.title)}`
+                    return `<button type="button" class="${cls}" data-chapter="${i}" aria-label="${label}" title="${label}"></button>`
+                })
                 .join('')
             const itemsHtml = this.game.i18n.pick(chapter.highlights)
                 .map(text => `<li>${text}</li>`)
@@ -57,17 +125,49 @@ export class CareerArea extends Area
             this.editorialCard.element.innerHTML = /* html */`
                 <div class="tl-head">
                     <span class="tl-period">${chapter.period}</span>
-                    <span class="tl-counter">${this.game.i18n.t('career.chapter', { current: index + 1, total })}</span>
+                    <span class="tl-counter">${this.game.i18n.t('career.chapter', { current: index + 1, total })} · ${this.game.i18n.t('career.progress', { count: visited.size })}</span>
                 </div>
                 <div class="tl-title">${this.game.i18n.pick(chapter.title)}</div>
                 <div class="tl-subtitle">${this.game.i18n.pick(chapter.subtitle)}</div>
                 <ul class="tl-highlights">${itemsHtml}</ul>
                 <div class="tl-foot">
-                    <div class="tl-dots">${dotsHtml}</div>
+                    <div class="tl-nav">
+                        <button type="button" class="tl-nav-btn js-tl-prev" ${index <= 0 ? 'disabled' : ''} aria-label="${this.game.i18n.t('career.prevChapter')}">‹</button>
+                        <div class="tl-dots">${dotsHtml}</div>
+                        <button type="button" class="tl-nav-btn js-tl-next" ${index >= total - 1 ? 'disabled' : ''} aria-label="${this.game.i18n.t('career.nextChapter')}">›</button>
+                    </div>
                     <span class="tl-hint">${this.game.i18n.t('career.driveHint')}</span>
                 </div>
             `
         }
+
+        this.editorialCard.element.addEventListener('click', (event) =>
+        {
+            const prevBtn = event.target.closest('.js-tl-prev')
+            if(prevBtn)
+            {
+                event.preventDefault()
+                this.editorialCard.jumpToChapter(this.editorialCard.activeIndex - 1)
+                return
+            }
+
+            const nextBtn = event.target.closest('.js-tl-next')
+            if(nextBtn)
+            {
+                event.preventDefault()
+                this.editorialCard.jumpToChapter(this.editorialCard.activeIndex + 1)
+                return
+            }
+
+            const dotBtn = event.target.closest('.js-tl-dot[data-chapter]')
+            if(dotBtn)
+            {
+                event.preventDefault()
+                const idx = parseInt(dotBtn.dataset.chapter, 10)
+                if(!Number.isNaN(idx))
+                    this.editorialCard.jumpToChapter(idx)
+            }
+        })
 
         this.game.i18n.events.on('change', () =>
         {
@@ -450,6 +550,7 @@ export class CareerArea extends Area
                 if(idx !== this.editorialCard.activeIndex || !this.editorialCard.visible)
                 {
                     this.editorialCard.activeIndex = idx
+                    this.editorialCard.markVisited(idx)
                     this.editorialCard.render(idx)
                 }
                 if(!this.editorialCard.visible)

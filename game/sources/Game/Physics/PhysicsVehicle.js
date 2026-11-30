@@ -29,6 +29,8 @@ export class PhysicsVehicle
         this.direction = this.forward.clone()
         this.speed = 0
         this.isUnderwater = false
+        this.touchAscend = false
+        this.touchDescend = false
         this._newPosition = new THREE.Vector3()
         this._euler = new THREE.Euler()
         this._qTarget = new THREE.Quaternion()
@@ -508,8 +510,8 @@ export class PhysicsVehicle
             const accel = this.game.player.accelerating
             const steer = this.game.player.steering
             const boost = this.game.player.boosting
-            const ascend = this.game.inputs.actions.get('suspensions').active
-            const descend = this.game.inputs.actions.get('brake').active
+            const ascend = this.game.inputs.actions.get('suspensions').active || this.touchAscend
+            const descend = this.game.inputs.actions.get('brake').active || this.touchDescend
 
             const horizLen = Math.hypot(this.forward.x, this.forward.z) || 1
             const nx = this.forward.x / horizLen

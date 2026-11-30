@@ -3,6 +3,7 @@ import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
 import { CircuitArea } from './World/Areas/CircuitArea.js'
+import { storageGetJson } from './utilities/storage.js'
 
 export class Menu
 {
@@ -273,6 +274,7 @@ export class Menu
             achBar: this.element.querySelector('.js-ach-progress-fill'),
             achCurrent: this.element.querySelector('.achievements-content .js-current'),
             achTotal: this.element.querySelector('.achievements-content .js-total'),
+            careerSub: this.element.querySelector('[data-home-action="career"] .mission-sub'),
         }
 
         const sync = () =>
@@ -350,6 +352,15 @@ export class Menu
         const totAch = parseInt(tel.achTotal?.textContent || '0', 10) || 0
         if(tel.ach) tel.ach.textContent = `${curAch} / ${totAch}`
         if(tel.achBar) tel.achBar.style.width = `${totAch > 0 ? Math.round((curAch / totAch) * 100) : 0}%`
+
+        if(tel.careerSub)
+        {
+            const tlSaved = storageGetJson('vn_timeline_chapters_v1', [])
+            const tlCount = Array.isArray(tlSaved) ? tlSaved.length : 0
+            tel.careerSub.textContent = tlCount > 0
+                ? this.game.i18n.t('menu.home.cta.careerSubProgress', { count: tlCount })
+                : this.game.i18n.t('menu.home.cta.careerSub')
+        }
     }
 
     open(name = null)

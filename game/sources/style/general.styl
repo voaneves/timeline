@@ -752,6 +752,9 @@ html:not(.is-server-online) .online-element
         opacity 1
         transform translateY(0)
 
+        .tl-foot
+            pointer-events auto
+
     html.input-filter-menu &,
     html.input-filter-modal &,
     html.input-filter-intro &,
@@ -760,6 +763,9 @@ html:not(.is-server-online) .online-element
     html.is-park-arcade &
         opacity 0 !important
         transform translateY(16px) !important
+
+        .tl-foot
+            pointer-events none !important
 
     .tl-head
         display flex
@@ -829,21 +835,64 @@ html:not(.is-server-online) .online-element
         justify-content space-between
         gap 10px
 
+    .tl-nav
+        display flex
+        align-items center
+        gap 6px
+
+    .tl-nav-btn
+        width 22px
+        height 22px
+        display inline-flex
+        align-items center
+        justify-content center
+        border-radius 6px
+        border 1px solid rgba(104, 225, 253, 0.35)
+        background rgba(15, 23, 42, 0.72)
+        color #e2f5ff
+        font-size 14px
+        font-weight 900
+        line-height 1
+        cursor pointer
+        transition border-color 0.16s, background 0.16s, transform 0.16s, opacity 0.16s
+
+        &:hover:not(:disabled)
+            border-color var(--chapter-accent, #ffd166)
+            background rgba(56, 189, 248, 0.18)
+            transform translateY(-1px)
+
+        &:disabled
+            opacity 0.32
+            cursor default
+
     .tl-dots
         display flex
         align-items center
         gap 5px
 
         .tl-dot
-            width 7px
-            height 7px
+            width 10px
+            height 10px
+            padding 0
+            border 1px solid rgba(255, 255, 255, 0.25)
             border-radius 50%
-            background rgba(255, 255, 255, 0.22)
-            transition transform 0.2s, background 0.2s
+            background rgba(255, 255, 255, 0.16)
+            cursor pointer
+            transition transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s
+
+            &.is-visited
+                background rgba(255, 255, 255, 0.55)
+                border-color rgba(255, 255, 255, 0.65)
+
+            &:hover
+                transform scale(1.25)
+                border-color var(--chapter-accent, #ffd166)
 
             &.is-active
                 background var(--chapter-accent, #ffd166)
-                transform scale(1.25)
+                border-color #ffffff
+                box-shadow 0 0 8px var(--chapter-accent, #ffd166)
+                transform scale(1.28)
 
     .tl-hint
         font-size 10px

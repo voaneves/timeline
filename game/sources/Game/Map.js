@@ -741,13 +741,23 @@ export class Map
         {
             event.preventDefault()
         })
+
+        const cinMapBtn = this.game.domElement.querySelector('.js-cin-map')
+        if(cinMapBtn)
+        {
+            cinMapBtn.addEventListener('click', (event) =>
+            {
+                event.preventDefault()
+                this.game.modals.open('map')
+            })
+        }
     }
 
     setInputs()
     {
         // Inputs keyboard
         this.game.inputs.addActions([
-            { name: 'map', categories: [ 'modal', 'menu', 'wandering' ], keys: [ 'Keyboard.m', 'Keyboard.KeyM' ] },
+            { name: 'map', categories: [ 'modal', 'menu', 'wandering', 'cinematic' ], keys: [ 'Keyboard.m', 'Keyboard.KeyM' ] },
         ])
         this.game.inputs.events.on('map', (action) =>
         {
