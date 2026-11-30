@@ -8,7 +8,10 @@ import timelineChapters from '../../../data/timeline.js'
 import { storageGetJson, storageSet } from '../../utilities/storage.js'
 
 const TIMELINE_CHAPTERS_KEY = 'vn_timeline_chapters_v1'
-const CHAPTER_T = [ 1.5 / 14, 4.0 / 14, 6.0 / 14, 8.0 / 14, 10.5 / 14, 13.0 / 14 ]
+
+// Anos exibidos no display de 7 segmentos, distribuidos linearmente ao longo da pista.
+// Cada pedra nasce no ano de inicio do seu capitulo e para no ano de fim (ver layoutStones).
+const YEAR_TIMELINE = [ 1994, 2005, 2011, 2012, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2024, 2026 ]
 
 export class CareerArea extends Area
 {
@@ -26,8 +29,9 @@ export class CareerArea extends Area
         }
 
         this.setSounds()
-        this.setLines()
         this.setYears()
+        this.setLines()
+        this.layoutStones()
         this.setEditorialCard()
         this.setAchievement()
     }
@@ -41,20 +45,117 @@ export class CareerArea extends Area
                 : []
         )
 
+        const element = document.querySelector('.js-timeline-card')
+
         this.editorialCard = {
-            element: document.querySelector('.js-timeline-card'),
+            element,
             activeIndex: -1,
             visible: false,
             visited,
             completedToastShown: visited.size >= timelineChapters.length,
+            setVisible: () => {},
         }
 
-        if(!this.editorialCard.element)
+        if(!element)
             return
+
+        const i18n = this.game.i18n
+        const total = timelineChapters.length
+
+        // Estrutura criada uma unica vez: render() so troca textos e classes, preservando o foco
+        // de quem navega pelo teclado. O aria-live fica apenas no titulo (nao rele os botoes).
+        element.removeAttribute('aria-live')
+        element.innerHTML = /* html */`
+            <span class="tl-year js-tl-year" aria-hidden="true"></span>
+            <span class="tl-sheen" aria-hidden="true"></span>
+            <div class="tl-head">
+                <span class="tl-period js-tl-period"></span>
+                <span class="tl-counter js-tl-counter"></span>
+            </div>
+            <div class="tl-live" aria-live="polite" aria-atomic="true">
+                <div class="tl-title js-tl-title"></div>
+                <div class="tl-subtitle js-tl-subtitle"></div>
+            </div>
+            <ul class="tl-highlights js-tl-highlights"></ul>
+            <div class="tl-foot">
+                <nav class="tl-nav js-tl-nav">
+                    <button type="button" class="tl-nav-btn js-tl-prev"><span aria-hidden="true">‹</span></button>
+                    <div class="tl-rail">
+                        <span class="tl-rail-track" aria-hidden="true"></span>
+                        <span class="tl-rail-fill" aria-hidden="true"></span>
+                        <span class="tl-rail-head" aria-hidden="true"></span>
+                        ${timelineChapters.map((ch, i) => `<button type="button" class="tl-dot js-tl-dot" data-chapter="${i}" style="--i: ${i / (timelineChapters.length - 1)}"></button>`).join('')}
+                    </div>
+                    <button type="button" class="tl-nav-btn js-tl-next"><span aria-hidden="true">›</span></button>
+                </nav>
+                <span class="tl-hint js-tl-hint"></span>
+            </div>
+        `
+
+        const refs = {
+            period: element.querySelector('.js-tl-period'),
+            counter: element.querySelector('.js-tl-counter'),
+            title: element.querySelector('.js-tl-title'),
+            subtitle: element.querySelector('.js-tl-subtitle'),
+            highlights: element.querySelector('.js-tl-highlights'),
+            nav: element.querySelector('.js-tl-nav'),
+            prev: element.querySelector('.js-tl-prev'),
+            next: element.querySelector('.js-tl-next'),
+            dots: [ ...element.querySelectorAll('.js-tl-dot') ],
+            hint: element.querySelector('.js-tl-hint'),
+            year: element.querySelector('.js-tl-year'),
+        }
+
+        // Oculto = fora da ordem de tabulacao e da arvore de acessibilidade
+        element.inert = true
+
+        // Playhead do trilho: capitulo ativo + fracao percorrida da pedra dele (chamado a cada frame)
+        let lastProgress = -1
+        let lastYear = 0
+        this.editorialCard.sync = (index, travel) =>
+        {
+            const range = this.chapterRanges?.[index]
+            const fraction = range ? clamp((travel - range.start) / range.size, 0, 1) : 0
+            const progress = clamp((index + fraction) / (total - 1), 0, 1)
+
+            if(Math.abs(progress - lastProgress) > 0.002)
+            {
+                lastProgress = progress
+                element.style.setProperty('--tl-progress', progress.toFixed(4))
+            }
+
+            // Segue o display 7 segmentos, mas nunca sai do periodo do capitulo exibido
+            const chapter = timelineChapters[index]
+            const year = clamp(this.year.current, chapter.from, chapter.to ?? Infinity)
+            if(year !== lastYear)
+            {
+                lastYear = year
+                refs.year.textContent = year
+            }
+        }
+
+        // Reinicia a animacao de entrada (cascata) sempre que o capitulo muda
+        let lastRendered = -1
+        const replayEnter = () =>
+        {
+            element.classList.remove('is-entering')
+            void element.offsetWidth
+            element.classList.add('is-entering')
+        }
+
+        this.editorialCard.setVisible = (visible) =>
+        {
+            if(visible === this.editorialCard.visible)
+                return
+
+            this.editorialCard.visible = visible
+            element.classList.toggle('is-visible', visible)
+            element.inert = !visible
+        }
 
         this.editorialCard.markVisited = (index) =>
         {
-            if(index < 0 || index >= timelineChapters.length)
+            if(index < 0 || index >= total)
                 return
 
             if(!visited.has(index))
@@ -62,9 +163,16 @@ export class CareerArea extends Area
                 visited.add(index)
                 storageSet(TIMELINE_CHAPTERS_KEY, JSON.stringify([ ...visited ].sort((a, b) => a - b)))
                 this.game.menu?.updateTelemetry?.()
+
+                // Primeira visita: nota da escala pentatonica que sobe a cada capitulo (o ultimo ganha o acorde final)
+                if(visited.size < total)
+                {
+                    const pentatonic = [ 392, 440, 523.25, 587.33, 659.25, 783.99 ]
+                    this.game.audio?.playSynthChord?.([ pentatonic[index % pentatonic.length] ], { duration: 0.28, peak: 0.05, wave: 'sine' })
+                }
             }
 
-            if(visited.size >= timelineChapters.length && !this.editorialCard.completedToastShown)
+            if(visited.size >= total && !this.editorialCard.completedToastShown)
             {
                 this.editorialCard.completedToastShown = true
                 const pos = this.game.player?.position
@@ -72,7 +180,7 @@ export class CareerArea extends Area
                     this.game.world.confetti.pop(pos.clone().setY(pos.y + 2))
                 this.game.audio?.playSynthChord([ 523.25, 659.25, 783.99, 1046.5 ], { duration: 0.4, peak: 0.1 })
                 this.game.notifications?.show(
-                    /* html */`<div class="discovery">${this.game.i18n.t('career.allChaptersToast')}</div>`,
+                    /* html */`<div class="discovery">${i18n.t('career.allChaptersToast')}</div>`,
                     'discovery',
                     4.2,
                     null,
@@ -83,14 +191,28 @@ export class CareerArea extends Area
 
         this.editorialCard.jumpToChapter = (index) =>
         {
-            const idx = clamp(index, 0, timelineChapters.length - 1)
-            const targetZ = this.year.originZ - CHAPTER_T[idx] * this.year.size
+            const idx = clamp(index, 0, total - 1)
+            const range = this.chapterRanges?.[idx]
+            if(!range)
+                return
+
+            // Primeiro ponto da pedra em que ela e o capitulo ativo (pedras sobrepostas cedem a vez)
+            let travel = range.start + 0.3
+            for(let t = range.start; t <= range.start + range.size; t += 0.05)
+            {
+                if(this.chapterAt(t) === idx)
+                {
+                    travel = Math.min(t + 0.3, range.start + range.size)
+                    break
+                }
+            }
+
             const respawn = this.game.respawns?.getByName('career')
             const basePos = respawn?.position || this.game.player.position
             const rot = respawn?.rotation ?? (-Math.PI * 0.5)
 
             this.game.physicalVehicle.moveTo(
-                new THREE.Vector3(basePos.x, Math.max(0.6, basePos.y), targetZ),
+                new THREE.Vector3(basePos.x, Math.max(0.6, basePos.y), this.year.originZ - travel),
                 rot
             )
             this.game.view.focusPoint.isTracking = true
@@ -99,86 +221,118 @@ export class CareerArea extends Area
 
         this.editorialCard.render = (index) =>
         {
-            const chapter = timelineChapters[clamp(index, 0, timelineChapters.length - 1)]
+            const chapter = timelineChapters[clamp(index, 0, total - 1)]
             if(!chapter)
                 return
 
-            const total = timelineChapters.length
-            const dotsHtml = timelineChapters
-                .map((ch, i) =>
-                {
-                    const cls = [
-                        'tl-dot',
-                        'js-tl-dot',
-                        visited.has(i) ? 'is-visited' : '',
-                        i === index ? 'is-active' : '',
-                    ].filter(Boolean).join(' ')
-                    const label = `${ch.period} · ${this.game.i18n.pick(ch.title)}`
-                    return `<button type="button" class="${cls}" data-chapter="${i}" aria-label="${label}" title="${label}"></button>`
-                })
-                .join('')
-            const itemsHtml = this.game.i18n.pick(chapter.highlights)
-                .map(text => `<li>${text}</li>`)
-                .join('')
+            element.style.setProperty('--chapter-accent', chapter.accent)
+            element.setAttribute('aria-label', i18n.t('career.badge'))
+            refs.nav.setAttribute('aria-label', i18n.t('career.badge'))
 
-            this.editorialCard.element.style.setProperty('--chapter-accent', chapter.accent)
-            this.editorialCard.element.innerHTML = /* html */`
-                <div class="tl-head">
-                    <span class="tl-period">${chapter.period}</span>
-                    <span class="tl-counter">${this.game.i18n.t('career.chapter', { current: index + 1, total })} · ${this.game.i18n.t('career.progress', { count: visited.size })}</span>
-                </div>
-                <div class="tl-title">${this.game.i18n.pick(chapter.title)}</div>
-                <div class="tl-subtitle">${this.game.i18n.pick(chapter.subtitle)}</div>
-                <ul class="tl-highlights">${itemsHtml}</ul>
-                <div class="tl-foot">
-                    <div class="tl-nav">
-                        <button type="button" class="tl-nav-btn js-tl-prev" ${index <= 0 ? 'disabled' : ''} aria-label="${this.game.i18n.t('career.prevChapter')}">‹</button>
-                        <div class="tl-dots">${dotsHtml}</div>
-                        <button type="button" class="tl-nav-btn js-tl-next" ${index >= total - 1 ? 'disabled' : ''} aria-label="${this.game.i18n.t('career.nextChapter')}">›</button>
-                    </div>
-                    <span class="tl-hint">${this.game.i18n.t('career.driveHint')}</span>
-                </div>
-            `
+            refs.period.textContent = i18n.pick(chapter.period)
+            refs.counter.textContent = i18n.t('career.chapter', {
+                current: String(index + 1).padStart(2, '0'),
+                total: String(total).padStart(2, '0'),
+            })
+
+            if(index !== lastRendered)
+            {
+                lastRendered = index
+                replayEnter()
+            }
+            // "Tema · Onde": o trecho apos o ponto vira um sobretitulo menor, sem "·" orfao na quebra
+            const [ headline, ...where ] = i18n.pick(chapter.title).split(' · ')
+            refs.title.textContent = headline
+            if(where.length)
+            {
+                const sub = document.createElement('span')
+                sub.className = 'tl-title-where'
+                sub.textContent = ` ${where.join(' · ')}`
+                refs.title.append(sub)
+            }
+            refs.subtitle.textContent = i18n.pick(chapter.subtitle)
+            refs.highlights.replaceChildren(...i18n.pick(chapter.highlights).map(text =>
+            {
+                const li = document.createElement('li')
+                li.textContent = text
+                return li
+            }))
+
+            // Botao que vai ficar desabilitado com foco: move o foco antes, para o teclado nao cair no body
+            const focused = document.activeElement
+            const willDisable = (focused === refs.prev && index <= 0) || (focused === refs.next && index >= total - 1)
+
+            refs.prev.disabled = index <= 0
+            refs.next.disabled = index >= total - 1
+            refs.prev.setAttribute('aria-label', i18n.t('career.prevChapter'))
+            refs.next.setAttribute('aria-label', i18n.t('career.nextChapter'))
+
+            if(willDisable)
+                refs.dots[index]?.focus()
+
+            refs.dots.forEach((dot, i) =>
+            {
+                const ch = timelineChapters[i]
+                const isVisited = visited.has(i)
+                const label = `${i18n.pick(ch.period)} · ${i18n.pick(ch.title)}${isVisited && i !== index ? ` · ${i18n.t('career.visited')}` : ''}`
+                dot.classList.toggle('is-visited', isVisited)
+                dot.classList.toggle('is-active', i === index)
+                dot.setAttribute('aria-label', label)
+                dot.title = label
+                if(i === index)
+                    dot.setAttribute('aria-current', 'step')
+                else
+                    dot.removeAttribute('aria-current')
+            })
+
+            // A dica so aparece ate o visitante entender o gesto (2 capitulos vistos)
+            refs.hint.textContent = i18n.t('career.driveHint')
+            refs.hint.hidden = visited.size >= 2
         }
 
-        this.editorialCard.element.addEventListener('click', (event) =>
+        element.addEventListener('click', (event) =>
         {
-            const prevBtn = event.target.closest('.js-tl-prev')
-            if(prevBtn)
-            {
-                event.preventDefault()
+            const button = event.target.closest('button')
+            if(!button || button.disabled)
+                return
+
+            event.preventDefault()
+
+            if(button === refs.prev)
                 this.editorialCard.jumpToChapter(this.editorialCard.activeIndex - 1)
-                return
-            }
-
-            const nextBtn = event.target.closest('.js-tl-next')
-            if(nextBtn)
-            {
-                event.preventDefault()
+            else if(button === refs.next)
                 this.editorialCard.jumpToChapter(this.editorialCard.activeIndex + 1)
-                return
-            }
+            else if(button.dataset.chapter !== undefined)
+                this.editorialCard.jumpToChapter(parseInt(button.dataset.chapter, 10))
 
-            const dotBtn = event.target.closest('.js-tl-dot[data-chapter]')
-            if(dotBtn)
-            {
-                event.preventDefault()
-                const idx = parseInt(dotBtn.dataset.chapter, 10)
-                if(!Number.isNaN(idx))
-                    this.editorialCard.jumpToChapter(idx)
-            }
+            // Clique de mouse/toque devolve o teclado ao carro (Espaco nao re-aciona o botao);
+            // ativacao por teclado (detail === 0) mantem o foco para navegar em sequencia.
+            if(event.detail > 0)
+                button.blur()
         })
 
-        this.game.i18n.events.on('change', () =>
+        // Enter/Espaco num botao do card acionam o botao, nao o pulo/interacao do carro.
+        // Qualquer outra tecla de jogo (setas, WASD...) devolve o foco ao carro e segue para o jogo.
+        element.addEventListener('keydown', (event) =>
         {
-            if(this.editorialCard.visible && this.editorialCard.activeIndex >= 0)
+            if(!event.target.closest('button'))
+                return
+
+            if(event.key === 'Enter' || event.key === ' ')
+                event.stopPropagation()
+            else if(event.key !== 'Tab' && event.key !== 'Shift' && !event.ctrlKey && !event.metaKey && !event.altKey)
+                event.target.blur()
+        })
+
+        i18n.events.on('change', () =>
+        {
+            if(this.editorialCard.activeIndex >= 0)
                 this.editorialCard.render(this.editorialCard.activeIndex)
         })
 
         this.events.on('boundingOut', () =>
         {
-            this.editorialCard.visible = false
-            this.editorialCard.element.classList.remove('is-visible')
+            this.editorialCard.setVisible(false)
         })
     }
 
@@ -308,6 +462,95 @@ export class CareerArea extends Area
         }
     }
 
+    // Reposiciona as pedras do GLB pela cronologia de data/timeline.js.
+    // Cada pedra liga-se ao capitulo pela textura do rotulo (chapter.stone); faixas laterais (lane)
+    // acomodam periodos que se sobrepoem.
+    layoutStones()
+    {
+        const unit = this.year.size / YEAR_TIMELINE.length
+        const yearIndex = (year) =>
+        {
+            let index = 0
+            for(let i = 0; i < YEAR_TIMELINE.length; i++)
+                if(YEAR_TIMELINE[i] <= year)
+                    index = i
+            return index
+        }
+
+        const lanes = {}
+        for(const line of this.lines.items)
+            lanes[line.group.userData.texture] = line.origin.x
+        const laneX = {
+            a: lanes.careerHetic,
+            b: lanes.careerIRLTeacher,
+            c: lanes.careerFreelancer,
+        }
+
+        // Capitulos que comecam no mesmo ano sao escalonados em 1 passo do display: a pedra ativa e a
+        // iniciada mais recentemente, entao sem isso o segundo so apareceria quando o primeiro acabasse.
+        const starts = []
+        timelineChapters.forEach((chapter, i) =>
+        {
+            const base = yearIndex(chapter.from) * unit + 0.15
+            const twins = timelineChapters.slice(0, i).filter(other => other.from === chapter.from).length
+            starts[i] = base + twins * unit
+        })
+
+        this.chapterRanges = []
+
+        for(const line of this.lines.items)
+        {
+            const chapterIndex = timelineChapters.findIndex(ch => ch.stone === line.group.userData.texture)
+            line.chapterIndex = chapterIndex
+
+            if(chapterIndex === -1)
+                continue
+
+            const chapter = timelineChapters[chapterIndex]
+            const start = starts[chapterIndex]
+            const end = chapter.to === null
+                ? this.year.size
+                : (yearIndex(chapter.to) + 1) * unit - 0.15
+
+            line.start = start
+            line.size = Math.max(0.5, end - start)
+            line.hasEnd = chapter.to !== null
+
+            line.group.position.z = this.year.originZ - start
+            if(laneX[chapter.lane] !== undefined)
+                line.group.position.x = laneX[chapter.lane]
+            line.origin.copy(line.group.position)
+
+            this.chapterRanges[chapterIndex] = { start, size: line.size }
+        }
+
+        this.lines.items.sort((a, b) => b.origin.z - a.origin.z)
+        this.lines.items.forEach((line, i) => { line.index = i })
+
+        timelineChapters.forEach((chapter, i) =>
+        {
+            if(!this.chapterRanges[i])
+                console.warn(`[career] capitulo "${chapter.id}" sem pedra (stone: ${chapter.stone}): ponto do trilho inativo`)
+        })
+
+        // Mesma janela "isIn" usada em update(), em funcao da distancia percorrida na pista
+        this.chapterAt = (travel) =>
+        {
+            let best = -1
+            for(let i = 0; i < this.chapterRanges.length; i++)
+            {
+                const range = this.chapterRanges[i]
+                if(!range)
+                    continue
+                const delta = travel - range.start
+                if(delta > - this.lines.padding && delta < range.size + this.lines.padding * 2)
+                    if(best === -1 || range.start > this.chapterRanges[best].start)
+                        best = i
+            }
+            return best
+        }
+    }
+
     setYears()
     {
         this.year = {}
@@ -315,7 +558,7 @@ export class CareerArea extends Area
         this.year.originZ = this.year.group.position.z
         this.year.size = 17
         this.year.offsetTarget = 0
-        this.year.timeline = [ 1994, 2005, 2011, 2012, 2014, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026 ]
+        this.year.timeline = YEAR_TIMELINE
         this.year.start = this.year.timeline[0]
         this.year.current = this.year.start
 
@@ -543,26 +786,27 @@ export class CareerArea extends Area
         {
             const anyStoneUp = this.lines.items.some(l => l.isIn)
 
-            if(anyStoneUp && this.isIn && !this.game.worldManager?.isUnderwater)
+            // Capitulo = pedra ativa iniciada mais recentemente (mesma janela isIn das pedras)
+            const idx = anyStoneUp && this.isIn && !this.game.worldManager?.isUnderwater
+                ? this.chapterAt(delta)
+                : -1
+
+            if(idx >= 0)
             {
-                const y = this.year.current
-                const idx = y <= 2011 ? 0 : y <= 2016 ? 1 : y <= 2018 ? 2 : y <= 2021 ? 3 : y <= 2024 ? 4 : 5
-                if(idx !== this.editorialCard.activeIndex || !this.editorialCard.visible)
+                // Visivel (sem inert) antes de renderizar, para o aria-live anunciar o primeiro capitulo
+                const wasVisible = this.editorialCard.visible
+                this.editorialCard.setVisible(true)
+                if(idx !== this.editorialCard.activeIndex || !wasVisible)
                 {
                     this.editorialCard.activeIndex = idx
                     this.editorialCard.markVisited(idx)
                     this.editorialCard.render(idx)
                 }
-                if(!this.editorialCard.visible)
-                {
-                    this.editorialCard.visible = true
-                    this.editorialCard.element.classList.add('is-visible')
-                }
+                this.editorialCard.sync(idx, delta)
             }
-            else if(this.editorialCard.visible)
+            else
             {
-                this.editorialCard.visible = false
-                this.editorialCard.element.classList.remove('is-visible')
+                this.editorialCard.setVisible(false)
             }
         }
     }

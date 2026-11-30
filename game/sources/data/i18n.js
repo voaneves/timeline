@@ -327,7 +327,7 @@ export const pt = {
     // Card editorial da Linha do Tempo
     'career.badge': 'Linha do Tempo',
     'career.chapter': 'Capítulo {current} / {total}',
-    'career.driveHint': 'Dirija ao longo da pista para avançar os anos',
+    'career.driveHint': 'Dirija pela pista para avançar no tempo',
 
     // Acrobacias (StuntPark)
     'stunt.turbo': '⚡ TURBO LAUNCH!',
@@ -352,7 +352,7 @@ export const pt = {
     'career.prevChapter': 'Capítulo anterior',
     'career.nextChapter': 'Próximo capítulo',
     'career.allChaptersToast': 'Linha do Tempo completa! (6 / 6 capítulos · 1994 – 2026)',
-    'career.progress': '{count}/6 vistos',
+    'career.visited': 'visto',
     'cinematic.map': 'Mapa',
     'menu.home.cta.careerSubProgress': '{count} / 6 capítulos vistos · 1994 – 2026',
 }
@@ -672,7 +672,7 @@ export const en = {
     // Career Timeline Editorial Card
     'career.badge': 'Timeline',
     'career.chapter': 'Chapter {current} / {total}',
-    'career.driveHint': 'Drive along the track to advance through the years',
+    'career.driveHint': 'Drive along the track to move through time',
 
     // Stunt Park
     'stunt.turbo': '⚡ TURBO LAUNCH!',
@@ -697,7 +697,7 @@ export const en = {
     'career.prevChapter': 'Previous chapter',
     'career.nextChapter': 'Next chapter',
     'career.allChaptersToast': 'Timeline complete! (6 / 6 chapters · 1994 – 2026)',
-    'career.progress': '{count}/6 read',
+    'career.visited': 'visited',
     'cinematic.map': 'Map',
     'menu.home.cta.careerSubProgress': '{count} / 6 chapters read · 1994 – 2026',
 }

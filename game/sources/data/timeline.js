@@ -1,10 +1,15 @@
 /**
- * Capítulos editoriais bilíngues da Linha do Tempo (sincronizados com as 6 pedras 3D em CareerArea).
- * A ordem (índice 0 → 5) corresponde às pedras ordenadas do início da pista ao fim (`origin.z` decrescente).
+ * Capítulos editoriais bilíngues da Linha do Tempo.
+ * `stone` liga o capítulo à pedra 3D pela textura do rótulo; `from`/`to` (null = hoje) posicionam a pedra
+ * na pista e `lane` ('a' | 'b' | 'c') separa períodos sobrepostos (ver CareerArea.layoutStones).
  */
 export default [
     {
         id: 'origens',
+        stone: 'careerHetic',
+        from: 1994,
+        to: 2011,
+        lane: 'a',
         period: '1994 – 2011',
         accent: '#3b9eff',
         title: {
@@ -30,6 +35,10 @@ export default [
     },
     {
         id: 'unicamp',
+        stone: 'careerUzik',
+        from: 2012,
+        to: 2016,
+        lane: 'b',
         period: '2012 – 2016',
         accent: '#ff8a3d',
         title: {
@@ -55,6 +64,10 @@ export default [
     },
     {
         id: 'industria',
+        stone: 'careerImmersiveGarden',
+        from: 2017,
+        to: 2019,
+        lane: 'a',
         period: '2017 – 2019',
         accent: '#34cfc4',
         title: {
@@ -80,6 +93,10 @@ export default [
     },
     {
         id: 'dados',
+        stone: 'careerIRLTeacher',
+        from: 2019,
+        to: 2021,
+        lane: 'b',
         period: '2019 – 2021',
         accent: '#7ed957',
         title: {
@@ -105,11 +122,15 @@ export default [
     },
     {
         id: 'transformacao',
+        stone: 'careerOnlineTeacher',
+        from: 2022,
+        to: 2024,
+        lane: 'a',
         period: '2022 – 2024',
         accent: '#3b9eff',
         title: {
-            'pt-BR': 'Transformação Digital · SEBRAE & Web',
-            en: 'Digital Transformation · SEBRAE & Web',
+            'pt-BR': 'Apps, Web & SEBRAE',
+            en: 'Apps, Web & SEBRAE',
         },
         subtitle: {
             'pt-BR': 'Inovação aplicada a negócios, apps e produtos digitais',
@@ -130,11 +151,15 @@ export default [
     },
     {
         id: 'arquitetura',
-        period: '2024 – 2026',
+        stone: 'careerFreelancer',
+        from: 2022,
+        to: null,
+        lane: 'c',
+        period: { 'pt-BR': '2022 – hoje', en: '2022 – today' },
         accent: '#ffd166',
         title: {
-            'pt-BR': 'Arquitetura, GitOps & Open Source',
-            en: 'Architecture, GitOps & Open Source',
+            'pt-BR': 'Transformação Digital · GitOps & Open Source',
+            en: 'Digital Transformation · GitOps & Open Source',
         },
         subtitle: {
             'pt-BR': 'Infraestrutura declarativa, código aberto e gráficos WebGPU',

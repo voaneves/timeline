@@ -729,28 +729,46 @@ html:not(.is-server-online) .online-element
             font-weight 800
 
 .timeline-card
+    --chapter-accent #34cfc4
     position fixed
     left 20px
     bottom 20px
     z-index 18
-    width 360px
+    width 372px
     max-width @css{ calc(100vw - 40px) }
-    padding 14px 16px 13px
-    border-radius 14px
-    background linear-gradient(150deg, rgba(9, 27, 46, 0.9), rgba(14, 42, 70, 0.86))
-    border 1px solid rgba(104, 225, 253, 0.36)
-    border-left 4px solid var(--chapter-accent, #34cfc4)
-    box-shadow 0 14px 36px rgba(2, 12, 24, 0.5)
-    backdrop-filter blur(10px)
+    padding 14px 16px 10px 18px
+    border-radius 16px
+    overflow hidden
+    isolation isolate
+    background @css{ radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--chapter-accent) 22%, transparent), transparent 60%), linear-gradient(150deg, rgba(9, 27, 46, 0.94), rgba(12, 36, 62, 0.9)) }
+    border 1px solid @css{ color-mix(in srgb, var(--chapter-accent) 40%, rgba(104, 225, 253, 0.2)) }
+    box-shadow @css{ 0 18px 42px rgba(2, 12, 24, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 28px -6px color-mix(in srgb, var(--chapter-accent) 45%, transparent) }
+    backdrop-filter blur(12px) saturate(1.2)
     color #f8fafc
     pointer-events none
     opacity 0
-    transform translateY(16px)
-    transition opacity 0.26s ease, transform 0.26s ease
+    visibility hidden
+    transform translateY(18px) scale(0.98)
+    transform-origin left bottom
+    // visibility so sai do fluxo de foco depois do fade
+    transition opacity 0.3s ease, transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15), border-color 0.5s ease, box-shadow 0.5s ease, visibility 0s linear 0.3s
+
+    // Faixa de cor do capitulo na borda esquerda
+    &::before
+        content ''
+        position absolute
+        left 0
+        top 0
+        bottom 0
+        width 4px
+        background linear-gradient(180deg, var(--chapter-accent), @css{ color-mix(in srgb, var(--chapter-accent) 30%, transparent) })
+        transition background 0.5s ease
 
     &.is-visible
         opacity 1
-        transform translateY(0)
+        visibility visible
+        transform translateY(0) scale(1)
+        transition opacity 0.3s ease, transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15), border-color 0.5s ease, box-shadow 0.5s ease, visibility 0s linear 0s
 
         .tl-foot
             pointer-events auto
@@ -762,150 +780,350 @@ html:not(.is-server-online) .online-element
     html.is-underwater &,
     html.is-park-arcade &
         opacity 0 !important
-        transform translateY(16px) !important
+        visibility hidden !important
+        transform translateY(18px) scale(0.98) !important
 
         .tl-foot
             pointer-events none !important
+
+    // Ano gigante em marca d'agua, sincronizado com o display de 7 segmentos
+    .tl-year
+        position absolute
+        right 8px
+        top 22px
+        z-index -1
+        font-family "Amatic SC", sans-serif
+        font-size 108px
+        font-weight 700
+        line-height 1
+        letter-spacing -0.02em
+        font-variant-numeric tabular-nums
+        color transparent
+        -webkit-text-stroke 1px @css{ color-mix(in srgb, var(--chapter-accent) 45%, transparent) }
+        opacity 0.4
+        pointer-events none
+        user-select none
+
+    // Brilho que atravessa o card na troca de capitulo
+    .tl-sheen
+        position absolute
+        inset 0
+        z-index -1
+        background @css{ linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--chapter-accent) 28%, transparent) 50%, transparent 65%) }
+        transform translateX(-110%)
+        pointer-events none
+
+    &.is-entering
+        .tl-sheen
+            animation tlSheen 0.9s ease-out both
+
+        .tl-period,
+        .tl-title,
+        .tl-subtitle,
+        .tl-highlights li
+            animation tlRise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both
+
+        .tl-title
+            animation-delay 0.05s
+
+        .tl-subtitle
+            animation-delay 0.1s
+
+        .tl-highlights li:nth-child(1)
+            animation-delay 0.16s
+
+        .tl-highlights li:nth-child(2)
+            animation-delay 0.22s
+
+        .tl-highlights li:nth-child(3)
+            animation-delay 0.28s
+
+        .tl-highlights li:nth-child(n+4)
+            animation-delay 0.34s
+
+        .tl-year
+            animation tlYearIn 0.7s ease-out both
 
     .tl-head
         display flex
         align-items center
         justify-content space-between
         gap 8px
-        margin-bottom 4px
+        margin-bottom 6px
 
     .tl-period
         display inline-block
-        padding 2px 8px
+        padding 2px 9px
         border-radius 999px
-        background rgba(255, 255, 255, 0.1)
-        color var(--chapter-accent, #34cfc4)
+        background @css{ color-mix(in srgb, var(--chapter-accent) 16%, rgba(255, 255, 255, 0.06)) }
+        box-shadow @css{ 0 0 0 1px color-mix(in srgb, var(--chapter-accent) 35%, transparent) inset }
+        color var(--chapter-accent)
         font-size 11px
         font-weight 800
-        letter-spacing 0.04em
+        letter-spacing 0.05em
+        font-variant-numeric tabular-nums
 
     .tl-counter
         font-size 10.5px
         font-weight 700
-        letter-spacing 0.04em
+        letter-spacing 0.08em
         text-transform uppercase
         color #94a3b8
+        font-variant-numeric tabular-nums
 
     .tl-title
         font-family "Amatic SC", sans-serif
-        font-size 1.65rem
+        font-size 1.75rem
         font-weight 700
-        line-height 1.08
+        line-height 1.02
         color #ffffff
-        margin-bottom 2px
+        margin-bottom 3px
+        text-wrap balance
+        text-shadow @css{ 0 0 18px color-mix(in srgb, var(--chapter-accent) 40%, transparent) }
+
+        .tl-title-where
+            display block
+            margin-top 1px
+            font-family inherit
+            font-size 0.68em
+            letter-spacing 0.02em
+            color var(--chapter-accent)
+            text-shadow none
 
     .tl-subtitle
         font-size 12px
+        line-height 1.35
         color #cbd5e1
-        margin-bottom 8px
+        margin-bottom 9px
 
     .tl-highlights
         list-style none
         padding-left 0
-        margin 0 0 9px
+        margin 0 0 8px
         display flex
         flex-direction column
         gap 4px
 
         li
             position relative
-            padding-left 12px
+            padding-left 13px
             font-size 11.5px
-            line-height 1.32
+            line-height 1.35
             color #e2f5ff
 
             &::before
                 content ''
                 position absolute
                 left 0
-                top 6px
-                width 5px
-                height 5px
-                border-radius 50%
-                background var(--chapter-accent, #34cfc4)
+                top 5px
+                width 6px
+                height 6px
+                border-radius 2px
+                transform rotate(45deg)
+                background var(--chapter-accent)
 
     .tl-foot
         display flex
-        align-items center
-        justify-content space-between
-        gap 10px
+        flex-direction column
+        align-items stretch
+        gap 2px
 
     .tl-nav
         display flex
         align-items center
-        gap 6px
+        gap 4px
+
+    // Trilho do tempo: capitulos equidistantes + playhead que acompanha o carro
+    .tl-rail
+        position relative
+        flex 1
+        height 30px
+        margin 0 10px
+
+    .tl-rail-track,
+    .tl-rail-fill
+        position absolute
+        left 0
+        right 0
+        top 50%
+        height 2px
+        margin-top -1px
+        border-radius 2px
+        pointer-events none
+
+    .tl-rail-track
+        background rgba(255, 255, 255, 0.14)
+
+    .tl-rail-fill
+        background linear-gradient(90deg, rgba(255, 255, 255, 0.3), var(--chapter-accent))
+        transform-origin left center
+        transform scaleX(var(--tl-progress, 0))
+        transition transform 0.2s linear
+
+    .tl-rail-head
+        position absolute
+        top 50%
+        left @css{ calc(var(--tl-progress, 0) * 100%) }
+        width 8px
+        height 8px
+        margin -4px 0 0 -4px
+        border-radius 50%
+        background #ffffff
+        box-shadow 0 0 0 3px @css{ color-mix(in srgb, var(--chapter-accent) 35%, transparent) }, 0 0 12px 2px var(--chapter-accent)
+        transition left 0.2s linear
+        pointer-events none
+        z-index 2
+
+    // Alvos de toque via pseudo-elemento, sem crescer o visual
+    .tl-nav-btn,
+    .tl-dot
+        position relative
+
+        &::after
+            content ''
+            position absolute
+            left 50%
+            top 50%
+            width 44px
+            height 44px
+            transform translate(-50%, -50%)
+
+        &:focus-visible
+            outline 2px solid var(--chapter-accent)
+            outline-offset 3px
 
     .tl-nav-btn
-        width 22px
-        height 22px
+        flex none
+        width 26px
+        height 26px
         display inline-flex
         align-items center
         justify-content center
-        border-radius 6px
-        border 1px solid rgba(104, 225, 253, 0.35)
+        border-radius 8px
+        border 1px solid rgba(104, 225, 253, 0.3)
         background rgba(15, 23, 42, 0.72)
         color #e2f5ff
-        font-size 14px
+        font-size 15px
         font-weight 900
         line-height 1
         cursor pointer
         transition border-color 0.16s, background 0.16s, transform 0.16s, opacity 0.16s
 
         &:hover:not(:disabled)
-            border-color var(--chapter-accent, #ffd166)
-            background rgba(56, 189, 248, 0.18)
+            border-color var(--chapter-accent)
+            background @css{ color-mix(in srgb, var(--chapter-accent) 20%, rgba(15, 23, 42, 0.72)) }
             transform translateY(-1px)
 
+        &:active:not(:disabled)
+            transform translateY(0) scale(0.94)
+
         &:disabled
-            opacity 0.32
+            opacity 0.3
             cursor default
 
-    .tl-dots
-        display flex
-        align-items center
-        gap 5px
+            &::after
+                display none
 
-        .tl-dot
-            width 10px
-            height 10px
-            padding 0
-            border 1px solid rgba(255, 255, 255, 0.25)
-            border-radius 50%
-            background rgba(255, 255, 255, 0.16)
-            cursor pointer
-            transition transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s
+    .tl-dot
+        position absolute
+        top 50%
+        left @css{ calc(var(--i) * 100%) }
+        z-index 1
+        width 10px
+        height 10px
+        margin -5px 0 0 -5px
+        padding 0
+        border 1px solid rgba(255, 255, 255, 0.35)
+        border-radius 50%
+        background #0b2137
+        cursor pointer
+        transition transform 0.2s, background 0.3s, border-color 0.3s, box-shadow 0.3s
 
-            &.is-visited
-                background rgba(255, 255, 255, 0.55)
-                border-color rgba(255, 255, 255, 0.65)
+        // Alvo limitado ao espaco entre vizinhos
+        &::after
+            width 26px
 
-            &:hover
-                transform scale(1.25)
-                border-color var(--chapter-accent, #ffd166)
+        &.is-visited
+            background rgba(255, 255, 255, 0.55)
+            border-color rgba(255, 255, 255, 0.7)
 
-            &.is-active
-                background var(--chapter-accent, #ffd166)
-                border-color #ffffff
-                box-shadow 0 0 8px var(--chapter-accent, #ffd166)
-                transform scale(1.28)
+        &:hover
+            transform scale(1.3)
+            border-color var(--chapter-accent)
+
+        &.is-active
+            background var(--chapter-accent)
+            border-color #ffffff
+            box-shadow 0 0 10px var(--chapter-accent)
+            transform scale(1.35)
 
     .tl-hint
-        font-size 10px
+        font-size 10.5px
         color #94a3b8
+        text-align center
+
+        &[hidden]
+            display none
 
     @media only screen and (max-width 640px)
         left 12px
         bottom 132px
         width @css{ calc(100vw - 24px) }
-        padding 11px 13px
+        padding 11px 13px 8px 15px
+
+        .tl-title
+            font-size 1.5rem
+
+        .tl-year
+            font-size 84px
 
         .tl-hint
             display none
+
+    @media (prefers-reduced-motion reduce)
+        &,
+        &.is-visible
+            transform none
+            transition opacity 0.15s linear, visibility 0s linear 0.15s
+
+        &.is-visible
+            transition opacity 0.15s linear, visibility 0s linear 0s
+
+        &.is-entering .tl-sheen,
+        &.is-entering .tl-period,
+        &.is-entering .tl-title,
+        &.is-entering .tl-subtitle,
+        &.is-entering .tl-highlights li,
+        &.is-entering .tl-year
+            animation none
+
+        .tl-rail-fill,
+        .tl-rail-head,
+        .tl-nav-btn,
+        .tl-dot
+            transition none
+
+@keyframes tlRise
+    from
+        opacity 0
+        transform translateY(8px)
+    to
+        opacity 1
+        transform translateY(0)
+
+@keyframes tlSheen
+    from
+        transform translateX(-110%)
+    to
+        transform translateX(110%)
+
+@keyframes tlYearIn
+    from
+        opacity 0
+        transform translateX(16px)
+    to
+        opacity 0.4
+        transform translateX(0)
 
 // Pista de corrida removida: ocultar aba Circuit no menu
 .js-navigation-item[data-name="circuit"]
