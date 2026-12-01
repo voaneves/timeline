@@ -168,10 +168,10 @@ export class WorldManager
                 lightColor: new THREE.Color('#8beeff'),
                 lightIntensity: 1.45,
                 shadowColor: new THREE.Color('#0a3561'),
-                fogColorA: new THREE.Color('#0c6e8c'),
-                fogColorB: new THREE.Color('#052240'),
-                fogNearRatio: -0.05,
-                fogFarRatio: 0.92
+                fogColorA: new THREE.Color('#2a9db3'),
+                fogColorB: new THREE.Color('#06294a'),
+                fogNearRatio: -0.1,
+                fogFarRatio: 0.62
             }, 0)
 
             // 5. Modo submarino + filtro de audio + ponto interativo + limpar rajadas de vento da superficie

@@ -70,6 +70,8 @@ export class StuntPark
         this.mats = {
             steel: this.mat('#334155'),
             dark: this.mat('#1e293b'),
+            graphite: this.mat('#1a2030'),
+            lane: this.mat('#cbd5e1'),
             ivory: this.mat('#f1f5f9'),
             orange: this.mat('#f97316'),
             gold: this.glowMat('#facc15', 2.0),
@@ -83,16 +85,20 @@ export class StuntPark
         // down = true inverte as setas (rampa de pouso: o sentido de trafego e descer o declive)
         const makeChevronMat = (down) =>
         {
-            const chevronMat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
+            // Traço fino e transparente (sem placa): 6 chevrons por faixa, rastro que esmaece para trás
+            const chevronMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
             chevronMat.outputNode = Fn(() =>
             {
                 const x = abs(uv().x.sub(0.5))
                 const v = down ? uv().y : uv().y.oneMinus()
-                const f = fract(v.add(x.mul(0.7)).mul(3).sub(this.game.ticker.elapsedScaledUniform.mul(0.75)))
-                const band = smoothstep(0, 0.05, f).mul(smoothstep(0.36, 0.3, f)).mul(smoothstep(0.46, 0.4, x))
-                const glow = band.mul(mix(float(0.35), float(1.25), f.div(0.36)))
-                const c = mix(color('#0b1530'), color('#22d3ee').mul(1.4), glow)
-                return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), 1)
+                const f = fract(v.add(x.mul(0.55)).mul(6).sub(this.game.ticker.elapsedScaledUniform.mul(1.1)))
+                const stroke = smoothstep(0, 0.03, f).mul(smoothstep(0.15, 0.11, f))
+                const trail = smoothstep(0.55, 0.15, f).mul(0.18)
+                const edge = smoothstep(0.47, 0.4, x)
+                const alpha = stroke.mul(mix(float(0.45), float(1), f.div(0.15))).add(trail).mul(edge).mul(0.9).min(1)
+                alpha.lessThan(0.01).discard()
+                const c = color('#8be9f7').mul(1.35)
+                return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), alpha)
             })()
             return chevronMat
         }
@@ -196,30 +202,44 @@ export class StuntPark
         model.add(rearWarning)
 
         // Rampa principal inclinada com entrada rente ao chao (top face y=0 na frente)
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, halfT * 2, slopeLen), this.mats.dark)
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, halfT * 2, slopeLen), this.mats.graphite)
         deck.position.set(0, deckY, deckZ)
         deck.rotation.x = -slopeAngle
         deck.castShadow = true
         deck.receiveShadow = true
         model.add(deck)
 
-        // Faixa central esportiva branca + setas direcionais animadas + trilhos laterais neon
-        const centerStripe = new THREE.Mesh(new THREE.BoxGeometry(width * 0.22, halfT * 2 + 0.02, slopeLen * 0.96), this.mats.ivory)
-        centerStripe.position.copy(deck.position)
-        centerStripe.rotation.x = -slopeAngle
-        model.add(centerStripe)
+        // Linhas de pista finas + setas direcionais + friso de aço no topo + trilhos de aço com fio de luz
+        for(const side of [ -1, 1 ])
+        {
+            const lane = new THREE.Mesh(new THREE.BoxGeometry(0.045, halfT * 2 + 0.012, slopeLen * 0.94), this.mats.lane)
+            lane.position.set(side * width * 0.3, deckY, deckZ)
+            lane.rotation.x = -slopeAngle
+            model.add(lane)
+        }
 
-        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.48, slopeLen * 0.88), landing ? this.mats.turboPadDown : this.mats.turboPad)
+        const coping = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, width * 0.98, 16), this.mats.steel)
+        coping.rotation.z = Math.PI * 0.5
+        coping.position.set(0, height + 0.01, length * 0.5 - 0.04)
+        model.add(coping)
+
+        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.5, slopeLen * 0.9), landing ? this.mats.turboPadDown : this.mats.turboPad)
         arrowOverlay.position.set(0, height * 0.5 + 0.02 * Math.cos(slopeAngle), 0)
         arrowOverlay.rotation.x = -Math.PI * 0.5 - slopeAngle
         model.add(arrowOverlay)
 
         for(const side of [ -1, 1 ])
         {
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.30, slopeLen * 0.98), railMat)
-            rail.position.set(side * (width * 0.5 + 0.06), deckY + 0.06, deckZ)
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, slopeLen * 0.98), this.mats.steel)
+            rail.position.set(side * (width * 0.5 + 0.06), deckY + 0.04, deckZ)
             rail.rotation.x = -slopeAngle
             model.add(rail)
+
+            // Fio de luz de acento no topo do trilho (a cor identifica a rampa)
+            const accent = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, slopeLen * 0.98), railMat)
+            accent.position.set(side * (width * 0.5 + 0.06), deckY + 0.185, deckZ)
+            accent.rotation.x = -slopeAngle
+            model.add(accent)
         }
 
         const qDeck = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -slopeAngle)
@@ -285,7 +305,7 @@ export class StuntPark
         baseMesh.receiveShadow = true
         model.add(baseMesh)
 
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.26, length), this.mats.steel)
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.26, length), this.mats.graphite)
         deck.position.set(0, height - 0.13, 0)
         deck.castShadow = true
         deck.receiveShadow = true
@@ -293,9 +313,13 @@ export class StuntPark
 
         for(const side of [ -1, 1 ])
         {
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, length), railMat)
-            rail.position.set(side * (width * 0.5 + 0.06), height - 0.08, 0)
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, length), this.mats.steel)
+            rail.position.set(side * (width * 0.5 + 0.06), height - 0.09, 0)
             model.add(rail)
+
+            const accent = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, length), railMat)
+            accent.position.set(side * (width * 0.5 + 0.06), height + 0.055, 0)
+            model.add(accent)
         }
 
         const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
@@ -331,7 +355,7 @@ export class StuntPark
         g.position.set(x, 0.06, z)
         g.rotation.y = yaw
 
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, 0.05, length + 0.3), this.mats.dark)
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, 0.05, length + 0.3), this.mats.graphite)
         g.add(frame)
 
         const pad = new THREE.Mesh(new THREE.PlaneGeometry(width, length), this.mats.turboPad)

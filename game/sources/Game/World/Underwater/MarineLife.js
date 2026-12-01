@@ -20,6 +20,7 @@ export class MarineLife
         this.setJellyfish()
         this.setBubbles()
         this.setPlankton()
+        this.setMarineSnow()
     }
 
     setSchools()
@@ -146,6 +147,48 @@ export class MarineLife
         bubbles.count = count
         bubbles.frustumCulled = false
         this.parentGroup.add(bubbles)
+    }
+
+    // Neve marinha: partículas finas em suspensão que derivam devagar e dão escala/profundidade
+    setMarineSnow()
+    {
+        const count = 900
+        const positions = new Float32Array(count * 3)
+        const seeds = new Float32Array(count)
+        for(let i = 0; i < count; i++)
+        {
+            const ang = Math.random() * Math.PI * 2
+            const r = Math.sqrt(Math.random()) * 70
+            positions[i * 3 + 0] = Math.cos(ang) * r
+            positions[i * 3 + 1] = 0.5 + Math.random() * 11.5
+            positions[i * 3 + 2] = Math.sin(ang) * r
+            seeds[i] = Math.random()
+        }
+        const posAttr = instancedArray(positions, 'vec3').toAttribute()
+        const seedAttr = instancedArray(seeds, 'float').toAttribute()
+
+        const mat = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false })
+        mat.positionNode = Fn(() =>
+        {
+            const p = posAttr.toVar()
+            const s = seedAttr.mul(6.2831)
+            p.x.addAssign(sin(this.timeUniform.mul(0.13).add(s)).mul(0.6))
+            p.z.addAssign(sin(this.timeUniform.mul(0.11).add(s.mul(1.7))).mul(0.6))
+            p.y.addAssign(sin(this.timeUniform.mul(0.08).add(s.mul(2.3))).mul(0.35))
+            return p
+        })()
+        mat.scaleNode = seedAttr.mul(0.035).add(0.025)
+        mat.outputNode = Fn(() =>
+        {
+            const d = uv().sub(0.5).length()
+            const a = smoothstep(float(0.5), float(0.0), d)
+            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#e6fbff').mul(1.2)), a.mul(0.55))
+        })()
+
+        const snow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat)
+        snow.count = count
+        snow.frustumCulled = false
+        this.parentGroup.add(snow)
     }
 
     setPlankton()

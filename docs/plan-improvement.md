@@ -91,6 +91,8 @@ Status dos planos anteriores:
 | 5.6 | Pouca vida ambiente em terra comparada ao subaquático (que tem cardumes, bolhas e plâncton) | sessão | pássaros e borboletas instanciados perto das áreas, poeira ao frear, marcas de pneu que somem | M |
 | 5.7 | Sensação de direção: aceleração rápida (≈20 m em 2 s) e boa resposta | sessão com W, D, setas, Shift e Espaço | avaliar um leve "squash" da suspensão ao pousar e um som de impacto proporcional | P |
 
+| 5.8 | ✅ **Feito em 2026-12-01:** subaquático refinado com a referência do Tidewater: cáusticas em rede sobre areia pálida, feixes sutis, superfície vista de baixo, neve marinha, névoa de profundidade, algas em tons naturais e argolas finas. Próximos: rochas e corais com mais forma, cardumes maiores e a geometria do submarino | capturas antes/depois | — | M |
+
 ## 6. Repositório e manutenção
 
 | # | Problema | Evidência | Sugestão | Esf. |

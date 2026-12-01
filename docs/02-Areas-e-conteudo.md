@@ -34,7 +34,7 @@ O `areas.glb` tem 9 filhos de primeiro nível, um por área. `World/Areas/Areas.
 
 As antigas áreas Boliche, Cookie, Cabine, Bastidores e Circuito (classes que nunca eram instanciadas) foram arquivadas em 2026-12-01.
 
-Fora das áreas: `StuntPark.js` (rampas de sentido único com setas animadas, turbo pads e aros aéreos; em cada par, uma rampa é de decolagem e a outra de pouso; trilhos sólidos e uma catraca anulam o movimento contra as setas), `OceanPassage.js` (boia de mergulho na baía sudoeste) e o mundo subaquático (`World/Underwater/`: cápsulas de dados, circuito de 8 argolas, farol de retorno).
+Fora das áreas: `StuntPark.js` (rampas de sentido único com setas animadas, turbo pads e aros aéreos; em cada par, uma rampa é de decolagem e a outra de pouso; trilhos sólidos e uma catraca anulam o movimento contra as setas), `OceanPassage.js` (boia de mergulho na baía sudoeste) e o mundo subaquático (`World/Underwater/`: cápsulas de dados, circuito de 8 argolas, farol de retorno). O visual subaquático usa areia pálida com cáusticas em rede (voronoi com distorção por perlin e manchas de luz), feixes de sol finos, a superfície vista de baixo (só renderiza por baixo, para não cobrir a câmera de jogo), neve marinha (`MarineLife.setMarineSnow`) e névoa de profundidade definida em `WorldManager.enterUnderwater`.
 
 ## Respawns e mapa
 

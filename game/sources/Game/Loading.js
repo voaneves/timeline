@@ -1,8 +1,8 @@
 import { Game } from './Game.js'
 
 // Tela de carregamento editorial (HTML sobre a arte-chave do jogo): etapa por extenso, percentual,
-// cronômetro, barra fina e dicas rotativas. Ao terminar, a barra vira o botão "Explorar a ilha",
-// cujo clique (gesto do usuário, que também libera o áudio) dispara a revelação do mundo.
+// cronômetro, barra fina e dicas rotativas. Ao terminar, entra a tela "pronto" (tutorial básico);
+// um clique em qualquer ponto (gesto do usuário, que também libera o áudio) revela o mundo.
 export class Loading
 {
     static STAGES = [ 'loading.stage1', 'loading.stage2', 'loading.stage3', 'loading.stage4' ]
@@ -20,7 +20,9 @@ export class Loading
         this.timeElement = this.element.querySelector('.js-loading-time')
         this.barElement = this.element.querySelector('.js-loading-bar')
         this.fillElement = this.element.querySelector('.js-loading-fill')
+        this.readyElement = this.element.querySelector('.js-loading-ready')
         this.startElement = this.element.querySelector('.js-loading-start')
+        this.startLabelElement = this.element.querySelector('.js-loading-start-label')
         this.tipElement = this.element.querySelector('.js-loading-tip')
 
         this.progress = 0
@@ -29,6 +31,7 @@ export class Loading
 
         // Acessibilidade: nome da barra e fundo inerte enquanto a tela cobre o jogo
         this.barElement.setAttribute('aria-label', this.game.i18n.t('loading.aria'))
+        this.element.querySelector('.js-loading-controls')?.setAttribute('aria-label', this.game.i18n.t('loading.ctrl.aria'))
         this.gameElement = document.querySelector('.game')
         this.gameElement?.setAttribute('inert', '')
 
@@ -104,10 +107,24 @@ export class Loading
         this.stageElement.textContent = this.game.i18n.t('loading.ready')
         window.clearInterval(this.clock)
 
+        // Tela "pronto": tutorial básico centralizado; clique (ou toque) em qualquer lugar começa
+        const isTouch = window.matchMedia('(pointer: coarse)').matches
+        if(isTouch)
+            this.startLabelElement.textContent = this.game.i18n.t('loading.tapToExplore')
+        this.element.classList.toggle('is-touch', isTouch)
+
         this.element.classList.add('is-complete')
-        this.startElement.hidden = false
-        this.startElement.addEventListener('click', () => start(), { once: true })
-        window.requestAnimationFrame(() => this.startElement.focus({ preventScroll: true }))
+        this.readyTimer = window.setTimeout(() =>
+        {
+            if(this.done)
+                return
+            this.readyElement.hidden = false
+            this.element.classList.add('is-ready')
+            // Um único click no overlay inteiro: só botão primário, gesto válido para o áudio,
+            // e cobre o botão (Enter/Espaço) e qualquer ponto da tela
+            this.element.addEventListener('click', () => start(), { once: true })
+            window.requestAnimationFrame(() => this.startElement.focus({ preventScroll: true }))
+        }, 450)
     }
 
     hide()
@@ -116,6 +133,7 @@ export class Loading
             return
 
         this.done = true
+        window.clearTimeout(this.readyTimer)
         window.clearInterval(this.clock)
         window.clearInterval(this.tipTimer)
         this.gameElement?.removeAttribute('inert')

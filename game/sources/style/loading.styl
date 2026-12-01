@@ -126,49 +126,194 @@ $loading-teal = #5eead4
     box-shadow 0 0 12px rgba(255, 178, 122, 0.6)
     transition transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)
 
-// Ao concluir, a barra se recolhe e o botão aparece no mesmo lugar
+// Concluído: o painel editorial sai e a composição "pronto" (tutorial básico) entra no centro
 .loading.is-complete
-    .loading-bar
+    .loading-panel
         opacity 0
-        transition opacity 0.4s ease
+        transform translateY(-8px)
+        transition opacity 0.45s ease, transform 0.45s ease
+        animation none
 
-.loading-start
-    display inline-flex
-    align-items center
-    gap 14px
-    margin-top -2px
-    height 52px
-    padding 0 28px
-    border 0
-    border-radius 999px
-    background $loading-cream
-    color #1a1410
-    font inherit
-    font-weight 700
-    font-size 15px
-    letter-spacing 0.06em
+    .loading-scrim
+        background radial-gradient(ellipse at 50% 46%, rgba(11, 13, 20, 0.35) 0%, rgba(11, 13, 20, 0.7) 70%), linear-gradient(0deg, rgba(11, 13, 20, 0.55) 0%, rgba(11, 13, 20, 0) 40%)
+
+.loading.is-ready
     cursor pointer
-    box-shadow 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.4) inset
-    animation loadingPanelIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both
-    transition transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease
+
+.loading-ready
+    position absolute
+    inset 0
+    display flex
+    flex-direction column
+    align-items center
+    justify-content center
+    gap 0
+    padding 24px
+    text-align center
 
     &[hidden]
         display none
 
+    > *
+        opacity 0
+        transform translateY(10px)
+        animation loadingPanelIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards
+
+    > :nth-child(2)
+        animation-delay 0.08s
+
+    > :nth-child(3)
+        animation-delay 0.16s
+
+    > :nth-child(4), > :nth-child(5)
+        animation-delay 0.26s
+
+.loading-ready-logo
+    width 64px
+    height 64px
+    border-radius 50%
+    box-shadow 0 0 0 6px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.35)
+
+.loading-ready-title
+    margin 22px 0 0
+    font-weight 700
+    font-size clamp(36px, 5vw, 76px)
+    line-height 1
+    letter-spacing 0.28em
+    // compensa o tracking no fim para centralizar opticamente
+    padding-left 0.28em
+    text-transform uppercase
+    color #fff
+    filter drop-shadow(0 2px 18px rgba(0, 0, 0, 0.35))
+
+.loading-start
+    display inline-flex
+    align-items center
+    gap 12px
+    margin-top 34px
+    height 52px
+    padding 0 30px 0 24px
+    border 0
+    border-radius 999px
+    background linear-gradient(180deg, #fff7ee 0%, #ffe2c6 100%)
+    color #1a1410
+    font inherit
+    font-weight 700
+    font-size 15px
+    letter-spacing 0.04em
+    cursor pointer
+    box-shadow 0 12px 34px rgba(255, 170, 110, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.55) inset
+    transition transform 0.25s ease, box-shadow 0.25s ease
+
     &:hover
         transform translateY(-2px)
-        background #ffffff
-        box-shadow 0 14px 36px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.6) inset
-
-        .loading-start-arrow
-            transform translateX(4px)
+        box-shadow 0 16px 40px rgba(255, 170, 110, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.7) inset
 
     &:focus-visible
         outline 2px solid $loading-warm
         outline-offset 4px
 
-.loading-start-arrow
-    transition transform 0.25s ease
+// Ícone de mouse desenhado em CSS (vira um toque no touch)
+.loading-start-icon
+    position relative
+    width 14px
+    height 20px
+    border 1.6px solid currentColor
+    border-radius 8px
+    opacity 0.8
+
+    &::after
+        content ''
+        position absolute
+        left 50%
+        top 4px
+        width 2px
+        height 4px
+        margin-left -1px
+        border-radius 1px
+        background currentColor
+        animation loadingWheel 1.6s ease-in-out infinite
+
+.loading.is-touch .loading-start-icon
+    width 16px
+    height 16px
+    border-radius 50%
+
+    &::after
+        display none
+
+.loading-controls
+    display flex
+    flex-wrap wrap
+    align-items center
+    justify-content center
+    gap 10px 22px
+    margin 26px 0 0
+    padding 12px 22px
+    list-style none
+    border-radius 14px
+    background rgba(16, 18, 28, 0.46)
+    backdrop-filter blur(10px)
+    -webkit-backdrop-filter blur(10px)
+    box-shadow 0 0 0 1px rgba(255, 255, 255, 0.08) inset
+    font-size 13px
+    color rgba(255, 255, 255, 0.86)
+
+    kbd
+        display inline-grid
+        place-items center
+        min-width 22px
+        height 22px
+        padding 0 6px
+        border-radius 5px
+        background rgba(255, 255, 255, 0.1)
+        box-shadow 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 1px 0 rgba(0, 0, 0, 0.4)
+        font inherit
+        font-size 11px
+        font-weight 700
+        color #fff
+
+.loading-control
+    display inline-flex
+    align-items center
+    gap 8px
+
+.loading-keys-wasd
+    display inline-grid
+    grid-template-columns repeat(3, 22px)
+    gap 2px
+
+    // W em cima, A S D embaixo (layout de teclado)
+    .k-w
+        grid-column 2
+        grid-row 1
+
+    kbd:nth-child(2)
+        grid-column 1
+        grid-row 2
+
+    kbd:nth-child(3)
+        grid-column 2
+        grid-row 2
+
+    kbd:nth-child(4)
+        grid-column 3
+        grid-row 2
+
+.loading-controls-touch
+    display none
+    margin 22px 0 0
+    max-width 32ch
+    font-size 14px
+    line-height 1.5
+    color rgba(255, 255, 255, 0.8)
+
+.loading.is-touch
+    .loading-controls
+        display none
+
+    .loading-controls-touch
+        display block
 
 .loading-tip
     display flex
@@ -201,6 +346,14 @@ $loading-teal = #5eead4
 
     &.is-visible
         opacity 1
+
+@keyframes loadingWheel
+    0%, 100%
+        transform translateY(0)
+        opacity 1
+    60%
+        transform translateY(4px)
+        opacity 0
 
 @keyframes loadingArtIn
     to
@@ -235,17 +388,29 @@ $loading-teal = #5eead4
     .loading-status
         margin-top 28px
 
-    .loading-start
-        width 100%
-        justify-content center
 
 @media (prefers-reduced-motion: reduce)
     .loading-art
         animation loadingArtIn 0.01s forwards
         transform none
 
-    .loading-panel, .loading-start
+    .loading-panel, .loading-ready > *
         animation-duration 0.01s
+        animation-delay 0s !important
+
+    .loading.is-complete .loading-panel
+        transition none
+
+    .loading-start-icon::after
+        animation none
 
     .loading-tip-text, .loading-fill
         transition none
+
+.loading .sr-only
+    position absolute
+    width 1px
+    height 1px
+    overflow hidden
+    clip rect(0 0 0 0)
+    white-space nowrap

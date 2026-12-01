@@ -124,7 +124,7 @@ export class Reveal
                     const position = this.position.clone()
                     position.y = 0
                     
-                    // A tela de carregamento vira o ponto de partida: o botão "Explorar a ilha" chama next()
+                    // A tela de carregamento vira o ponto de partida: clicar em qualquer ponto da tela "pronto" chama next()
                     this.game.loading?.ready(next)
 
                     const intersect = this.game.rayCursor.addIntersect({

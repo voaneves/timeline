@@ -109,9 +109,10 @@ export class KelpForest
     {
         const aGridOffset = attribute('aGridOffset', 'vec2')
 
-        const rootColor = color('#0e5e4d')
-        const midColor = color('#1eb38e')
-        const tipColor = color('#7bf2cf')
+        // Tons naturais (oliva-esverdeado), sem neon: a ponta clareia como se filtrasse a luz
+        const rootColor = color('#0b3a34')
+        const midColor = color('#1f6f5c')
+        const tipColor = color('#5fbf98')
 
         const colorNode = Fn(() =>
         {

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { color, float, Fn, min, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
+import { abs, color, float, Fn, frontFacing, max, min, mix, positionWorld, select, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
@@ -63,6 +63,7 @@ export class UnderwaterWorld
 
         this.setSeabed()
         this.setGodRays()
+        this.setSurfaceFromBelow()
         this.setCoralsAndArches()
         this.setShipwreck()
         this.setThermalVents()
@@ -279,22 +280,33 @@ export class UnderwaterWorld
         }
         geo.computeVertexNormals()
 
-        const sandLight = color('#98d8d6')
-        const sandDeep = color('#206b82')
-        const causticColor = color('#aef6ff')
+        // Areia pálida tingida pela água (escurece nas fendas) + cáusticas em filamentos finos:
+        // duas camadas de voronoi com distorção por perlin (quebra a grade), interseção nítida e
+        // manchas grandes de luz/sombra que andam devagar — como a luz atravessando ondas.
+        const sandLight = color('#cfe8dc')
+        const sandDeep = color('#5aa8a8')
+        const causticColor = color('#f2fff9')
 
         const colorNode = Fn(() =>
         {
-            const t = this.timeUniform.mul(0.035)
-            const uvA = positionWorld.xz.mul(0.085).add(vec2(t, t.mul(0.7)))
-            const uvB = positionWorld.xz.mul(0.095).sub(vec2(t.mul(0.8), t.mul(1.1)))
+            const t = this.timeUniform.mul(0.03)
+            const xz = positionWorld.xz
+            // perlin é RedFormat: duas amostras do canal R com UVs defasados formam a distorção 2D
+            const warpUv = xz.mul(0.018).add(vec2(t.mul(0.6), t.mul(0.4)))
+            const warp = vec2(texture(this.game.noises.perlin, warpUv).r, texture(this.game.noises.perlin, warpUv.add(vec2(0.37, 0.71))).r).sub(0.5).mul(2.4)
+            const uvA = xz.mul(0.11).add(warp.mul(0.35)).add(vec2(t, t.mul(0.7)))
+            const uvB = xz.mul(0.13).sub(warp.mul(0.3)).sub(vec2(t.mul(0.8), t.mul(1.1)))
             const vA = texture(this.game.noises.voronoi, uvA).r
             const vB = texture(this.game.noises.voronoi, uvB).r
-            const caustics = min(vA, vB).pow(2.4).mul(1.9)
+            // Rede contínua de filamentos (bordas das células da camada A), modulada pela camada B
+            const filaments = smoothstep(float(0.45), float(0.82), vA).pow(2.2).mul(mix(float(0.45), float(1.25), vB))
+
+            const patches = smoothstep(float(0.3), float(0.75), texture(this.game.noises.perlin, xz.mul(0.006).add(vec2(t.mul(0.25), t.mul(-0.18)))).r)
+            const light = mix(float(0.25), float(1), patches)
 
             const depthMix = smoothstep(float(-0.5), float(3.0), positionWorld.y)
-            const baseSand = mix(sandDeep, sandLight, depthMix)
-            return baseSand.add(causticColor.mul(caustics))
+            const baseSand = mix(sandDeep, sandLight, depthMix).mul(mix(float(0.78), float(1), patches))
+            return baseSand.add(causticColor.mul(filaments.mul(light).mul(0.85)))
         })()
 
         const mat = new MeshDefaultMaterial({
@@ -320,6 +332,35 @@ export class UnderwaterWorld
         this.bodies.push(physical.body)
     }
 
+    // Superfície vista de baixo: lâmina translúcida com ondulações luminosas (luz refratada)
+    // e brilho maior perto do sol; o fog do mundo subaquático a dissolve na distância.
+    setSurfaceFromBelow()
+    {
+        const surfaceY = 12.8 // superfície: o HUD mede -9 m com o submarino em y≈3.8
+        // Duas faces: por baixo (frontFacing, normal para baixo) a lâmina completa; por cima (câmera de jogo)
+        // só os reflexos, bem sutis, para sugerir a superfície sem cobrir a cena
+        const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        mat.outputNode = Fn(() =>
+        {
+            const t = this.timeUniform.mul(0.05)
+            const xz = positionWorld.xz
+            const nA = texture(this.game.noises.voronoi, xz.mul(0.06).add(vec2(t, t.mul(0.6)))).r
+            const nB = texture(this.game.noises.voronoi, xz.mul(0.075).sub(vec2(t.mul(0.7), t.mul(0.9)))).r
+            const glints = smoothstep(float(0.74), float(0.97), max(nA, nB)).pow(2.5)
+            const sun = smoothstep(float(70), float(0), xz.sub(vec2(30, -40)).length())
+            const base = mix(color('#0f4f78'), color('#5fd2e8'), sun.mul(0.8))
+            const c = base.add(color('#e8fdff').mul(glints.mul(mix(float(0.35), float(1.1), sun))))
+            const alphaBelow = mix(float(0.55), float(0.9), sun)
+            const alphaAbove = glints.mul(0.22)
+            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), select(frontFacing, alphaBelow, alphaAbove))
+        })()
+        const surface = new THREE.Mesh(new THREE.PlaneGeometry(200, 200, 1, 1), mat)
+        surface.rotation.x = Math.PI * 0.5
+        surface.position.y = surfaceY
+        surface.renderOrder = -1
+        this.group.add(surface)
+    }
+
     setGodRays()
     {
         const rayMat = new THREE.MeshBasicNodeMaterial({
@@ -333,9 +374,12 @@ export class UnderwaterWorld
             const baseUv = uv()
             const vFade = smoothstep(float(0.0), float(0.25), baseUv.y)
                 .mul(smoothstep(float(1.0), float(0.55), baseUv.y))
-            const stripes = sin(baseUv.x.mul(Math.PI * 10).add(this.timeUniform.mul(0.6))).mul(0.5).add(0.5)
-            const intensity = stripes.pow(1.4).mul(vFade).mul(0.20)
-            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#8beeff').mul(1.6)), intensity)
+            // Feixes finos que cintilam com as ondas (dois ritmos defasados), bem sutis
+            const shimmer = sin(baseUv.x.mul(Math.PI * 14).add(this.timeUniform.mul(0.45)))
+                .mul(sin(baseUv.x.mul(Math.PI * 5.0).sub(this.timeUniform.mul(0.3))))
+                .mul(0.5).add(0.5)
+            const intensity = shimmer.pow(1.6).mul(vFade).mul(0.13)
+            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#c8f7ff').mul(1.4)), intensity)
         })()
 
         const raySpots = [
@@ -343,7 +387,7 @@ export class UnderwaterWorld
             [ -38, 12 ], [ 36, 14 ], [ 0, -52 ], [ -44, -26 ], [ 42, -26 ],
         ]
 
-        const rayGeo = new THREE.CylinderGeometry(1.1, 4.2, 22, 16, 1, true)
+        const rayGeo = new THREE.CylinderGeometry(0.6, 3.0, 24, 20, 1, true)
         rayGeo.translate(0, 11, 0)
 
         for(const [ x, z ] of raySpots)
@@ -823,7 +867,7 @@ export class UnderwaterWorld
         const idleMat = this.glowMat('#34cfc4', 1.4)
         const doneMat = this.glowMat('#76e883', 1.8)
 
-        const ringGeo = new THREE.TorusGeometry(3.2, 0.24, 10, 32)
+        const ringGeo = new THREE.TorusGeometry(3.2, 0.11, 10, 48)
         this.course = {
             activeMat,
             idleMat,
