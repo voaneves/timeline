@@ -1,7 +1,7 @@
 # Timeline 3D — Documentação
 
 <!-- docs-sync:inicio — gerado por docs-sync.sh; não edite à mão -->
-> 📌 **Versão da documentação:** revisada até o commit [`ac67e5e`](https://github.com/voaneves/timeline/commit/ac67e5e148ff79dc41083a71e3931efcfc84ff7a) do código (`main`, 01/12/2026). Mudanças posteriores ainda não estão refletidas aqui; o marcador fica em `.docs-sync`.
+> 📌 **Versão da documentação:** revisada até o commit [`4f03f93`](https://github.com/voaneves/timeline/commit/4f03f931ad57d796714d48eb59e92720bd42fa7a) do código (`main`, 01/12/2026). Mudanças posteriores ainda não estão refletidas aqui; o marcador fica em `.docs-sync`.
 <!-- docs-sync:fim -->
 
 **Portfólio e linha do tempo de carreira de Victor Neves em forma de jogo 3D**: o visitante dirige um veículo por uma ilha (e por um mundo subaquático) e encontra a carreira, os projetos, o laboratório, os contatos e uma série de minijogos e conquistas.

@@ -1,6 +1,6 @@
 # Documentação revisada até este commit do código (gerado por docs-sync.sh).
-# Na próxima atualização, revise só o que veio depois:  git log --stat ac67e5e..HEAD
+# Na próxima atualização, revise só o que veio depois:  git log --stat 4f03f93..HEAD
 repo=voaneves/timeline
 branch=main
-commit=ac67e5e148ff79dc41083a71e3931efcfc84ff7a
+commit=4f03f931ad57d796714d48eb59e92720bd42fa7a
 revisado_em=2026-12-01
