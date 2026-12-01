@@ -3,6 +3,8 @@ import { Game } from '../Game.js'
 import { Events } from '../Events.js'
 import { lerp, remap, remapClamp, smallestAngle } from '../utilities/maths.js'
 
+const clampVal = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+
 export class PhysicsVehicle
 {
     // Fator unico para ajustar o tamanho do trator (1 / 1.35 = ~26% menor)
@@ -256,7 +258,7 @@ export class PhysicsVehicle
 
         this.upsideDown.test = () =>
         {
-            this.upsideDown.ratio = this.upward.dot(new THREE.Vector3(0, - 1, 0)) * 0.5 + 0.5
+            this.upsideDown.ratio = - this.upward.y * 0.5 + 0.5 // dot com (0, -1, 0), sem alocar
 
             if(this.upsideDown.ratio > this.upsideDown.threshold)
             {
@@ -508,7 +510,6 @@ export class PhysicsVehicle
     {
         if(this.isUnderwater)
         {
-            const clampVal = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
             const dt = Math.min(0.05, this.game.ticker.delta || (1 / 60))
             const body = this.chassis.physical.body
             const lv = body.linvel()

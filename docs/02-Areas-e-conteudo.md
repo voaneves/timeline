@@ -24,7 +24,7 @@ O `areas.glb` tem 9 filhos de primeiro nível, um por área. `World/Areas/Areas.
 |---|---|---|
 | Início | `LandingArea` | spawn padrão, letras "VICTOR NEVES" (físicas, derrubáveis), quadro com o mapa |
 | Carreira | `CareerArea` | pedras da linha do tempo 1994→2026, contador de 7 segmentos, card editorial por capítulo (`.tl-live`, acessível) |
-| Social | `SocialArea` | pedestais com logos, pontos interativos dos links, totem derrubável (`statueDown`) |
+| Social | `SocialArea` | 7 pedestais em arco com logos derrubáveis (X, YouTube, Contato, Site, GitHub, LinkedIn, Timeline), cada link ancorado no seu pedestal (`pedestal` em `data/social.js`), totem derrubável (`statueDown`) |
 | Projetos | `ProjectsArea` | painel com os 6 projetos, imagens e navegação |
 | Lab & Dados | `LabArea` | painel dos 6 experimentos, caldeirão, bancada |
 | Santuário | `AltarArea` | feixe de luz; entrar conta oferendas (`vn_altar_count_v1`) e 5 entradas disparam o cataclismo |
@@ -32,7 +32,7 @@ O `areas.glb` tem 9 filhos de primeiro nível, um por área. `World/Areas/Areas.
 | Máquina do Tempo | `TimeMachineArea` | abre o repositório no GitHub |
 | Parque das Paixões | `PassionParkArea` (nó `circuit`) + `ParkArcadeHud` | desafios, recordes e troféus do parque (`vn_park_records_v1`, `vn_park_trophies_v1`) |
 
-**Classes inativas (código morto):** `BowlingArea`, `CookieArea`, `ToiletArea`, `BehindTheSceneArea` e `CircuitArea` existem em `World/Areas/`, mas `Areas.js` não as instancia. `CircuitArea` só é importada pelas constantes `STATE_*`. As conquistas e chaves de localStorage que só elas disparam (`strike`, `cookie`, `toiletDown`, `circuitFinish*`, `circuitLeaderboard`, `vn_circuit_*`, `vn_cookies_count_v1`) nunca acontecem. Ver o plano de melhorias, item 1.1.
+As antigas áreas Boliche, Cookie, Cabine, Bastidores e Circuito (classes que nunca eram instanciadas) foram arquivadas em 2026-12-01.
 
 Fora das áreas: `StuntPark.js` (rampas, turbo pads e aros aéreos), `OceanPassage.js` (boia de mergulho na baía sudoeste) e o mundo subaquático (`World/Underwater/`: cápsulas de dados, circuito de 8 argolas, farol de retorno).
 

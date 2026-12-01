@@ -25,11 +25,11 @@ export class Quality
                 {
                     low: () =>
                     {
-                        this.changeLevel(1)
+                        this.changeLevel(1, true)
                     },
                     high: () =>
                     {
-                        this.changeLevel(0)
+                        this.changeLevel(0, true)
                     },
                 },
                 'change'
@@ -37,8 +37,38 @@ export class Quality
         }
     }
 
-    changeLevel(level = 0)
+    // Rebaixa para o nivel 1 se o FPS medio ficar abaixo de ~40 por 4 s seguidos.
+    // So desce (sem oscilar) e respeita a escolha manual feita nas Opcoes.
+    setAdaptive()
     {
+        this.adaptive = { slowTime: 0, warmup: 8, manual: false }
+        this.game.ticker.events.on('tick', () =>
+        {
+            const a = this.adaptive
+            if(a.manual || this.level !== 0 || document.hidden)
+                return
+
+            const delta = this.game.ticker.delta
+            if(a.warmup > 0)
+            {
+                a.warmup -= delta
+                return
+            }
+
+            a.slowTime = this.game.ticker.deltaAverage > 1 / 40 ? a.slowTime + delta : 0
+            if(a.slowTime > 4)
+            {
+                this.changeLevel(1)
+                console.info('Quality > adaptativa: nivel 1 (FPS baixo)')
+            }
+        }, 999)
+    }
+
+    changeLevel(level = 0, manual = false)
+    {
+        if(manual && this.adaptive)
+            this.adaptive.manual = true
+
         // Same
         if(level === this.level)
             return

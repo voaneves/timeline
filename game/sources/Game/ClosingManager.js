@@ -2,7 +2,6 @@ import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Menu } from './Menu.js'
 import { Modals } from './Modals.js'
-import { CircuitArea } from './World/Areas/CircuitArea.js'
 import { LabArea } from './World/Areas/LabArea.js'
 import { ProjectsArea } from './World/Areas/ProjectsArea.js'
 
@@ -37,10 +36,6 @@ export class ClosingManager
                 // Menu open => Close
                 else if(this.game.menu.state === Menu.OPEN || (this.game.inputs.mode !== Inputs.MODE_GAMEPAD && this.game.menu.state === Menu.OPENING))
                     this.game.menu.close()
-
-                // Circuit running
-                else if(this.game.world.areas?.circuit?.state === CircuitArea.STATE_RUNNING || this.game.world.areas?.circuit?.state === CircuitArea.STATE_STARTING)
-                    this.game.menu.open('circuit')
 
                 // Parque das Paixoes minigame ativo => Encerrar sem abrir menu
                 else if(this.game.world.areas?.circuit?.active)
@@ -112,19 +107,7 @@ export class ClosingManager
                 return
 
             this.game.inputs.filters.clear()
-
-            if(
-                this.game.world.areas?.circuit?.state === CircuitArea.STATE_RUNNING ||
-                this.game.world.areas?.circuit?.state === CircuitArea.STATE_STARTING ||
-                this.game.world.areas?.circuit?.state === CircuitArea.STATE_ENDING
-            )
-            {
-                this.game.inputs.filters.add('racing')
-            }
-            else
-            {
-                this.game.inputs.filters.add('wandering')
-            }
+            this.game.inputs.filters.add('wandering')
         }
         this.game.modals.events.on('close', modalMenuCloseCallback)
         this.game.menu.events.on('close', modalMenuCloseCallback)

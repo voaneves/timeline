@@ -141,6 +141,7 @@ export class Game
         this.quality = new Quality()
         this.server = new Server()
         this.ticker = new Ticker()
+        this.quality.setAdaptive()
         this.time = new Time()
         this.dayCycles = new DayCycles()
         this.yearCycles = new YearCycles()
@@ -299,18 +300,6 @@ export class Game
             // Explosive crates
             if(this.world.explosiveCrates)
                 this.world.explosiveCrates.reset()
-
-            // Bowling
-            if(this.world.areas.bowling)
-                this.world.areas.bowling.restart()
-
-            // Cookie
-            if(this.world.areas.cookie)
-                this.world.areas.cookie.cookies.instancedGroup.needsUpdate = true
-
-            // Toilet
-            if(this.world.areas.toilet)
-                this.world.areas.toilet.cabin.down = false
 
             // Social
             if(this.world.areas.social)

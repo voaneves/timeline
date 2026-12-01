@@ -16,7 +16,6 @@ export class Ticker
         this.deltaScaled = this.delta * this.scale
         this.elapsedScaled = 0
         this.waits = []
-        this.lastDeltas = []
 
         this.elapsedUniform = uniform(this.elapsed)
         this.deltaUniform = uniform(this.delta)
@@ -34,14 +33,21 @@ export class Ticker
         this.deltaScaled = this.delta * this.scale
         this.elapsedScaled += this.deltaScaled
 
-        this.lastDeltas.unshift(this.delta)
-        const arrayLength = this.lastDeltas.length
+        // Media movel dos ultimos 30 deltas sem alocar (buffer circular + soma incremental).
+        // Preserva o divisor da versao original (30 deltas / 31 em regime), em que a fisica do veiculo foi afinada.
         const count = 30
-        if(arrayLength > count)
+        if(!this._deltaRing)
         {
-            this.lastDeltas.splice(count, arrayLength - count)
+            this._deltaRing = new Float64Array(count)
+            this._deltaIndex = 0
+            this._deltaFrames = 0
+            this._deltaSum = 0
         }
-        this.deltaAverage = this.lastDeltas.reduce((total, value) => total + value) / arrayLength
+        this._deltaSum += this.delta - this._deltaRing[this._deltaIndex]
+        this._deltaRing[this._deltaIndex] = this.delta
+        this._deltaIndex = (this._deltaIndex + 1) % count
+        this._deltaFrames++
+        this.deltaAverage = this._deltaSum / (this._deltaFrames > count ? count + 1 : this._deltaFrames)
 
 
         this.elapsedUniform.value = this.elapsed

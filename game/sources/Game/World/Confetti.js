@@ -113,7 +113,7 @@ export class Confetti
 
             confetti.mesh = new THREE.InstancedMesh(this.geometry, material, this.count)
             confetti.mesh.visible = false
-            confetti.mesh.castShadow = true
+            confetti.mesh.castShadow = false
 
             const instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.count * 16), 16)
             instanceMatrix.setUsage(THREE.StaticDrawUsage)

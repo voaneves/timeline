@@ -31,6 +31,7 @@ Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script
 | `build-vehicle.mjs` | gera `static/vehicle/default.glb` (picape + emblema Timeline) |
 | `build-map-phase5.mjs` | gera o layout da ilha (Fase 5): posições das áreas, respawns, árvores |
 | `patch-areas-phase4.mjs` | patch do `areas.glb`: letras VICTOR NEVES e totem do Social |
+| `add-social-logos.mjs` | logos em pedra da marca Timeline e do site nos pedestais do Social e remoção do pedestal vazio; idempotente (versão em `extras.logoVersion`) |
 | `remove-onlyfans.mjs` | remove o canto OnlyFans do Social (logo, pedestal, colisor, referências); idempotente |
 | `generate-career-textures.mjs`, `generate-content-images.mjs`, `generate-intro-labels.mjs`, `generate-visual-assets.mjs`, `generate-underwater-map.mjs` | geram texturas e imagens por código (sharp + SVG) |
 | `compress.js` | Draco (e KTX2/etc1s se houver `toktx`) para todos os `.glb` de uma pasta: `node scripts/compress.js static <subpasta>` |
@@ -53,6 +54,6 @@ Há 347 PNG em `static/`, e os mapas de UI também têm versão `.webp`. Sem `to
 
 86 MP3. As três músicas (`sounds/musics/Sudo.mp3`, `Boy.mp3`, `Baguira.mp3`, ~2,6 min cada) estão em **320 kbps**, com ~6 MB cada, e carregam sob demanda (`preload: false`). Os efeitos carregam no início.
 
-## Ativos legados sem uso
+## Ativos legados
 
-`static/easter/`, `static/blackFriday/`, `static/christmas/`, `static/ui/previews/easter.*` e os encoders Draco (`static/draco/**/draco_encoder.js`) não são referenciados pelo código.
+Os assets sem uso (`easter/`, `blackFriday/`, `christmas/`, `circuit/`, `ui/previews/easter.*`) foram arquivados em 2026-12-01. Ainda ficam no repositório os encoders Draco (`static/draco/**/draco_encoder.js`), que o `dist` descarta.

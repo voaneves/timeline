@@ -17,7 +17,6 @@ O jogo fica em `game/` (Three.js WebGPU/TSL + Rapier3D, Vite) e é publicado no 
 | [Assets e pipeline](03-Assets-e-pipeline.md) | Modelos `.glb`, texturas, sons, scripts de geração/patch, compressão e verificação, números medidos |
 | [Desenvolvimento e deploy](04-Desenvolvimento.md) | Rodar localmente, variáveis de ambiente, atalhos de debug, teste visual, build e CI |
 | [Plano de melhorias](plan-improvement.md) | Investigação de performance, UX/UI, visual e modelos (2026-12-01) com a lista priorizada do que fazer |
-| [Plano 3D](PLAN-3D.md) | Plano histórico da adaptação do mundo 3D (Fases 0–7). As pendências que restam estão no plano de melhorias |
 
 ## Em uma frase por camada
 

@@ -6,7 +6,7 @@ Investigação de 2026-12-01 em seis frentes: performance, UX, UI, visual e sens
 
 Status dos planos anteriores:
 - **`PLAN-UNDERWATER.md`**: 100% implementado (T7.0–T7.5) e removido. A implementação diverge do plano em nomes: `setUnderwaterMode` (`PhysicsVehicle.js:719`) e `setUnderwaterFilter` (`Audio.js:716`) em vez de `setMode`, conquistas renomeadas, atmosfera dentro do `UnderwaterWorld`.
-- **`PLAN-3D.md`**: quase completo. O que falta está na seção 1 abaixo e em "Pendências do PLAN-3D" no fim.
+- **`PLAN-3D.md`**: removido; o que restava dele está em "Pendências herdadas do plano 3D", no fim.
 
 ## Medições de referência
 
@@ -27,10 +27,10 @@ Status dos planos anteriores:
 
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
-| 1.1 | **5 classes de área são código morto**: `BowlingArea`, `CookieArea`, `ToiletArea`, `BehindTheSceneArea` e `CircuitArea` existem, mas `Areas.js:18-28` só instancia 9 classes (o nó `circuit` vira `PassionParkArea`). Os minijogos delas (boliche, cookie, cabine, bastidores, circuito com medalhas 28/34/42 s e Top 5), suas conquistas (`strike`, `cookie`, `toiletDown`, `circuitFinish*`, `circuitLeaderboard`) e chaves (`vn_circuit_*`, `vn_cookies_count_v1`) nunca rodam | `Areas.js:18-28`; nenhum `new BowlingArea/CookieArea/ToiletArea/BehindTheSceneArea/CircuitArea`; `CircuitArea` só é importada pelas constantes `STATE_*` | decidir por área: reativar (nó no `areas.glb` + entrada em `Areas.js` + conquista em `data/achievements.js`) ou mover classes e assets (`static/behindTheScene/`, `static/circuit/` etc.) para `pode_apagar/`. Não adicionar as conquistas sem reativar as áreas, senão elas ficam impossíveis | M |
+| 1.1 | ✅ **Feito em 2026-12-01:** classes, referências (`ClosingManager`, `Menu`, `Game.js`, `Audio.js`) e assets exclusivos movidos para `pode_apagar/` — **5 classes de área são código morto**: `BowlingArea`, `CookieArea`, `ToiletArea`, `BehindTheSceneArea` e `CircuitArea` existem, mas `Areas.js:18-28` só instancia 9 classes (o nó `circuit` vira `PassionParkArea`). Os minijogos delas (boliche, cookie, cabine, bastidores, circuito com medalhas 28/34/42 s e Top 5), suas conquistas (`strike`, `cookie`, `toiletDown`, `circuitFinish*`, `circuitLeaderboard`) e chaves (`vn_circuit_*`, `vn_cookies_count_v1`) nunca rodam | `Areas.js:18-28`; nenhum `new BowlingArea/CookieArea/ToiletArea/BehindTheSceneArea/CircuitArea`; `CircuitArea` só é importada pelas constantes `STATE_*` | decidir por área: reativar (nó no `areas.glb` + entrada em `Areas.js` + conquista em `data/achievements.js`) ou mover classes e assets (`static/behindTheScene/`, `static/circuit/` etc.) para `pode_apagar/`. Não adicionar as conquistas sem reativar as áreas, senão elas ficam impossíveis | M |
 | 1.2 | Conquista `whisper` não existe; o mural só aparece com `VITE_SERVER_URL` | `Whispers.js:323`; `World.js:91-93` | se o mural voltar, criar a conquista; senão, remover a chamada | P |
 | 1.3 | Respawns `onlyFans` e `test` ainda existem; o respawn "mais próximo" pode levar ao canto vazio do Social ou ao ponto de teste | `respawnsReferences.glb`; `build-map-phase5.mjs:254` | remover os dois nós (script idempotente, como o `remove-onlyfans.mjs`) | P |
-| 1.4 | Social: 8 pedestais no arco, 5 logos e 6 links. Há **2 pedestais vazios**, um **logo do X sem link**, Site e Repositório **sem logo**, e os losangos interativos não se alinham aos pedestais | captura da área; `data/social.js`; `SocialArea.setLinks` distribui por ângulo (raio 6) sem olhar os pedestais | um pedestal por link, com o logo certo, e o ponto interativo ancorado no pedestal (`ref` por link no glb) | M |
+| 1.4 | ✅ **Feito em 2026-12-01:** logos em pedra da marca Timeline (Repositório, pedestal de 180°) e do site (Site, 103°) via `scripts/add-social-logos.mjs`; pedestal vazio de 25° removido; cada ponto interativo ancorado no seu pedestal (`pedestal` em `data/social.js`). Resta: logo do X sem link — Social: 8 pedestais no arco, 5 logos e 6 links. Há **2 pedestais vazios**, um **logo do X sem link**, Site e Repositório **sem logo**, e os losangos interativos não se alinham aos pedestais | captura da área; `data/social.js`; `SocialArea.setLinks` distribui por ângulo (raio 6) sem olhar os pedestais | um pedestal por link, com o logo certo, e o ponto interativo ancorado no pedestal (`ref` por link no glb) | M |
 | 1.5 | O HUD chama o veículo de **"AGRO-ROVER"**, mas o modelo é uma picape die-cast (e o texto da home fala em "Agro-Rover") | `i18n.js:265/609`, `i18n.js:10/363` | renomear para algo coerente (ex.: "Timeline Rover"), nas duas línguas | P |
 | 1.6 | Textos fixos em inglês numa interface pt-BR | `Whispers.js:386` ("Your message here"), `Options.js:95` ("WebGL") | passar pelo i18n | P |
 | 1.7 | Carreira: uma árvore no meio do caminho, colada ao spawn, cobre as pedras da linha do tempo | captura do respawn `career` | mover a árvore (layout em `build-map-phase5.mjs`) ou o respawn | P |
@@ -42,16 +42,16 @@ Status dos planos anteriores:
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
 | 2.1 | **~600 mil triângulos em qualquer ponto**: grama e folhagem não fazem culling por distância nem LOD | medição por área (603–624 mil) | culling por célula do `Grass.js` (só células perto da câmera) e LOD/impostor para árvores distantes; meta < 250 mil | G |
-| 2.2 | Sem ajuste automático de qualidade: nível inicial 0 no desktop e 1 no mobile, com troca só manual nas Opções (`Options.js:57`) | `Quality.js:13`; `Ticker.deltaAverage` usado só em `PhysicsVehicle.js:715` | baixar pixel ratio, bloom e sombra quando `deltaAverage` passar de ~20 ms por 3 s, e subir de volta com histerese | M |
-| 2.3 | Pós-processo pesado: bloom de 5 mips + DOF sempre ligados no nível 0, com pixel ratio até 2 | `Rendering.js:82/87`, `Viewport.js:24-25` | teto de pixel ratio 1,5; bloom com 3 mips; DOF desligável nas Opções | P |
-| 2.4 | Muitos objetos projetam sombra (folhas, flores, confete, folhagem) num shadow map de 2048 | `Leaves.js:281`, `Flowers.js:156`, `Confetti.js:116`, `Foliage.js:197`, `Ligthing.js:23` | tirar `castShadow` de partículas e flores; avaliar 1024 com cascata simples | P |
+| 2.2 | ✅ **Feito em 2026-12-01:** `Quality.setAdaptive()` desce para o nível 1 após 4 s abaixo de ~40 FPS (só desce; respeita a troca manual) — Sem ajuste automático de qualidade: nível inicial 0 no desktop e 1 no mobile, com troca só manual nas Opções (`Options.js:57`) | `Quality.js:13`; `Ticker.deltaAverage` usado só em `PhysicsVehicle.js:715` | baixar pixel ratio, bloom e sombra quando `deltaAverage` passar de ~20 ms por 3 s, e subir de volta com histerese | M |
+| 2.3 | ✅ **Feito em 2026-12-01:** pixel ratio máximo 1,5 e bloom com 3 mips. Resta: DOF desligável — Pós-processo pesado: bloom de 5 mips + DOF sempre ligados no nível 0, com pixel ratio até 2 | `Rendering.js:82/87`, `Viewport.js:24-25` | teto de pixel ratio 1,5; bloom com 3 mips; DOF desligável nas Opções | P |
+| 2.4 | ✅ **Feito em 2026-12-01:** `castShadow` desligado em folhas, flores e confete. Resta: avaliar shadow map 1024 — Muitos objetos projetam sombra (folhas, flores, confete, folhagem) num shadow map de 2048 | `Leaves.js:281`, `Flowers.js:156`, `Confetti.js:116`, `Foliage.js:197`, `Ligthing.js:23` | tirar `castShadow` de partículas e flores; avaliar 1024 com cascata simples | P |
 | 2.5 | Draw calls acima do orçamento (até 318 contra 180) | medição | instanciar o que ainda é mesh por área (folhagem, flores); juntar materiais do `areas.glb` (27) por atlas da paleta | M |
 | 2.6 | Músicas em 320 kbps: 18 MB só de trilha | `static/sounds/musics/*.mp3` | reencodar em 128–160 kbps (ou Opus/WebM com fallback MP3): ~12 MB a menos | P |
 | 2.7 | Sons de ambiente longos carregam no início | `Audio.js:84` (`preload` padrão) | `preload: false` para ondas, vento, chuva e fogo, carregando ao entrar na zona | P |
 | 2.8 | Texturas sem KTX2 em produção | `compress.js` sem `toktx`; 347 PNG | instalar KTX-Software no CI e gerar KTX2/etc1s, ou WebP onde KTX2 não couber | M |
 | 2.9 | Bundle principal de 1,18 MB sem divisão | `dist/assets/index-*.js`; sem `manualChunks` | separar three, rapier e gsap em chunks e carregar áreas pesadas (PassionPark, Underwater) sob demanda | M |
-| 2.10 | Chamadas WASM por corpo a cada frame (damping na água) | `Physics.js` `update` (~210-270) | aplicar o damping só na transição dentro/fora d'água | P |
-| 2.11 | Alocações por frame | `PhysicsVehicle.js:259` (`new Vector3`), `:511` (closure), `View.js:602-628/765`, `Ticker.js:37-44` (`unshift`/`splice`/`reduce`) | vetores e funções reaproveitados; buffer circular no Ticker | P |
+| 2.10 | ✅ **Feito em 2026-12-01:** damping só é enviado ao WASM quando muda, e corpos dormindo são pulados — Chamadas WASM por corpo a cada frame (damping na água) | `Physics.js` `update` (~210-270) | aplicar o damping só na transição dentro/fora d'água | P |
+| 2.11 | ✅ **Feito em 2026-12-01:** buffer circular no `Ticker`, `upsideDown` sem `Vector3` e `clampVal` fora do loop. Resta: `View.js` — Alocações por frame | `PhysicsVehicle.js:259` (`new Vector3`), `:511` (closure), `View.js:602-628/765`, `Ticker.js:37-44` (`unshift`/`splice`/`reduce`) | vetores e funções reaproveitados; buffer circular no Ticker | P |
 | 2.12 | 55 assinantes de `tick` com `for…in` sobre array esparso | `Events.js:50-60` | lista ordenada única; pular módulos de áreas fora do frustum | M |
 
 ## 3. UX
@@ -59,7 +59,7 @@ Status dos planos anteriores:
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
 | 3.1 | **Nenhum atalho para quem não quer jogar** (recrutador): sem "pular intro", versão em texto nem currículo visível | o único atalho é `#skip`, não documentado (`Reveal.js:48/100`) | na tela inicial, botões "Ver currículo / versão texto" e "Pular intro"; a página 2D antiga pode virar essa versão (ver 6.1) | M |
-| 3.2 | Carregamento opaco: só um anel, sem percentual nem texto, por ~20 s | captura da tela de loading; `ResourcesLoader.js:60-73` já tem callback de progresso, não usado no `Overlay` | barra ou percentual ligado ao callback, mais uma frase sobre o que está carregando | P |
+| 3.2 | ✅ **Feito em 2026-12-01:** o loader agora é uma linha do tempo que se desenha com o progresso (marcos acendem; o "agora" pulsa ao terminar), sobre um mapa topográfico escuro. Resta: texto do que está carregando — Carregamento opaco: só um anel, sem percentual nem texto, por ~20 s | captura da tela de loading; `ResourcesLoader.js:60-73` já tem callback de progresso, não usado no `Overlay` | barra ou percentual ligado ao callback, mais uma frase sobre o que está carregando | P |
 | 3.3 | Sem dica de controles contextual na primeira vez | modo detectado em `Inputs.js:60/322` e não usado para dicas | chip de 5 s conforme o dispositivo (teclado: WASD/setas; touch: joystick; gamepad) | P |
 | 3.4 | Idioma sempre pt-BR para visitante novo | `I18n.js:14-20` (só `localStorage`) | usar `navigator.language` como fallback (`en*` → en) | P |
 | 3.5 | Falha de WebGPU/WebGL só mostra "Tentar novamente" | `Game.js:81-100` | mensagem específica e link para o conteúdo (versão texto ou site) | M |
@@ -96,16 +96,14 @@ Status dos planos anteriores:
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
 | 6.1 | Código legado da versão anterior na raiz (página 2D + mundo 3D próprio) que não vai ao ar | `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, `scripts/build.mjs`; o deploy publica só `game/dist` | decidir: reaproveitar a página 2D como "versão texto" (3.1) ou mover para `pode_apagar/` | M |
-| 6.2 | Assets sem referência | `static/easter/`, `static/blackFriday/`, `static/ui/previews/easter.*`, encoders Draco em `static/draco/` | remover (o `dist` já os descarta) | P |
+| 6.2 | ✅ **Feito em 2026-12-01:** `easter/`, `blackFriday/`, `christmas/`, `circuit/` e `previews/easter.*` movidos para `pode_apagar/` — Assets sem referência | `static/easter/`, `static/blackFriday/`, `static/ui/previews/easter.*`, encoders Draco em `static/draco/` | remover (o `dist` já os descarta) | P |
 | 6.3 | Duplicatas PNG e WebP dos mapas de UI no repositório | `static/ui/map/*.png` (1,8 MB) | manter só o WebP, se nenhum fallback usar o PNG | P |
 | 6.4 | Sem testes automatizados de jogo | — | smoke test no CI: build + abrir o `dist` num Chrome real (não SwiftShader) e checar `Game.getInstance().world` e zero exceções por 10 s | M |
 
-## Pendências do PLAN-3D
+## Pendências herdadas do plano 3D
 
 - **G6**: playtest em Desktop (WebGPU e WebGL2) e Mobile, com Lighthouse. É o único checkbox aberto.
-- **D9 e D12** estão desatualizados no texto do plano: a Máquina do Tempo abre o repositório, e o site é publicado direto de `game/dist`, sem `play/`. Atualizar o plano ou implementar a spec.
-- O gradiente da grama difere da spec (`Grass.js:127-130`). Registrar como nova referência.
-- As conquistas de §5.6 que "faltam" são das áreas inativas (item 1.1). A meta 9 de `areas` está correta para as 9 áreas instanciadas; o texto do PLAN-3D (12 ou 13) é que está desatualizado.
+- Decisões que mudaram e valem como referência: a Máquina do Tempo abre o repositório no GitHub; o site é publicado direto de `game/dist` (sem `play/`); o gradiente da grama é o de `Grass.js:127-130`; a conquista `areas` tem meta 9 (as 9 áreas do `areas.glb`).
 
 ## Ordem sugerida
 

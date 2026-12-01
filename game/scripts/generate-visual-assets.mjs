@@ -1,7 +1,7 @@
 // Gera os assets visuais da Fase 2 (T2.3) por codigo (sharp + SVG), com a paleta costeira.
 // Uso: node scripts/generate-visual-assets.mjs
 // Gera: palette.png (ajuste cirurgico a partir de resources/palette-original.png), areas/satanStar.png,
-// circuit/brand.png, ui/achievements/rewards/*.{png,webp}, ui/previews/*.{png,webp}, social/share-image.png
+// ui/achievements/rewards/*.{png,webp}, ui/previews/*.{png,webp}, social/share-image.png
 import sharp from 'sharp'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -63,28 +63,6 @@ const setCelestialStar = async() =>
     const out = Buffer.alloc(128 * 128 * 3)
     for(let i = 0; i < 128 * 128; i++) { const v = data[i * info.channels]; out[i * 3] = v; out[i * 3 + 1] = v; out[i * 3 + 2] = v }
     await sharp(out, { raw: { width: 128, height: 128, channels: 3 } }).png({ compressionLevel: 9 }).toFile(stat('areas', 'celestialStar.png'))
-}
-
-// ---------------------------------------------------------------- circuit/brand.png (512x128)
-const setBrand = async() =>
-{
-    const stripes = (color) => `
-        <rect x="70" y="8" width="250" height="9" rx="4" fill="${color}" opacity="0.9"/>
-        <rect x="395" y="8" width="105" height="9" rx="4" fill="${color}" opacity="0.9"/>
-        <rect x="330" y="52" width="62" height="7" rx="3" fill="${color}" opacity="0.7"/>
-        <rect x="420" y="84" width="90" height="9" rx="4" fill="${color}" opacity="0.9"/>
-        <rect x="70" y="110" width="170" height="9" rx="4" fill="${color}" opacity="0.9"/>
-        <rect x="280" y="110" width="120" height="9" rx="4" fill="${color}" opacity="0.9"/>`
-    const body = `<rect width="512" height="128" fill="#16405f"/>
-        ${stripes(C.teal)}
-        <g transform="translate(14 14)">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="${C.sand}" stroke-width="8"/>
-            <path d="M50 22 V50 L70 64" fill="none" stroke="${C.coral}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="50" cy="50" r="6" fill="${C.white}"/>
-        </g>
-        <text x="132" y="82" font-family="${FONT}" font-size="46" font-weight="800" fill="${C.white}" letter-spacing="1">TIMELINE</text>`
-    fs.mkdirSync(stat('circuit'), { recursive: true })
-    await sharp(svg(512, 128, body)).png({ compressionLevel: 9 }).toFile(stat('circuit', 'brand.png'))
 }
 
 // ---------------------------------------------------------------- pinturas do carro (thumbnails 80x80)
@@ -152,9 +130,7 @@ const previewMotifs = {
     achievements: () => `<path d="M230 150 h140 v70 a70 70 0 0 1 -140 0 Z" fill="${C.gold}"/><path d="M230 165 h-36 a36 36 0 0 0 36 56 M370 165 h36 a36 36 0 0 1 -36 56" fill="none" stroke="${C.gold}" stroke-width="14" stroke-linecap="round"/><rect x="284" y="288" width="32" height="44" fill="#f2b705"/><rect x="246" y="332" width="108" height="26" rx="8" fill="#b3957a"/><path d="M300 170 l14 30 33 4 -25 22 8 32 -30 -17 -30 17 8 -32 -25 -22 33 -4 Z" fill="#fff3db"/>`,
     controls: () => `<rect x="180" y="200" width="240" height="140" rx="60" fill="#f7fbff"/><rect x="226" y="248" width="14" height="44" fill="${C.navy}"/><rect x="211" y="263" width="44" height="14" fill="${C.navy}"/><circle cx="352" cy="252" r="14" fill="${C.coral}"/><circle cx="384" cy="282" r="14" fill="${C.teal}"/><circle cx="320" cy="282" r="14" fill="${C.gold}"/>`,
     options: () => `<g fill="none" stroke="#f7fbff" stroke-width="16" stroke-linecap="round"><path d="M200 220 H400 M200 280 H400 M200 340 H400"/></g><circle cx="270" cy="220" r="20" fill="${C.coral}"/><circle cx="340" cy="280" r="20" fill="${C.gold}"/><circle cx="250" cy="340" r="20" fill="${C.teal}"/>`,
-    circuit: () => `<path d="M180 330 C170 220 260 180 330 210 C400 240 420 320 360 350 C300 380 190 380 180 330 Z" fill="none" stroke="#3d4a5a" stroke-width="48"/><path d="M180 330 C170 220 260 180 330 210 C400 240 420 320 360 350 C300 380 190 380 180 330 Z" fill="none" stroke="#f7fbff" stroke-width="4" stroke-dasharray="14 12"/><rect x="236" y="192" width="14" height="54" fill="#fff"/><path d="M236 192 h14 v14 h-14 z M250 206 h14 v14 h-14 z" fill="#1a202c"/>`,
     behindTheScene: () => `<g fill="none" stroke="#f7fbff" stroke-width="10" stroke-linejoin="round"><path d="M300 150 L420 220 V330 L300 400 L180 330 V220 Z"/><path d="M180 220 L300 290 L420 220 M300 290 V400"/></g><circle cx="300" cy="290" r="18" fill="#2ad4d9"/>`,
-    easter: () => `<ellipse cx="300" cy="280" rx="74" ry="98" fill="#ffb3c6"/><path d="M228 262 q18 -22 36 0 t36 0 t36 0 t36 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M230 308 q18 -22 36 0 t36 0 t36 0 t34 0" fill="none" stroke="${C.teal}" stroke-width="10" stroke-linecap="round"/><circle cx="276" cy="230" r="8" fill="${C.gold}"/><circle cx="332" cy="338" r="8" fill="${C.gold}"/>`,
     whispers: () => `<path d="M170 210 a60 60 0 0 1 60 -60 h140 a60 60 0 0 1 60 60 v70 a60 60 0 0 1 -60 60 h-90 l-60 50 v-50 a60 60 0 0 1 -50 -60 Z" fill="#f7fbff"/><circle cx="250" cy="245" r="14" fill="${C.teal}"/><circle cx="300" cy="245" r="14" fill="${C.gold}"/><circle cx="350" cy="245" r="14" fill="${C.coral}"/>`,
 }
 
@@ -181,7 +157,7 @@ const setPreviews = async() =>
 {
     for(const [name, motif] of Object.entries(previewMotifs))
     {
-        const body = previewBase() + motif() + monsterTruck(330, 440, 0.8, name === 'circuit' ? '#1dd3c6' : '#ff5a36', '#1a202c')
+        const body = previewBase() + motif() + monsterTruck(330, 440, 0.8, '#ff5a36', '#1a202c')
         await saveBoth(await sharp(svg(600, 600, body)).png().toBuffer(), stat('ui', 'previews'), name, { quality: 86 })
     }
 }
@@ -210,7 +186,6 @@ const setShare = async() =>
 
 await setPalette()
 await setCelestialStar()
-await setBrand()
 await setRewards()
 await setPreviews()
 await setShare()

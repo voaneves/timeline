@@ -153,7 +153,7 @@ export class Flowers
     {
         this.mesh = new THREE.Mesh(this.geometry, this.material)
         // this.mesh.position.y = - 0.5
-        this.mesh.castShadow = true
+        this.mesh.castShadow = false // particulas pequenas: sombra quase invisivel e cara no shadow map
         this.mesh.receiveShadow = true
         this.mesh.count = this.transformMatrices.length
         this.mesh.frustumCulled = false

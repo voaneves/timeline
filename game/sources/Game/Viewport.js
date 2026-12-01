@@ -21,7 +21,7 @@ export class Viewport
         this.ratio = this.width / this.height
 
         this.pixelRatioPure = window.devicePixelRatio
-        this.pixelRatioMax = 2
+        this.pixelRatioMax = 1.5 // 2 custava ~78% mais pixels com ganho visual pequeno (estilo low-poly)
         this.pixelRatio = Math.min(this.pixelRatioPure, this.pixelRatioMax)
     }
 

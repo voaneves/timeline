@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { atan, float, Fn, PI, PI2, positionGeometry, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { float, Fn, max, mix, sin, step, texture, time, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Inputs } from '../Inputs/Inputs.js'
 
@@ -60,33 +60,53 @@ export class Intro
     {
         this.circle = {}
         
-        const radius = 3.5
-        const thickness = 0.04
+        // Loader em forma de linha do tempo (marca Timeline): a trilha se desenha com o progresso,
+        // os 4 marcos acendem ao serem alcançados e o ponto "agora" (vermelho) pulsa ao completar.
+        const W = 7.4, H = 0.8
         this.circle.progress = 0
         this.circle.smoothedProgress = uniform(0)
+        const progress = this.circle.smoothedProgress
 
-        // Geometry
-        const geometry = new THREE.RingGeometry(radius - thickness, radius, 128, 1)
-
-        // Material
-        const material = new THREE.MeshBasicNodeMaterial()
+        const geometry = new THREE.PlaneGeometry(W, H)
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false })
         material.outputNode = Fn(() =>
         {
-            const angle = atan(positionGeometry.y, positionGeometry.x)
-            const angleProgress = angle.div(PI2).add(0.5).oneMinus()
+            const p = uv().mul(vec2(W, H))
+            const x0 = float(0.45), x1 = float(W - 0.95), y = float(H * 0.5)
+            const head = mix(x0, x1, progress)
 
-            this.circle.smoothedProgress.lessThan(angleProgress).discard()
+            const onTrack = step(p.y.sub(y).abs(), 0.04).mul(step(x0, p.x)).mul(step(p.x, x1))
+            let mask = onTrack
+            let lit = onTrack.mul(step(p.x, head))
 
-            return vec4(this.game.reveal.color.mul(this.game.reveal.intensity), 1)
+            for(const f of [ 0, 0.3, 0.6, 0.9 ])
+            {
+                const inside = step(p.sub(vec2(mix(x0, x1, f), y)).length(), 0.12)
+                mask = max(mask, inside)
+                lit = max(lit, inside.mul(step(f, progress)))
+            }
+
+            const nowInside = step(p.sub(vec2(x1.add(0.5), y)).length(), 0.17)
+            const done = step(0.98, progress)
+            nowInside.lessThan(0.5).and(mask.lessThan(0.5)).discard()
+
+            const base = this.game.reveal.color.mul(this.game.reveal.intensity)
+            const trackColor = mix(base.mul(0.16), base, lit)
+            const pulse = sin(time.mul(5)).mul(0.5).add(0.5)
+            const nowColor = mix(vec3(0.35, 0.02, 0.02), vec3(0.84, 0, 0).mul(pulse.mul(1.2).add(1)), done)
+
+            return vec4(mix(trackColor, nowColor, nowInside), 1)
         })()
 
-        // Mesh
         const mesh = new THREE.Mesh(geometry, material)
-        
         mesh.position.copy(this.center)
-        mesh.position.y = 0.001
-        mesh.rotation.x = - Math.PI * 0.5
-        mesh.rotation.z = Math.PI * 0.5
+        mesh.position.y = 0.002
+
+        // Deitado no chão e alinhado à direita da tela (eixo X da câmera projetado no plano XZ)
+        const camera = this.game.view.camera
+        camera.updateMatrixWorld()
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+        mesh.rotation.set(- Math.PI * 0.5, Math.atan2(- right.z, right.x), 0, 'YXZ')
         
         this.game.scene.add(mesh)
 

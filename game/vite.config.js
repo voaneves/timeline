@@ -158,7 +158,7 @@ export default ({ mode }) =>
         {
             // https: true,
             host: true, // Open to local network and display URL
-            open: true // Open in browser
+            open: false // Nao abrir aba a cada start: o plugin restart reinicia o servidor a cada mudanca em static/
         },
         build:
         {

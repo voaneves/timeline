@@ -1,9 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import MeshGridMaterial, { MeshGridMaterialLine } from '../Materials/MeshGridMaterial.js'
-import { float, normalWorld, positionWorld, vec3, vec4 } from 'three/tsl'
-import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
-import { Fn } from 'three/tsl'
+import { cos, float, Fn, fract, fwidth, max, min, mix, positionWorld, sin, smoothstep, vec3, vec4 } from 'three/tsl'
 
 export class Grid
 {
@@ -11,54 +8,41 @@ export class Grid
     {
         this.game = Game.getInstance()
 
-        if(this.game.debug.active)
-        {
-            this.debugPanel = this.game.debug.panel.addFolder({
-                title: '🌐 Grid',
-                expanded: false,
-            })
-        }
-
         this.setVisual()
     }
 
+    // Fundo da intro: mapa topográfico escuro (curvas de nível) em vez da grade quadriculada.
+    // Mantém o recorte circular da revelação (reveal.distance).
     setVisual()
     {
-        const lines = [
-            // new MeshGridMaterialLine(0x705df2, 1, 0.03, 0.2),
-            // new MeshGridMaterialLine(0xffffff, 10, 0.003, 1),
-            new MeshGridMaterialLine('#8d55ff', 10, 0.02, 0.2),
-            new MeshGridMaterialLine('#675369', 100, 0.002, 1),
-        ]
-
-        const uvGridMaterial = new MeshGridMaterial({
-            color: 0x1b191f,
-            scale: 0.001,
-            antialiased: true,
-            reference: 'uv', // uv | world
-            side: THREE.DoubleSide,
-            lines
-        })
-
-        const defaultMaterial = new MeshDefaultMaterial({
-            colorNode: uvGridMaterial.outputNode.rgb,
-            hasWater: false,
-            hasReveal: false,
-            hasLightBounce: false
-        })
-        
-        uvGridMaterial.outputNode = Fn(() =>
+        const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
+        material.outputNode = Fn(() =>
         {
-            const distanceToCenter = positionWorld.xz.sub(this.game.reveal.position2Uniform).length()
-            distanceToCenter.lessThan(this.game.reveal.distance).discard()
+            const rel = positionWorld.xz.sub(this.game.reveal.position2Uniform)
+            const dist = rel.length()
+            dist.lessThan(this.game.reveal.distance).discard()
 
-            return defaultMaterial.outputNode
+            // "Altitude" sintética: anéis suaves deformados por ondas de baixa frequência
+            const h = dist.mul(0.5)
+                .add(sin(rel.x.mul(0.21)).mul(cos(rel.y.mul(0.17))).mul(1.4))
+                .add(sin(rel.x.mul(0.07).add(rel.y.mul(0.09))).mul(2.2))
+
+            const contour = (scale, width) =>
+            {
+                const v = h.div(scale)
+                const d = min(fract(v), fract(v).oneMinus())
+                return smoothstep(fwidth(v).mul(width), float(0), d)
+            }
+
+            const fade = smoothstep(float(48), float(8), dist)
+            const background = mix(vec3(0.006, 0.005, 0.009), vec3(0.018, 0.014, 0.024), fade)
+            const minor = vec3(0.07, 0.06, 0.09).mul(contour(1, 1.2))
+            const major = vec3(0.32, 0.18, 0.62).mul(contour(5, 1.6)).mul(0.5)
+
+            return vec4(background.add(max(minor, major).mul(fade)), 1)
         })()
 
-        this.mesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(100, 100),
-            uvGridMaterial
-        )
+        this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), material)
         this.mesh.position.y = 0
         this.mesh.rotation.x = - Math.PI * 0.5
 
@@ -67,25 +51,6 @@ export class Grid
         this.mesh.position.z = defaultRespawn.position.z
         
         this.game.scene.add(this.mesh)
-
-        // Debug
-        if(this.game.debug.active)
-        {
-            this.debugPanel.addBinding(uvGridMaterial, 'scale', { min: 0, max: 0.002, step: 0.0001 })
-
-            for(const line of lines)
-            {
-                const lineDebugPanel = this.debugPanel.addFolder({
-                    title: 'Line',
-                    expanded: false,
-                })
-                lineDebugPanel.addBinding(line.scale, 'value', { label: 'scale', min: 0, max: 1, step: 0.001 })
-                lineDebugPanel.addBinding(line.thickness, 'value', { label: 'thickness', min: 0, max: 1, step: 0.001 })
-                lineDebugPanel.addBinding(line.offset, 'value', { label: 'offset', min: 0, max: 1, step: 0.001 })
-                lineDebugPanel.addBinding(line.cross, 'value', { label: 'cross', min: 0, max: 1, step: 0.001 })
-                lineDebugPanel.addBinding({ color: '#' + line.color.value.getHexString(THREE.SRGBColorSpace) }, 'color').on('change', tweak => line.color.value.set(tweak.value))
-            }
-        }
     }
 
     show()

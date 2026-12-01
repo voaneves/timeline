@@ -278,7 +278,7 @@ export class Leaves
         this.mesh = new THREE.Mesh(this.geometry, this.material)
         this.mesh.count = this.count
         this.mesh.frustumCulled = false
-        this.mesh.castShadow = true
+        this.mesh.castShadow = false // particulas pequenas: sombra quase invisivel e cara no shadow map
         this.mesh.receiveShadow = true
         this.mesh.renderOrder = 2
         this.game.scene.add(this.mesh)

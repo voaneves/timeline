@@ -30,7 +30,7 @@ A ordem importa: módulos posteriores leem os anteriores no construtor.
 2. **Renderer**: `Rendering.setRenderer()` cria o `WebGPURenderer` (cai para WebGL2 sozinho quando não há WebGPU). Se falhar, aparece o card de erro com "Tentar novamente".
 3. **Recursos da intro** (carregados primeiro, mostrando o anel de loading): `Options`, `Respawns`, `View`, `Reveal`, ruídos, clima, vento, `Tracks`, luz, névoa, água, materiais, objetos, explosões e o `World` inicial.
 4. **Recursos principais + Rapier WASM em paralelo**: depois vêm `Terrain`, `Physics`, `PhysicsWireframe`, `PhysicsVehicle`, `Zones`, `Player`, `ClosingManager`, `InteractivePoints`, `KonamiCode`, `Achievements`, `Tornado`, `Map`, `Title`, `WorldManager`, `Hud` e `Overlay`.
-5. **Reveal**: a intro espera um clique ou tecla no círculo (`introStart`). Com `#skip` na URL, ela avança sozinha e 4× mais rápido.
+5. **Loader e reveal**: o loader (`World/Intro.js`) é uma linha do tempo deitada no chão que se desenha com o progresso, sobre um mapa topográfico escuro (`World/Grid.js`). Depois a intro espera um clique ou tecla no círculo (`introStart`). Com `#skip` na URL, ela avança sozinha e 4× mais rápido.
 
 Em produção, `VITE_COMPRESSED_MODELS=1` (`game/.env.production`) faz o loader usar os `*-compressed.glb` (Draco).
 
@@ -42,8 +42,8 @@ A física usa `timestep = deltaScaled` (2× o delta real; `Ticker.js`), e o veí
 
 ## Renderização
 
-- **Qualidade** (`Quality.js`): nível 0 no desktop e 1 no mobile. Não há ajuste por FPS.
-- **Pós-processo** (`Rendering.js`): bloom (5 mips) + `cheapDOF` no nível 0. O pixel ratio vai até 2 (`Viewport.js`).
+- **Qualidade** (`Quality.js`): nível 0 no desktop e 1 no mobile. `setAdaptive()` desce para o nível 1 se o FPS médio ficar abaixo de ~40 por 4 s (só desce; a troca manual nas Opções desliga o ajuste).
+- **Pós-processo** (`Rendering.js`): bloom (3 mips) + `cheapDOF` no nível 0. O pixel ratio vai até 1,5 (`Viewport.js`).
 - **Sombras**: luz direcional com mapa de 2048 no nível 0 e 512 no nível 1 (`Ligthing.js`).
 - **Vegetação**: grama world-locked em GPU (`Grass.js`, abre caminho sob o veículo), folhagem com dissolução por dithering perto da câmera (`seeThroughMultiplier`), flores, arbustos e árvores instanciados.
 - **Instâncias**: `InstancedGroup` agrupa objetos repetidos com física (bancos, tijolos, cercas, lanternas, postes, caixas, pinos de boliche, cookies).
@@ -75,11 +75,9 @@ Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag
 | `distanceDriven`, `timePlayed`, `uuid`, `countryCode`, `soundToggle` | estatísticas, identificação local, som |
 | `vn_lang` | idioma (`pt-BR` padrão, `en`) |
 | `vn_timeline_chapters_v1` | capítulos da carreira já vistos |
-| `vn_circuit_scores_v1`, `vn_circuit_best_v1` | legado: só a classe inativa `CircuitArea` grava |
 | `vn_uw_circuit_v1` | recordes do circuito subaquático |
 | `vn_park_records_v1`, `vn_park_trophies_v1` | Parque das Paixões |
 | `vn_altar_count_v1` | oferendas no Santuário |
-| `vn_cookies_count_v1` | legado: só a classe inativa `CookieArea` grava |
 
 Conquistas salvas cujo id não existe mais são ignoradas (`Achievements.js`, `if(group)`), então remover uma conquista é seguro.
 

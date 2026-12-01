@@ -105,7 +105,7 @@ npm run dev            # Vite 8 dev server (HTTPS/WASM)
 npm run build          # production bundle -> dist
 ```
 
-`npm run verify:glb` valida o contrato dos `.glb` (`static/areas/areas.glb` e `static/respawns/respawnsReferences.glb`); com `--strict`, avisos viram erro. Os `.ktx` são gerados por `npm run compress` (exige `toktx`). Status das fases e pendências em [`docs/PLAN-3D.md`](./docs/PLAN-3D.md).
+`npm run verify:glb` valida o contrato dos `.glb` (`static/areas/areas.glb` e `static/respawns/respawnsReferences.glb`); com `--strict`, avisos viram erro. Os `.ktx` são gerados por `npm run compress` (exige `toktx`). Pendências e próximos passos em [`docs/plan-improvement.md`](./docs/plan-improvement.md).
 
 <a id="project-structure"></a>
 ## Project structure &amp; Licensing
@@ -116,7 +116,6 @@ npm run build          # production bundle -> dist
 | `assets/` | Bundled styles (`main.css`), WOFF2 fonts, AVIF headers &amp; `world.min.js` |
 | [`game/`](./game/readme.md) | Modular 3D Three.js + Rapier engine, assets &amp; KTX2/Draco compression scripts |
 | [`docs/Home.md`](./docs/Home.md) | Developer docs (pt-BR): architecture, areas &amp; content, assets pipeline, development, improvement plan |
-| [`docs/PLAN-3D.md`](./docs/PLAN-3D.md) | Architecture notes and 3D world adaptation roadmap |
 | [`LICENSES.md`](./LICENSES.md) | Third-party licenses (`three.js` MIT, Schibsted Grotesk &amp; JetBrains Mono SIL OFL) |
 
 <a id="contact"></a>

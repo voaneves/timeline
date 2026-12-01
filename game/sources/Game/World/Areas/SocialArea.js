@@ -30,12 +30,12 @@ export class SocialArea extends Area
 
     setLinks()
     {
+        // Cada ponto fica em frente ao seu pedestal (8 pedestais no arco, a cada 180°/7; raio ~7.8)
         const radius = 6
-        let i = 0
 
         for(const link of socialData)
         {
-            const angle = i * Math.PI / (socialData.length - 1)
+            const angle = link.pedestal * Math.PI / 7
             const position = this.center.clone()
             position.x += Math.cos(angle) * radius
             position.y = 1
@@ -66,8 +66,6 @@ export class SocialArea extends Area
                     this.game.inputs.interactiveButtons.removeItems(['interact'])
                 }
             )
-            
-            i++
         }
     }
 

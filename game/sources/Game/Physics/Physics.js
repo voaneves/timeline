@@ -242,28 +242,34 @@ export class Physics
     {
         this.world.timestep = this.game.ticker.deltaScaled
     
+        // Damping por corpo: so chama o WASM quando o valor muda (antes: 2 chamadas por corpo por frame)
         const isUnderwater = this.game.worldManager?.isUnderwater
         for(const physical of this.physicals)
         {
-            if(isUnderwater)
+            let linear = physical.linearDamping
+            let angular = physical.angularDamping
+
+            if(!isUnderwater && !physical.body.isSleeping())
             {
-                physical.body.setLinearDamping(physical.linearDamping)
-                physical.body.setAngularDamping(physical.angularDamping)
+                const waterDepth = Math.max(- physical.body.translation(this.tempPosition).y, this.game.water.surfaceElevation)
+                if(waterDepth > 0)
+                {
+                    linear = 1
+                    angular = 1
+                }
+            }
+            else if(!isUnderwater)
                 continue
-            }
 
-            const waterDepth = Math.max(- physical.body.translation(this.tempPosition).y, this.game.water.surfaceElevation)
-            // physical.body.setGravityScale(1 + waterDepth * physical.waterGravityMultiplier)
-
-            if(waterDepth > 0)
+            if(physical._appliedLinearDamping !== linear)
             {
-                physical.body.setLinearDamping(1)
-                physical.body.setAngularDamping(1)
+                physical.body.setLinearDamping(linear)
+                physical._appliedLinearDamping = linear
             }
-            else
+            if(physical._appliedAngularDamping !== angular)
             {
-                physical.body.setLinearDamping(physical.linearDamping)
-                physical.body.setAngularDamping(physical.angularDamping)
+                physical.body.setAngularDamping(angular)
+                physical._appliedAngularDamping = angular
             }
         }
         

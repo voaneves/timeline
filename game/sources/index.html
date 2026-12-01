@@ -277,14 +277,6 @@
                                     <span class="nav-label" data-i18n="menu.tab.achievements">Conquistas</span>
                                 </button>
 
-                                <!-- Circuit -->
-                                <button class="js-navigation-item item" data-name="circuit" aria-label="Circuito">
-                                    <span class="icon-container">
-                                        <img src="ui/wheel.svg" width="24" height="24" loading="lazy" alt="">
-                                    </span>
-                                    <span class="nav-label" data-i18n="circuit.title">Circuito</span>
-                                </button>
-
                                 <!-- Whispers -->
                                 <button class="js-navigation-item item" data-name="whispers" aria-label="Sussurros">
                                     <span class="icon-container">
@@ -344,12 +336,6 @@
                                 <span class="preview-tag" data-i18n="menu.tag.achievements">04 // GARAGEM & TROFÉUS</span>
                             </div>
 
-                            <!-- Circuit -->
-                            <div class="js-preview preview circuit-preview">
-                                <img class="background" src="ui/previews/circuit.webp" width="480" height="360" loading="lazy" draggable="false" alt="">
-                                <span class="preview-tag" data-i18n="menu.tag.circuit">05 // TEMPO DE VOLTA</span>
-                            </div>
-
                             <!-- Whispers -->
                             <div class="js-preview preview whispers-preview">
                                 <img class="background" src="ui/previews/whispers.webp" width="480" height="360" loading="lazy" draggable="false" alt="">
@@ -359,7 +345,7 @@
                             <!-- Behind the scene -->
                             <div class="js-preview preview behindTheScene-preview">
                                 <img class="background" src="ui/previews/behindTheScene.webp" width="480" height="360" loading="lazy" draggable="false" alt="">
-                                <span class="preview-tag" data-i18n="menu.tag.behindTheScene">06 // ARQUITETURA</span>
+                                <span class="preview-tag" data-i18n="menu.tag.behindTheScene">05 // ARQUITETURA</span>
                             </div>
 
                             <div class="preview-vignette" aria-hidden="true"></div>
@@ -826,60 +812,6 @@
                             </div>
                         </div>
 
-                        <!-- Circuit -->
-                        <div class="js-content content circuit-content">
-                            <div class="content-inner">
-                                <div class="title" data-i18n="circuit.title">Circuito</div>
-
-                                <p class="standalone-element text text-faded" data-i18n="circuit.standalone">Modo local · Top 5 salvo neste navegador</p>
-                                
-                                <p class="offline-element text text-danger">
-                                    <img src="ui/warning.svg" width="20" height="20" loading="lazy" alt="" class="icon"> <span data-i18n="circuit.offline">Servidor offline. Os tempos não podem ser salvos.</span>
-                                </p>
-
-                                <div class="js-leaderboard-container leaderboard-container has-no-score">
-                                    <div class="no-score" data-i18n="circuit.noScore">Nenhum tempo registrado ainda</div>
-                                    <table class="js-leaderboard leaderboard online-element">
-                                        <tbody>
-                                        </tbody>
-                                    
-                                    </table>
-
-                                    <button class="js-button-clear-records button-clear-records standalone-element" type="button" data-i18n="circuit.clear">Limpar recordes</button>
-
-                                    <p class="online-element reset">
-                                        <span data-i18n="circuit.resets">Reinicia em</span> <span class="js-reset-time reset-time"></span>
-                                    </p>
-
-                                </div>
-
-                                <div class="js-racing-buttons racing-buttons horizontal-group">
-                                
-                                    <button class="js-button-restart button">
-                                        <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
-                                        </svg>
-                                        <span data-i18n="circuit.restart">Reiniciar</span>
-                                    </button>
-                                
-                                    <button class="js-button-end button">
-                                        <svg class="icon icon-flag none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="#ffffff"/>
-                                        </svg>
-                                        <span data-i18n="circuit.end">Encerrar</span>
-                                    </button>
-                                
-                                    <button class="js-button-controls button">
-                                        <svg class="icon icon-controller" width="34" height="22" viewBox="0 0 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M24.9901 0C27.2187 0 29.1912 1.98468 30.0877 3.96582C30.9844 5.94795 33.3919 15.0915 33.9373 17.4551C34.4824 19.8185 30.7556 22.1815 26.5741 22.1816C24.3923 19.6363 22.2847 16.7432 19.8465 15H14.2235C11.7707 16.7432 9.6507 19.6363 7.4559 22.1816C3.24927 22.1816 -0.494655 19.8185 0.053558 17.4551C0.602246 15.0917 3.02451 5.94816 3.9266 3.96582C4.82847 1.98469 6.81257 0.000114396 9.05453 0H24.9901ZM8.85532 2.01074C8.38039 2.06286 7.8363 2.30078 7.27133 2.77344C6.62835 3.31144 6.08313 4.05636 5.74692 4.79492C5.3762 5.61 4.5895 8.20768 3.78403 11.1035C3.19639 13.2162 2.63705 15.345 2.28207 16.7588L2.0018 17.9072C1.9553 18.1081 1.96994 18.5603 2.69711 19.124C3.29365 19.5864 5.2646 20.0018 6.56332 20.1357C6.88401 19.7496 7.20912 19.3522 7.54086 18.9434C8.08227 18.2761 8.64694 17.5798 9.22153 16.9062C10.36 15.5716 11.6783 14.3885 13.1112 13.3701L13.6307 13H20.534L21.0555 13.373C22.4808 14.3921 23.7002 15.5757 24.8319 16.9102C25.4031 17.5837 25.9636 18.2811 26.5018 18.9482C26.83 19.3551 27.1523 19.7504 27.4696 20.1348C28.7512 20 30.7095 19.5872 31.2987 19.1279C32.0175 18.5673 32.0359 18.1133 31.9881 17.9053L31.7098 16.7559C31.3569 15.3419 30.8007 13.2132 30.2166 11.1006C29.4159 8.20421 28.6341 5.60492 28.2655 4.79004C27.9309 4.05089 27.3888 3.30754 26.7508 2.77051C26.1096 2.23085 25.4989 2 24.9901 2H9.05453L8.85532 2.01074ZM12.0096 7H14.0096V9H12.0096V11H10.0096V9H8.00961V7H10.0096V5H12.0096V7ZM24.0096 11H22.0096V9H24.0096V11ZM22.0096 9H20.0096V7H22.0096V9ZM26.0096 9H24.0096V7H26.0096V9ZM24.0096 7H22.0096V5H24.0096V7Z" fill="#ffffff"/>
-                                        </svg>
-                                        <span data-i18n="circuit.controls">Controles</span>
-                                    </button>
-                                    
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Whispers -->
                         <div class="js-content content whispers-content">
                             <div class="content-inner">
@@ -978,82 +910,6 @@
 
         <!-- Modals -->
         <div class="js-modals modals">
-
-            <!-- Circuit end -->
-            <div class="js-modal modal circuit-end" data-name="circuit-end">
-                <div class="container">
-                    <div class="content">
-                        <button class="js-close close">
-                            <img class="icon is-default" src="ui/close.svg" width="24" height="24" loading="lazy" alt="">
-                            <span class="icon is-xbox">A</span>
-                        </button>
-
-                        <div class="your-time">
-                            <span data-i18n="circuit.yourTime">Seu tempo</span>
-                            <br /><span class="js-time value">00:00:000</span>
-                            <div class="js-medal medal"><span class="medal-icon"></span> <span class="js-medal-label medal-label"></span></div>
-                            <div class="js-delta delta"></div>
-                        </div>
-
-                        <p class="offline-element text text-danger">
-                            <img src="ui/warning.svg" width="20" height="20" loading="lazy" alt="" class="icon"> <span data-i18n="circuit.offline">Servidor offline. Os tempos não podem ser salvos.</span>
-                        </p>
-
-                        <p class="not-top-10 text" data-i18n="circuit.notTop10">
-                            Que pena, você não entrou no top 10.
-                        </p>
-
-                        <div class="horizontal-group">
-                        
-                            <form class="js-input-group input-group is-name-tag online-element" action="#">
-                                <div class="js-input-flag input-flag">
-                                    <div class="js-flag-button flag-button">
-                                        <img class="js-flag flag" src="ui/flags/br.webp" width="27" height="18" loading="lazy" alt="">
-                                        <svg class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="white"/>
-                                        </svg>
-                                    </div>
-
-                                    <div class="js-flag-select flag-select">
-                                        <div class="js-flag-close close-mini">
-                                            <img src="ui/close-mini.svg" width="16" height="16" loading="lazy" alt="">
-                                        </div>
-                                        <div class="js-flag-remove remove">
-                                            <img src="ui/remove.svg" width="16" height="16" loading="lazy" alt="">
-                                        </div>
-                                        <input id="circuit-flag-search" name="circuit-flag-search" autocomplete="off" type="text" class="js-flag-search search" placeholder="Buscar…" data-i18n-placeholder="whispers.search">
-                                        <div class="js-no-result no-result" data-i18n="whispers.noResult">
-                                            Nenhum resultado
-                                        </div>
-                                        <div class="choices">
-                                            <div class="js-scroller scroller">
-                                                
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <input id="circuit-player-tag" name="player-tag" autocomplete="off" class="js-input js-main-focus input-text" type="text" placeholder="---" maxlength="3" />
-                                <button class="submit has-text" data-i18n="circuit.submit">
-                                    Enviar
-                                </button>
-                            </form>
-
-                            <div class="or" data-i18n="circuit.or">
-                                ou
-                            </div>
-
-                            <button class="js-button-restart button">
-                                <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
-                                </svg>
-                                <span data-i18n="circuit.restart">Reiniciar</span>
-                            </button>
-
-                        </div>
-                    
-                    </div>
-                </div>
-            </div>
 
             <!-- Contact -->
             <div class="js-modal modal contact" data-name="contact">
