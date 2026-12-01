@@ -106,6 +106,9 @@ export class Reveal
                     // Next function
                     const next = () =>
                     {
+                        if(this.introStarted)
+                            return
+                        this.introStarted = true
                         this.updateStep(1)
                         this.game.inputs.events.off('introStart', inputCallback)
                         this.game.rayCursor.removeIntersect(intersect)
@@ -121,6 +124,9 @@ export class Reveal
                     const position = this.position.clone()
                     position.y = 0
                     
+                    // A tela de carregamento vira o ponto de partida: o botão "Explorar a ilha" chama next()
+                    this.game.loading?.ready(next)
+
                     const intersect = this.game.rayCursor.addIntersect({
                         active: true,
                         shape: new THREE.Sphere(position, 3.5),
@@ -148,6 +154,8 @@ export class Reveal
         }
         else if(step === 1)
         {
+            this.game.loading?.hide()
+
             // Audio
             this.game.audio.init()
             this.sound.play()

@@ -51,6 +51,7 @@ import { Map } from './Map.js'
 import { WorldManager } from './WorldManager.js'
 import { Hud } from './Hud.js'
 import { I18n } from './I18n.js'
+import { Loading } from './Loading.js'
 
 export class Game
 {
@@ -73,6 +74,9 @@ export class Game
     handleFatalError(error)
     {
         console.error('Fatal initialization error:', error)
+        // A tela de carregamento (z-index 1000, irmã de .game) cobriria o card de erro
+        document.querySelector('.js-loading')?.remove()
+        this.domElement?.removeAttribute('inert')
         const host = this.domElement || document.querySelector('.game') || document.body
         if(!host || host.querySelector('.js-fatal-fallback'))
             return
@@ -132,6 +136,7 @@ export class Game
         this.canvasElement = this.domElement.querySelector('.js-canvas')
         document.documentElement.classList.add('is-started')
         this.i18n = new I18n()
+        this.loading = new Loading()
 
         // First batch for intro
         this.scene = new THREE.Scene()
@@ -172,6 +177,7 @@ export class Game
             [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
 
         ])
+        this.loading.setProgress(0.12)
         this.options = new Options()
         this.respawns = new Respawns(import.meta.env.VITE_PLAYER_SPAWN || 'landing')
         this.view = new View()
@@ -240,6 +246,7 @@ export class Game
             (toLoad, total) =>
             {
                 this.world.intro.updateProgress(1 - toLoad / total)
+                this.loading.setMainProgress(total ? 1 - toLoad / total : 1)
             }
         )
 

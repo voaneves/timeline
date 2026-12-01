@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { color, float, Fn, sin, uv, vec4 } from 'three/tsl'
+import { abs, color, float, fract, Fn, mix, sin, smoothstep, uv, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -19,6 +19,7 @@ export class StuntPark
         this.game.scene.add(this.group)
 
         this.turboPads = []
+        this.ramps = []
         this.hoops = []
         this.bursts = []
 
@@ -77,15 +78,26 @@ export class StuntPark
             orangeGlow: this.glowMat('#fb923c', 2.0),
         }
 
-        // Material animado de setas turbo no chao
-        const chevronMat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
-        chevronMat.outputNode = Fn(() =>
+        // Setas turbo: chevrons "^" deslizando no sentido do lançamento, com rastro de brilho.
+        // Em rampas e pads, uv.y cresce para trás (+Y do plano vira -Z local); v = 1 - uv.y aponta para a frente.
+        // down = true inverte as setas (rampa de pouso: o sentido de trafego e descer o declive)
+        const makeChevronMat = (down) =>
         {
-            const pulse = sin(uv().y.mul(18.0).sub(this.game.ticker.elapsedScaledUniform.mul(4.5))).mul(0.5).add(0.5)
-            const c = color('#22d3ee').mul(pulse.mul(1.1).add(0.85))
-            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), 1)
-        })()
-        this.mats.turboPad = chevronMat
+            const chevronMat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
+            chevronMat.outputNode = Fn(() =>
+            {
+                const x = abs(uv().x.sub(0.5))
+                const v = down ? uv().y : uv().y.oneMinus()
+                const f = fract(v.add(x.mul(0.7)).mul(3).sub(this.game.ticker.elapsedScaledUniform.mul(0.75)))
+                const band = smoothstep(0, 0.05, f).mul(smoothstep(0.36, 0.3, f)).mul(smoothstep(0.46, 0.4, x))
+                const glow = band.mul(mix(float(0.35), float(1.25), f.div(0.36)))
+                const c = mix(color('#0b1530'), color('#22d3ee').mul(1.4), glow)
+                return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), 1)
+            })()
+            return chevronMat
+        }
+        this.mats.turboPad = makeChevronMat(false)
+        this.mats.turboPadDown = makeChevronMat(true)
     }
 
     setDomToast()
@@ -147,7 +159,8 @@ export class StuntPark
         this.bursts.push({ ring, age: 0, maxAge: 1.1 })
     }
 
-    addRamp(x, z, yaw, width = 3.8, length = 5.4, height = 1.65, railMat = this.mats.orangeGlow)
+    // landing = true: rampa de pouso (trafego desce o declive; setas e catraca invertidas)
+    addRamp(x, z, yaw, width = 3.8, length = 5.4, height = 1.65, railMat = this.mats.orangeGlow, landing = false)
     {
         const slopeAngle = Math.atan2(height, length)
         const slopeLen = Math.hypot(length, height)
@@ -196,7 +209,7 @@ export class StuntPark
         centerStripe.rotation.x = -slopeAngle
         model.add(centerStripe)
 
-        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.48, slopeLen * 0.88), this.mats.turboPad)
+        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.48, slopeLen * 0.88), landing ? this.mats.turboPadDown : this.mats.turboPad)
         arrowOverlay.position.set(0, height * 0.5 + 0.02 * Math.cos(slopeAngle), 0)
         arrowOverlay.rotation.x = -Math.PI * 0.5 - slopeAngle
         model.add(arrowOverlay)
@@ -210,6 +223,7 @@ export class StuntPark
         }
 
         const qDeck = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -slopeAngle)
+        this.ramps.push({ x, z, width, length, height, landing, dir: new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(landing ? -1 : 1) })
         const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
 
         this.game.objects.add(
@@ -222,6 +236,13 @@ export class StuntPark
                 friction: 0.45,
                 restitution: 0.05,
                 colliders: [
+                    // Trilhos laterais solidos: a rampa so e acessivel pela boca baixa (sentido unico)
+                    ...[ -1, 1 ].map(side => ({
+                        shape: 'cuboid',
+                        parameters: [ 0.08, 0.2, slopeLen * 0.5 ],
+                        position: { x: side * (width * 0.5 + 0.06), y: deckY + 0.1, z: deckZ },
+                        quaternion: qDeck,
+                    })),
                     // Superficie inclinada principal (top face flush y=0 na entrada)
                     {
                         shape: 'cuboid',
@@ -354,8 +375,7 @@ export class StuntPark
         // ====================================================================
         this.addTurboPad(28.2, 10.0, Math.PI * 0.5, 3.2, 4.0)
         this.addRamp(33.0, 10.0, Math.PI * 0.5, 4.0, 5.6, 1.75, this.mats.orangeGlow)
-        this.addTurboPad(49.8, 10.0, -Math.PI * 0.5, 3.2, 4.0)
-        this.addRamp(45.0, 10.0, -Math.PI * 0.5, 4.0, 5.6, 1.75, this.mats.gold)
+        this.addRamp(45.0, 10.0, -Math.PI * 0.5, 4.0, 5.6, 1.75, this.mats.gold, true) // pouso
         this.addStuntHoop(39.0, 4.4, 10.0, Math.PI * 0.5, 2.75, '#facc15', 'stunt.ringOfFire')
 
         // Aro lateral ciano para salto em diagonal (em frente aos distritos sul/norte)
@@ -369,8 +389,7 @@ export class StuntPark
         this.addTurboPad(-59.0, -23.0, Math.PI, 3.2, 3.8)
         this.addRamp(-59.0, -27.9, Math.PI, 3.8, 5.8, 1.75, this.mats.magenta)
         this.addFlatDeck(-59.0, -34.0, 0, 3.8, 6.8, 1.75, this.mats.magenta)
-        this.addRamp(-59.0, -40.1, 0, 3.8, 5.8, 1.75, this.mats.cyan)
-        this.addTurboPad(-59.0, -45.0, 0, 3.2, 3.8)
+        this.addRamp(-59.0, -40.1, 0, 3.8, 5.8, 1.75, this.mats.cyan, true) // pouso
         this.addStuntHoop(-59.0, 4.2, -34.0, 0, 2.45, '#e879f9', 'stunt.tabletopHoop')
 
         // ====================================================================
@@ -411,6 +430,34 @@ export class StuntPark
             }
             b.ring.scale.setScalar(1 + p * 8.5)
             b.ring.visible = p < 0.92
+        }
+
+        // Rampas de sentido unico (catraca): sobre o deck, anula a velocidade contra o sentido das setas.
+        // Da para parar e acelerar de novo, mas nao descer nem atravessar no sentido contrario.
+        {
+            const body = pv.chassis?.physical?.body
+            if(body && pv.wheels?.inContactCount > 0) // so com rodas no chao/deck (nunca em voo)
+            {
+                for(const r of this.ramps)
+                {
+                    const dx = playerPos.x - r.x, dz = playerPos.z - r.z
+                    const lz = dx * r.dir.x + dz * r.dir.z                    // ao longo do sentido de trafego
+                    const lx = dx * r.dir.z - dz * r.dir.x                    // lateral
+                    if(Math.abs(lx) > r.width * 0.5 || Math.abs(lz) > r.length * 0.5)
+                        continue
+                    // Altura do deck sob o carro (sobe no sentido de trafego na decolagem, desce no pouso);
+                    // o chassi fica ~1.1 acima do apoio: so age se estiver de fato sobre o deck
+                    const t = lz / r.length + 0.5
+                    const deckHeight = r.height * (r.landing ? 1 - t : t)
+                    if(playerPos.y - deckHeight > 1.6 || deckHeight < 0.15)
+                        continue
+                    const v = body.linvel()
+                    const along = v.x * r.dir.x + v.z * r.dir.z
+                    if(along < 0)
+                        body.setLinvel({ x: v.x - r.dir.x * along, y: Math.max(v.y, 0), z: v.z - r.dir.z * along }, true)
+                    break
+                }
+            }
         }
 
         // Boost Turbo Pads direcionais no chao (dispara apenas alinhado com o sentido da rampa)

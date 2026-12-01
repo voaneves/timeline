@@ -38,6 +38,29 @@
 </head>
 <body>
 
+    <!-- Loading (tela editorial sobre a arte-chave; ver Game/Loading.js) -->
+    <section class="js-loading loading" aria-labelledby="loading-title" aria-describedby="loading-lede" style="position:fixed;inset:0;z-index:1000;background:#0b0d14">
+        <div class="loading-art" aria-hidden="true"></div>
+        <div class="loading-scrim" aria-hidden="true"></div>
+        <div class="loading-panel">
+            <p class="loading-eyebrow" data-i18n="loading.eyebrow">Um portfólio jogável</p>
+            <h1 id="loading-title" class="loading-title">Victor Neves</h1>
+            <p id="loading-lede" class="loading-lede" data-i18n="loading.lede">Dirija pela ilha e descubra carreira, projetos e experimentos — cada área é um capítulo.</p>
+            <div class="loading-status">
+                <div class="loading-meta">
+                    <span class="js-loading-stage loading-stage" aria-live="polite"></span>
+                    <span class="loading-numbers"><span class="js-loading-percent">0%</span><span class="js-loading-time">0:00</span></span>
+                </div>
+                <div class="js-loading-bar loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="js-loading-fill loading-fill"></span></div>
+                <button class="js-loading-start loading-start" type="button" hidden><span data-i18n="loading.start">Explorar a ilha</span><span class="loading-start-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <div class="loading-tip">
+                <span class="loading-tip-chip" data-i18n="loading.tipLabel">Dica</span>
+                <p class="js-loading-tip loading-tip-text"></p>
+            </div>
+        </div>
+    </section>
+
     <div class="js-fonts-loader fonts-loader">
         <div class="font nunito" data-font="400 20px Nunito"> </div>
         <div class="font amatic-sc" data-font="700 20px 'Amatic SC'"> </div>

@@ -3,6 +3,21 @@
  * Valores com HTML só são usados por `data-i18n-html` / `t()` em strings internas confiáveis.
  */
 export const pt = {
+    'loading.eyebrow': 'Um portfólio jogável',
+    'loading.lede': 'Dirija pela ilha e descubra carreira, projetos e experimentos — cada área é um capítulo.',
+    'loading.stage1': 'Erguendo a ilha…',
+    'loading.stage2': 'Plantando a vegetação…',
+    'loading.stage3': 'Acendendo o céu…',
+    'loading.stage4': 'Aquecendo o motor…',
+    'loading.ready': 'Tudo pronto',
+    'loading.start': 'Explorar a ilha',
+    'loading.tipLabel': 'Dica',
+    'loading.aria': 'Carregando o mundo',
+    'loading.tip1': 'WASD ou as setas dirigem; Shift dá turbo e Espaço ativa a suspensão.',
+    'loading.tip2': 'Aperte M para abrir o mapa e se teleportar para qualquer área.',
+    'loading.tip3': 'Na área Social, cada pedestal leva a um dos meus perfis.',
+    'loading.tip4': 'As setas nas rampas indicam o sentido: entre pela boca baixa e acelere.',
+    'loading.tip5': 'A boia no sudoeste leva a um mundo subaquático inteiro.',
     // Home
     'home.title': 'Victor Neves',
     'home.p1': 'Bem-vindo!',
@@ -356,6 +371,21 @@ export const pt = {
 }
 
 export const en = {
+    'loading.eyebrow': 'A playable portfolio',
+    'loading.lede': 'Drive across the island to discover career, projects and experiments — every area is a chapter.',
+    'loading.stage1': 'Raising the island…',
+    'loading.stage2': 'Planting the greenery…',
+    'loading.stage3': 'Lighting up the sky…',
+    'loading.stage4': 'Warming up the engine…',
+    'loading.ready': 'All set',
+    'loading.start': 'Explore the island',
+    'loading.tipLabel': 'Tip',
+    'loading.aria': 'Loading the world',
+    'loading.tip1': 'WASD or the arrow keys drive; Shift boosts and Space fires the suspension.',
+    'loading.tip2': 'Press M to open the map and teleport to any area.',
+    'loading.tip3': 'In the Social area, every pedestal leads to one of my profiles.',
+    'loading.tip4': 'Ramp arrows show the way: enter from the low end and accelerate.',
+    'loading.tip5': 'The buoy in the southwest leads to a whole underwater world.',
     'home.title': 'Victor Neves',
     'home.p1': 'Welcome!',
     'home.p2': 'I\'m <strong>Victor Neves</strong> — engineer, developer and specialist in <strong>data & digital transformation</strong>.',

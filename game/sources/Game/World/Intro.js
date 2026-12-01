@@ -101,6 +101,7 @@ export class Intro
         const mesh = new THREE.Mesh(geometry, material)
         mesh.position.copy(this.center)
         mesh.position.y = 0.002
+        mesh.visible = false // o progresso agora vive na tela de carregamento (Loading.js); o mesh só cronometra o hide()
 
         // Deitado no chão e alinhado à direita da tela (eixo X da câmera projetado no plano XZ)
         const camera = this.game.view.camera
