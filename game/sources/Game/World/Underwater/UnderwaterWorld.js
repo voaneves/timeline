@@ -6,6 +6,7 @@ import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { KelpForest } from './KelpForest.js'
 import { MarineLife } from './MarineLife.js'
 import { storageGet, storageSet } from '../../utilities/storage.js'
+import { ABYSS, CORAL_GARDEN, sampleTrail, seabedHeight } from '../../../data/underwaterLayout.js'
 
 const UW_CIRCUIT_BEST_KEY = 'vn_uw_circuit_v1'
 
@@ -71,6 +72,7 @@ export class UnderwaterWorld
         this.setReturnBeacon()
         this.setCapsules()
         this.setPearlClams()
+        this.setTrailAndAbyss()
         this.setRingCourse()
         this.setSonarAndArrow()
 
@@ -111,19 +113,10 @@ export class UnderwaterWorld
         }, 10)
     }
 
+    // Fonte única em data/underwaterLayout.js (rampa para o norte + Abismo das Ruínas)
     static sampleSeabedHeight(wx, wz)
     {
-        const r = Math.hypot(wx, wz)
-        const tPlaza = Math.min(1, Math.max(0, (r - 12) / 14))
-        const plazaClear = tPlaza * tPlaza * (3 - 2 * tPlaza)
-
-        const dunes = Math.sin(wx * 0.075) * Math.cos(wz * 0.08) * 1.1
-            + Math.sin(wx * 0.035 + wz * 0.045) * 0.7
-
-        const tWall = Math.min(1, Math.max(0, (r - 74) / 18))
-        const wall = tWall * tWall * 12.0
-
-        return dunes * plazaClear + wall
+        return seabedHeight(wx, wz)
     }
 
     sampleSeabedHeightAt(wx, wz)
@@ -393,7 +386,7 @@ export class UnderwaterWorld
         for(const [ x, z ] of raySpots)
         {
             const m = new THREE.Mesh(rayGeo, rayMat)
-            m.position.set(x, -0.5, z)
+            m.position.set(x, Math.min(-0.5, UnderwaterWorld.sampleSeabedHeight(x, z) - 1), z) // acompanha o fundo que desce para o norte
             m.rotation.z = 0.14
             m.rotation.x = 0.08
             this.group.add(m)
@@ -408,7 +401,9 @@ export class UnderwaterWorld
         // Clusters variados: Cerebro, Prato em camadas e Galhos — todos com colisao solida
         const clusters = [
             [ -16, 6 ], [ 16, 4 ], [ -24, 24 ], [ 22, 22 ], [ -48, -22 ], [ 48, -22 ],
-            [ -12, -24 ], [ 14, -26 ], [ -46, 20 ], [ 46, 16 ], [ 0, -64 ], [ -54, -44 ], [ 54, -44 ]
+            [ -12, -24 ], [ 14, -26 ], [ -46, 20 ], [ 46, 16 ], [ 0, -64 ], [ -54, -44 ], [ 54, -44 ],
+            // Jardim de Corais na metade sul (data/underwaterLayout.js)
+            ...CORAL_GARDEN
         ]
 
         const stalkGeo = new THREE.CylinderGeometry(0.28, 0.42, 1.8, 7)
@@ -848,6 +843,44 @@ export class UnderwaterWorld
                 openRatio: 0
             })
         }
+    }
+
+    // Trilha luminosa no fundo (chegada → Jardim de Corais → cápsulas → Abismo) e brilho bioluminescente
+    // no Abismo. Tudo em 2 InstancedMesh para não pesar nas draw calls.
+    setTrailAndAbyss()
+    {
+        const dummy = new THREE.Object3D()
+
+        const trail = sampleTrail(3.2)
+        const pebbles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34, 0.42, 0.12, 8), this.glowMat('#8beeff', 1.6), trail.length)
+        trail.forEach(([ x, z ], i) =>
+        {
+            dummy.position.set(x, UnderwaterWorld.sampleSeabedHeight(x, z) + 0.08, z)
+            dummy.rotation.set(0, i * 0.7, 0)
+            const s = 0.8 + (i % 3) * 0.15
+            dummy.scale.set(s, 1, s)
+            dummy.updateMatrix()
+            pebbles.setMatrixAt(i, dummy.matrix)
+        })
+        pebbles.instanceMatrix.needsUpdate = true
+        this.group.add(pebbles)
+
+        const glowCount = 26
+        const glow = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.22, 0), this.glowMat('#7cf2c4', 2.6), glowCount)
+        for(let i = 0; i < glowCount; i++)
+        {
+            const a = i * 2.39996
+            const r = ABYSS.core + (i / glowCount) * (ABYSS.radius - ABYSS.core)
+            const x = ABYSS.x + Math.cos(a) * r
+            const z = ABYSS.z + Math.sin(a) * r
+            dummy.position.set(x, UnderwaterWorld.sampleSeabedHeight(x, z) + 0.6 + (i % 5) * 0.55, z)
+            dummy.rotation.set(0, 0, 0)
+            dummy.scale.setScalar(0.7 + (i % 4) * 0.25)
+            dummy.updateMatrix()
+            glow.setMatrixAt(i, dummy.matrix)
+        }
+        glow.instanceMatrix.needsUpdate = true
+        this.group.add(glow)
     }
 
     setRingCourse()

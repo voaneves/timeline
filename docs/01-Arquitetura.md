@@ -63,11 +63,11 @@ O veículo **não atravessa barreiras**: colisões com cercas, rampas e árvores
 
 ## Mundos: superfície e subaquático
 
-`WorldManager.js` alterna o reino ativo. `enterUnderwater()` é disparado pela boia em `OceanPassage.js` (baía sudoeste) e pelo pin de mergulho do mapa (`Map.js:181`). `exitUnderwater(respawn?)` volta pelo farol, pelo menu ou pelo mapa. O reino inativo fica com corpos desabilitados e grupos invisíveis, e o evento `realmChange` avisa HUD, mapa e áudio (que aplica um lowpass ~650 Hz debaixo d'água). O conteúdo subaquático fica em `World/Underwater/`: `UnderwaterWorld` (terreno, cáusticas, raios de sol, cápsulas, circuito de 8 argolas), `KelpForest` e `MarineLife`.
+`WorldManager.js` alterna o reino ativo. `enterUnderwater()` é disparado pela boia em `OceanPassage.js` (baía sudoeste) e pelo pin de mergulho do mapa (`Map.js:181`). `exitUnderwater(respawn?)` volta pelo farol, pelo menu ou pelo mapa. O reino inativo fica com corpos desabilitados e grupos invisíveis, e o evento `realmChange` avisa HUD, mapa e áudio (que aplica um lowpass ~650 Hz debaixo d'água). O conteúdo subaquático fica em `World/Underwater/`: `UnderwaterWorld` (terreno, cáusticas, raios de sol, cápsulas, circuito de 8 argolas, Jardim de Corais, trilha luminosa e Abismo), `KelpForest` e `MarineLife`. A altura do fundo vem de `sources/data/underwaterLayout.js` (`seabedHeight`: o fundo desce para o norte e afunda no Abismo das Ruínas). O `KelpForest` repete essa fórmula em TSL; mude os dois juntos. Como o fundo passa de −1,5 m, o reset de objetos que "caíram do mundo" (`Objects.js`) usa, submerso, o fundo do mar menos 3 m em vez de `water.depthElevation`.
 
 ## Persistência (localStorage)
 
-Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag, Menu, Player, Server, CareerArea e UnderwaterWorld. Outros acessam `localStorage` direto, alguns sem try/catch: `I18n.js`, `Map.js`, `Hud.js`, `VisualVehicle.js`, `AltarArea.js` e `ParkArcadeHud.js`.
+Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag, Menu, Player, Server, CareerArea e UnderwaterWorld. Também `World/TimelineRoad.js`. Outros acessam `localStorage` direto, alguns sem try/catch: `I18n.js`, `Map.js`, `Hud.js`, `VisualVehicle.js`, `AltarArea.js` e `ParkArcadeHud.js`.
 
 | Chave | Conteúdo |
 |---|---|
@@ -75,6 +75,7 @@ Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag
 | `distanceDriven`, `timePlayed`, `uuid`, `countryCode`, `soundToggle` | estatísticas, identificação local, som |
 | `vn_lang` | idioma (`pt-BR` padrão, `en`) |
 | `vn_timeline_chapters_v1` | capítulos da carreira já vistos |
+| `vn_timeline_years_v1` | anos da estrada-anel já percorridos (marcos acesos) |
 | `vn_uw_circuit_v1` | recordes do circuito subaquático |
 | `vn_park_records_v1`, `vn_park_trophies_v1` | Parque das Paixões |
 | `vn_altar_count_v1` | oferendas no Santuário |

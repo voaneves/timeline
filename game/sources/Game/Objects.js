@@ -361,8 +361,11 @@ export class Objects
                 if(!_object.physical.body.isEnabled())
                     return
 
-                // Felt in the floor => reset
-                if(position.y < this.game.water.depthElevation)
+                // Felt in the floor => reset (submerso, o piso é o fundo do mar, que desce até o Abismo)
+                const floorY = this.game.worldManager?.isUnderwater
+                    ? (this.game.world?.underwaterWorld?.sampleSeabedHeightAt?.(position.x, position.z) ?? 0) - 3
+                    : this.game.water.depthElevation
+                if(position.y < floorY)
                 {
                     this.resetObject(_object)
                 }

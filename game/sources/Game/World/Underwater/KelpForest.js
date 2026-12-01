@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu'
 import { attribute, color, cos, float, Fn, max, mix, positionLocal, sin, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
 import { Game } from '../../Game.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
+import { ABYSS, SLOPE } from '../../../data/underwaterLayout.js'
 
 /**
  * Floresta de algas marinhas altas (kelp) com hash travado no mundo (sem jitter),
@@ -165,7 +166,12 @@ export class KelpForest
             const plazaClear = smoothstep(float(12), float(26), worldXZ.length())
             const dunes = sin(worldXZ.x.mul(0.075)).mul(cos(worldXZ.y.mul(0.08))).mul(1.1)
                 .add(sin(worldXZ.x.mul(0.035).add(worldXZ.y.mul(0.045))).mul(0.7))
-            const groundY = dunes.mul(plazaClear)
+            // Rampa para o norte e Abismo das Ruínas (constantes de data/underwaterLayout.js)
+            // smoothstep com bordas em ordem crescente (borda invertida não é garantida no WebGL2)
+            const slope = smoothstep(float(SLOPE.zEnd), float(SLOPE.zStart), worldXZ.y).oneMinus().mul(-SLOPE.depth)
+            const abyssDist = worldXZ.sub(vec2(ABYSS.x, ABYSS.z)).length()
+            const abyss = smoothstep(float(ABYSS.core), float(ABYSS.radius), abyssDist).oneMinus().mul(-ABYSS.depth)
+            const groundY = dunes.mul(plazaClear).add(slope).add(abyss)
 
             const angle = ra.mul(Math.PI * 2)
             const ca = cos(angle)

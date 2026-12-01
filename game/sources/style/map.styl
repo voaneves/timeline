@@ -268,6 +268,15 @@
             &.is-stunt .dot
                 background #fb923c
 
+            &.is-district .dot
+                background #c084fc
+
+            &.is-timeline .dot
+                width 14px
+                height 3px
+                border-radius 2px
+                background #2b6fd6
+
             &.is-underwater .dot
                 background #34cfc4
 
@@ -342,6 +351,14 @@
                 background #ffd166
                 box-shadow 0 0 8px rgba(255, 209, 102, 0.8)
 
+            &.is-district
+                background #c084fc
+                box-shadow 0 0 8px rgba(192, 132, 252, 0.8)
+
+            &.is-chapter
+                background #2b6fd6
+                box-shadow 0 0 8px rgba(43, 111, 214, 0.8)
+
         .inspector-name
             overflow hidden
             text-overflow ellipsis
@@ -377,6 +394,19 @@
             .pin
                 background #ffd166
                 box-shadow 0 0 10px #ffd166bb
+
+        // Distritos do Parque das Paixões: pin menor, para não competir com as áreas principais
+        &.is-district-pin
+            .pin
+                background #c084fc
+                box-shadow 0 0 8px rgba(192, 132, 252, 0.75)
+                --size 14px
+                border-radius 50%
+
+        &.is-chapter-pin
+            .pin
+                background #2b6fd6
+                box-shadow 0 0 10px rgba(43, 111, 214, 0.8)
 
     .texture
         display block

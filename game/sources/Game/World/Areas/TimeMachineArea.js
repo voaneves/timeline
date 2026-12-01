@@ -11,6 +11,7 @@ export class TimeMachineArea extends Area
         super(model)
 
         this.setInteractivePoint()
+        this.setReturnPoint()
         this.setTV()
         this.setAchievement()
     }
@@ -38,6 +39,31 @@ export class TimeMachineArea extends Area
             {
                 this.game.inputs.interactiveButtons.removeItems(['interact'])
             }
+        )
+    }
+
+    // Fecha o ciclo da estrada-anel: 2026 ("agora") leva de volta a 1994, no Início. O ponto principal
+    // continua abrindo o repositório no GitHub (decisão registrada em docs/05-Mapas.md).
+    setReturnPoint()
+    {
+        const position = this.references.items.get('interactivePoint')[0].position.clone()
+        position.x -= 3.2
+        position.z += 2.4
+        this.returnPoint = this.game.interactivePoints.create(
+            position,
+            () => this.game.i18n.t('prompt.timeMachineBack'),
+            InteractivePoints.ALIGN_LEFT,
+            InteractivePoints.STATE_CONCEALED,
+            () =>
+            {
+                this.game.player.respawn('landing', () =>
+                {
+                    this.game.view.focusPoint.isTracking = true
+                })
+            },
+            () => this.game.inputs.interactiveButtons.addItems(['interact']),
+            () => this.game.inputs.interactiveButtons.removeItems(['interact']),
+            () => this.game.inputs.interactiveButtons.removeItems(['interact'])
         )
     }
 

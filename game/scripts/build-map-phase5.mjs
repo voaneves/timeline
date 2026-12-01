@@ -13,6 +13,7 @@ import { Document, NodeIO, PropertyType, VertexLayout } from '@gltf-transform/co
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { prune } from '@gltf-transform/functions'
 import draco3d from 'draco3dgltf'
+import { FORMATION, RING, RING_BRIDGE, computeMarkers, sampleRing } from '../sources/data/timelineRoad.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const backupRoot = resolve(root, 'resources/backup-pre-phase5')
@@ -251,7 +252,6 @@ const RESPAWN_TARGETS = {
     respawnBonfire:      { x: -40.2, y: 0.5,  z:  13.5, yaw: -2.2 },
     respawnCareer:       { x: -45.6, y: 0.5,  z: -13.5, yaw: Math.PI * 0.5 },
     respawnSocial:       { x: -47.2, y: 0.5,  z: -56.6, yaw: 0.55 },
-    respawnOnlyFans:     { x: -36.0, y: 0.5,  z: -70.0, yaw: 1.05 },
     respawnProjects:     { x: -72.0, y: 1.11, z: -11.8, yaw: 1.16 },
     respawnLab:          { x: -63.3, y: 0.5,  z: -46.9, yaw: 2.75 },
     respawnAltar:        { x: -12.0, y: 0.5,  z: -56.0, yaw: Math.PI * 0.5 },
@@ -259,7 +259,6 @@ const RESPAWN_TARGETS = {
     respawnTimeMachine:  { x:  52.0, y: 0.5,  z: -45.3, yaw: 0.87 },
     respawnBridge:       { x:  -2.0, y: 0.5,  z:   8.0, yaw: Math.PI * 0.5 },
     respawnCircuit:      { x:   9.5, y: 0.5,  z:   8.0, yaw: 0 },
-    respawnTest:         { x: -44.0, y: 2.25, z: -50.0, yaw: 0 },
 }
 
 const PARK_ARENAS = [
@@ -271,31 +270,19 @@ const PARK_ARENAS = [
 ]
 
 const REMOVED_AREAS = new Set([ 'cookie', 'toilet', 'bowling', 'behindTheScene' ])
-const REMOVED_RESPAWNS = new Set([ 'respawnCookie', 'respawnToilet', 'respawnBowling', 'respawnBehindTheScene' ])
+const REMOVED_RESPAWNS = new Set([ 'respawnCookie', 'respawnToilet', 'respawnBowling', 'respawnBehindTheScene', 'respawnOnlyFans', 'respawnTest' ])
 
 // ============================================================================
 // 1B. Estradas Organicas + SDF Costeira Realista (Baías Curvas + Promontórios Angulados)
 // ============================================================================
+// Estrada-anel cronológica (sources/data/timelineRoad.js) + ramais curtos que continuam úteis
+const RING_SAMPLES = sampleRing(8).points
 const ROAD_SEGMENTS = [
-    // Anel organico Campus Oeste
-    ...sampleSpline([
-        [-46,  8], [-46, -8], [-46, -24], [-44, -44], [-44, -64],
-        [-58, -60], [-68, -48], [-74, -32], [-72, -16], [-64, 0]
-    ], true, 8),
-    // Ramal Norte atraves da Ponte 1 ate o Santuario & Cachoeira
-    ...sampleSpline([[-44, -36], [-26, -34], [-12, -38], [-12, -55], [-12, -66]], false, 8),
-    ...sampleSpline([[-12, -55], [2, -58], [14, -62]], false, 8),
-    // Travessia central pela Ponte 2 ligando Oeste ao Leste
-    ...sampleSpline([[-46, 8], [-28, 12], [-12, 8], [8, 8], [16, 12]], false, 8),
-    // Loop costeiro organico do Parque das Paixoes no Leste (sem asterisco reto!)
-    ...sampleSpline([
-        [16, 12], [18, -4], [24, -16], [40, -18], [54, -10],
-        [60, 6], [56, 22], [44, 34], [28, 38], [16, 26]
-    ], true, 8),
-    // Trilha costeira ate a ilha TimeMachine NE
-    ...sampleSpline([[54, -10], [58, -28], [54, -48]], false, 8),
-    // Acesso ao Píer Sudoeste na praia
-    ...sampleSpline([[-46, 8], [-50, 22], [-56, 36], [-58, 42]], false, 8),
+    ...RING_SAMPLES.slice(1).map((p, i) => [ RING_SAMPLES[i][0], RING_SAMPLES[i][1], p[0], p[1] ]),
+    // Atalho Carreira -> Ponte Norte -> Santuário (a ponte original continua em uso)
+    ...sampleSpline([[-44, -30], [-30, -34], [-12, -38], [-12, -55], [-12, -66]], false, 8),
+    // Acesso ao Píer Sudoeste a partir do anel (Formação)
+    ...sampleSpline([[-51, 38], [-56, 40], [-58, 42]], false, 6),
 ]
 
 // Formas terrestres assimetricas (elipses rotacionadas em 3 peninsulas + istmo NE)
@@ -324,6 +311,10 @@ const LAND_SHAPES = [
     [  39,  10, 24, 21,  0.15 ], // Parque Leste central
     [  55, -49, 17, 12, -0.38 ], // TimeMachine NE faceted cape
     [  57, -28, 11, 15,  0.18 ], // Istmo costeiro curvado ligando Tech -> TimeMachine
+    // Anel cronológico: lobo sul da Formação e cabeceiras da ponte Conquistas -> Máquina do Tempo
+    [ -42,  29,  9,  9,  0.00 ], // Borda leste do lobo da Formação
+    [  28, -56,  6,  5,  0.35 ], // Cabeceira Oeste Ponte do Anel
+    [  39, -52,  6,  5,  0.35 ], // Cabeceira Leste Ponte do Anel
 ]
 
 // Canais continuos sob as pontes reais (zero pocinhas isoladas)
@@ -359,13 +350,14 @@ const PAVED_CIRCLES = [
     [  56,  22,  8.0 ], // Negocios
     [  28,  38,  8.5 ], // Musica
     [  16,  12,  7.5 ], // Musculacao
+    [ FORMATION.x, FORMATION.z, FORMATION.radius ], // Formação (lobo sul)
 ]
 
 // Pistas de Acrobacias (sem grama/arvores/postes invadindo rampas e turbo pads)
 const STUNT_ZONES = [
     { xMin: 26.5, xMax: 51.5, zMin:   6.8, zMax:  13.2 }, // East Stunt Cross X
     { xMin: 36.2, xMax: 41.8, zMin:  12.0, zMax:  25.5 }, // East Stunt South arm
-    { xMin: -62.2, xMax: -55.8, zMin: -47.2, zMax: -20.8 }, // West Tabletop
+    { xMin:  35.8, xMax:  42.2, zMin: -26.2, zMax:   0.2 }, // Pista de testes (tabletop) entre Agro e Tech
     { xMin: -36.2, xMax: -29.8, zMin:  14.2, zMax:  24.8 }, // SW Beach Sunset Ramp
 ]
 
@@ -393,7 +385,9 @@ const evalTerrain = (wx, wz) =>
         const { dist, t } = distToPolyline(wx, wz, NORTH_STRAIT_SEGS)
         const bridgePinch = Math.exp(-Math.pow((t - 0.28) / 0.12, 2))
         const neFlare     = smoothstep(0.55, 0.95, t)
-        const halfW = 5.6 - 2.0 * bridgePinch + 5.2 * neFlare
+        // Estreitamento sob a ponte do anel (Conquistas -> Máquina do Tempo)
+        const ringPinch = Math.exp(-Math.pow(Math.hypot(wx - RING_BRIDGE.x, wz - RING_BRIDGE.z) / 9, 2))
+        const halfW = (5.6 - 2.0 * bridgePinch + 5.2 * neFlare) * (1 - 0.82 * ringPinch) + 0.9 * ringPinch
         dLand = smax(dLand, halfW - dist, 4.5)
     }
 
@@ -416,7 +410,8 @@ const evalTerrain = (wx, wz) =>
     const dBridge = Math.min(
         Math.hypot(wx + 12, wz + 45),
         Math.hypot(wx + 2, wz - 8),
-        Math.hypot(wx + 58, wz - 42)
+        Math.hypot(wx + 58, wz - 42),
+        Math.hypot(wx - RING_BRIDGE.x, wz - RING_BRIDGE.z)
     )
     let dPlaza = 999
     for(const pt of SAFE_PLAZA_POINTS)
@@ -673,6 +668,20 @@ for(const node of [ ...sceneryScene.listChildren() ])
         node.setTranslation([ 68, 0.35, -18 ])
 }
 
+// Ponte do anel cronológico (Conquistas -> Máquina do Tempo): cópia da ponte original. A malha da ponte fica
+// deslocada ~3,1 m no -Z local, então o nó é recuado para centralizar o vão no canal.
+{
+    const source = sceneryScene.listChildren().find(n => n.getName() === 'bridgePhysicalFixed')
+    const yaw = RING_BRIDGE.yaw
+    const node = sceneryDoc.createNode('bridgePhysicalFixed.ring')
+        .setMesh(source.getMesh())
+        .setTranslation([ RING_BRIDGE.x + Math.sin(yaw) * 3.1, -0.08, RING_BRIDGE.z + Math.cos(yaw) * 3.1 ])
+        .setRotation(yawQuat(yaw))
+    for(const c of source.listChildren())
+        node.addChild(sceneryDoc.createNode(c.getName() + '.ring').setTranslation(c.getTranslation()).setRotation(c.getRotation()).setScale(c.getScale()))
+    sceneryScene.addChild(node)
+}
+
 // Construir Píer de Madeira Sudoeste ((-58,42) -> (-70,54)) + Rocha Costeira Basáltica nos Promontórios
 const headlandRockCoords = []
 {
@@ -762,7 +771,7 @@ const headlandRockCoords = []
             {
                 const { dCoast, dRoad, headlandMask } = evalTerrain(wx, wz)
                 if(dCoast < -1.8 || dCoast > 1.2 || dRoad < 7.0) continue
-                if(Math.hypot(wx + 12, wz + 45) < 12 || Math.hypot(wx + 2, wz - 8) < 12 || Math.hypot(wx + 58, wz - 42) < 14) continue
+                if(Math.hypot(wx + 12, wz + 45) < 12 || Math.hypot(wx + 2, wz - 8) < 12 || Math.hypot(wx + 58, wz - 42) < 14 || Math.hypot(wx - RING_BRIDGE.x, wz - RING_BRIDGE.z) < 12) continue
                 let nearPlaza = false
                 for(const pt of SAFE_PLAZA_POINTS)
                     if(Math.hypot(wx - pt.x, wz - pt.z) < 10.5) { nearPlaza = true; break }
@@ -898,6 +907,12 @@ await sharp(terrainPng, { raw: { width: T_SIZE, height: T_SIZE, channels: 4 } })
 // ============================================================================
 // 6. Distribuicao Poisson-Disc dos Props & Vegetacao (zero flutuacao / sobreposicao)
 // ============================================================================
+const RING_MARKERS = computeMarkers().markers
+const RESPAWN_CORRIDORS = [
+    [ 'respawnLanding', 'landing' ], [ 'respawnCareer', 'career' ], [ 'respawnSocial', 'social' ], [ 'respawnProjects', 'projects' ],
+    [ 'respawnLab', 'lab' ], [ 'respawnAltar', 'altar' ], [ 'respawnAchievements', 'achievements' ], [ 'respawnTimeMachine', 'timeMachine' ],
+].map(([ r, a ]) => [ RESPAWN_TARGETS[r].x, RESPAWN_TARGETS[r].z, AREA_TARGETS[a].x, AREA_TARGETS[a].z ])
+
 const isDryClearSpot = (wx, wz, minRoadDist = 4.8) =>
 {
     if(Math.abs(wx) > 86 || Math.abs(wz) > 86) return false
@@ -907,6 +922,19 @@ const isDryClearSpot = (wx, wz, minRoadDist = 4.8) =>
     if(Math.hypot(wx + 12, wz + 45) < 8) return false
     if(Math.hypot(wx + 2, wz - 8) < 8) return false
     if(Math.hypot(wx + 60, wz - 44) < 9.5) return false
+    if(Math.hypot(wx - RING_BRIDGE.x, wz - RING_BRIDGE.z) < 9) return false
+    if(Math.hypot(wx - FORMATION.x, wz - FORMATION.z) < FORMATION.radius + 4) return false
+    for(const m of RING_MARKERS)
+    {
+        if(Math.hypot(wx - m.x, wz - m.z) < 2.4)
+            return false
+    }
+    // Corredor livre entre cada respawn e o centro da sua área (nada de árvore no caminho, ver plano 1.7)
+    for(const [ rx, rz, ax, az ] of RESPAWN_CORRIDORS)
+    {
+        if(distToSegment(wx, wz, rx, rz, ax, az) < 3.6)
+            return false
+    }
 
     for(const rock of headlandRockCoords)
     {
@@ -1141,6 +1169,23 @@ const renderMap = async(isNight) =>
         return `<circle cx="${(px + 2.5).toFixed(1)}" cy="${(py + 3.5).toFixed(1)}" r="${r}" fill="#082442" opacity="0.28"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${c}"/>`
     }).join('')
 
+    // Anel cronológico desenhado como linha do tempo: traço fino da marca, tique por ano e anos-chave
+    const ringPath = 'M ' + RING_SAMPLES.map(([ x, z ]) => toPx(x, z).map(v => v.toFixed(1)).join(' ')).join(' L ')
+    const lineCol = isNight ? '#9ec5ff' : '#2b6fd6'
+    const keyYears = new Set([ 1994, 2000, 2005, 2010, 2016, 2019, 2022, 2026 ])
+    const ringTicks = RING_MARKERS.map(m =>
+    {
+        const [ px, py ] = toPx(m.x, m.z)
+        const isNow = m.year === 2026
+        const dot = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isNow ? 7 : 3.6}" fill="${isNow ? '#ef3b2d' : lineCol}" stroke="#ffffff" stroke-width="${isNow ? 2.5 : 1.4}"/>`
+        if(!keyYears.has(m.year) || isNow)
+            return dot
+        return dot + `<text x="${(px + 6).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="${isNight ? '#e6efff' : '#163a73'}" stroke="${isNight ? '#0b1730' : '#ffffff'}" stroke-width="3" paint-order="stroke">${m.year}</text>`
+    }).join('')
+    const [ fx, fy ] = toPx(FORMATION.x, FORMATION.z)
+    const [ rbx, rby ] = toPx(RING_BRIDGE.x, RING_BRIDGE.z)
+    const ringBridgeDeg = -RING_BRIDGE.yaw * 180 / Math.PI
+
     const overlaySvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${M}" height="${M}" viewBox="0 0 ${M} ${M}">
         <!-- Lotes tematicos suaves dos distritos -->
         <circle cx="${agroX}" cy="${agroY}" r="36" fill="${isNight ? '#3e4a22' : '#dfb956'}" opacity="0.45"/>
@@ -1167,7 +1212,16 @@ const renderMap = async(isNight) =>
         <circle cx="${uwX}" cy="${uwY}" r="20" fill="none" stroke="#68e1fd" stroke-width="3.5" stroke-dasharray="6 5" opacity="0.85"/>
         <circle cx="${uwX}" cy="${uwY}" r="7" fill="#34cfc4" opacity="0.9"/>
 
+        <!-- Ponte do anel (Conquistas -> Máquina do Tempo) e praça da Formação -->
+        <g transform="translate(${rbx.toFixed(1)} ${rby.toFixed(1)}) rotate(${ringBridgeDeg.toFixed(1)})">
+            <rect x="-14" y="-28" width="28" height="56" rx="4" fill="#c7834c" stroke="#5e3a1e" stroke-width="3"/>
+        </g>
+        <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${(FORMATION.radius / 192 * M).toFixed(1)}" fill="${isNight ? '#3d4c68' : '#f7e5c2'}" opacity="0.8"/>
+
         ${treeDots}
+
+        <path d="${ringPath}" fill="none" stroke="${lineCol}" stroke-width="3" stroke-linejoin="round" opacity="0.85"/>
+        ${ringTicks}
     </svg>`)
 
     const baseImg = sharp(buf, { raw: { width: M, height: M, channels: 4 } })
@@ -1192,6 +1246,11 @@ const diagChecks = [
     [ 'Entrada Pier SW (-58,42)',    evalTerrain(-58, 42).b, (v) => v < 0.05 ],
     [ 'Ponta Pier SW (-70,54)',      evalTerrain(-70, 54).b, (v) => v > 0.45 ],
     [ 'Passagem Submarina (-74.5,58.5)', evalTerrain(-74.5, 58.5).b, (v) => v > 0.65 ],
+    [ 'Canal Ponte do Anel', evalTerrain(RING_BRIDGE.x, RING_BRIDGE.z).b, (v) => v > 0.12 ],
+    [ 'Cabeceira Anel O', evalTerrain(RING_BRIDGE.x - Math.sin(RING_BRIDGE.yaw) * 6, RING_BRIDGE.z - Math.cos(RING_BRIDGE.yaw) * 6).b, (v) => v < 0.05 ],
+    [ 'Cabeceira Anel L', evalTerrain(RING_BRIDGE.x + Math.sin(RING_BRIDGE.yaw) * 6, RING_BRIDGE.z + Math.cos(RING_BRIDGE.yaw) * 6).b, (v) => v < 0.05 ],
+    [ 'Praça da Formação', evalTerrain(FORMATION.x, FORMATION.z).b, (v) => v < 0.05 ],
+    ...RING_MARKERS.map(m => [ `Marco ${m.year}`, evalTerrain(m.x, m.z).b, (v) => v < 0.05 ]),
 ]
 for(const [ name, target ] of [ ...Object.entries(AREA_TARGETS), ...PARK_ARENAS.map((p, i) => [ `parkArena${i}`, p ]) ])
     diagChecks.push([ `Area ${name}`, evalTerrain(target.x, target.z).b, (v) => v < 0.05 ])

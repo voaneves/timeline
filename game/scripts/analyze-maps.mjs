@@ -1,8 +1,15 @@
 // Análise quantitativa dos mapas (superfície e subaquático): cobertura de conteúdo, zonas mortas,
 // distâncias e tempos de percurso. Gera métricas no console e imagens anotadas em docs/img/maps/.
-// Uso: node scripts/analyze-maps.mjs   (a partir de game/)
+// Uso: node scripts/analyze-maps.mjs           (a partir de game/) — layout de antes, imagens *-coverage.webp
+//      node scripts/analyze-maps.mjs --built   — layout construído (anel, Formação, Jardim de Corais…),
+//                                                 com a estrada/trilha contando como cobertura (raio 7 m), imagens *-built.webp
 import sharp from 'sharp'
 import fs from 'node:fs'
+import { computeMarkers, FORMATION } from '../sources/data/timelineRoad.js'
+import { ABYSS, CORAL_GARDEN, sampleTrail } from '../sources/data/underwaterLayout.js'
+
+const BUILT = process.argv.includes('--built')
+const ROAD_REACH = 7
 
 const OUT = '../docs/img/maps'
 fs.mkdirSync(OUT, { recursive: true })
@@ -20,7 +27,11 @@ const AREAS = {
 const DISTRICTS = { 'Agro': [ 24, -16 ], 'Tech': [ 54, -10 ], 'Negócios': [ 56, 22 ], 'Música': [ 28, 38 ], 'Musculação': [ 16, 12 ] }
 const STUNTS = { 'Salto duplo': [ 39, 10 ], 'Rampa norte': [ 39, 18.6 ], 'Mesa (tabletop)': [ -59, -34 ], 'Salto costeiro': [ -33, 15 ] }
 const EXTRA = { 'Passagem subaquática': [ -78, 68 ] }
-const SURFACE_POI = { ...AREAS, ...DISTRICTS, ...STUNTS, ...EXTRA }
+const SURFACE_POI = BUILT
+    ? { ...AREAS, ...DISTRICTS, ...STUNTS, 'Mesa (tabletop)': [ 39, -13 ], 'Formação': [ FORMATION.x, FORMATION.z ], ...EXTRA }
+    : { ...AREAS, ...DISTRICTS, ...STUNTS, ...EXTRA }
+// Estrada-anel e trilha subaquática: trechos com propósito (mesmo critério da proposta)
+const ROAD = BUILT ? computeMarkers().points : []
 
 const UW = {
     'Farol (spawn)': [ 0, 24 ], 'Cápsula GitOps': [ -32, -10 ], 'Cápsula Dados': [ 32, -12 ], 'Cápsula WebGPU': [ -28, -48 ], 'Cápsula OSS': [ 28, -48 ],
@@ -28,7 +39,11 @@ const UW = {
     'Ruínas': [ -4, -60 ], 'Fendas': [ 34, -4 ],
 }
 const UW_RINGS = [ [ -14, 2 ], [ -28, -20 ], [ -16, -42 ], [ 0, -56 ], [ 18, -42 ], [ 30, -20 ], [ 22, 4 ], [ 8, 10 ] ]
-const UW_POI = { ...UW, ...Object.fromEntries(UW_RINGS.map((p, i) => [ `Argola ${i + 1}`, p ])) }
+const UW_POI = {
+    ...UW, ...Object.fromEntries(UW_RINGS.map((p, i) => [ `Argola ${i + 1}`, p ])),
+    ...(BUILT ? { 'Abismo': [ ABYSS.x, ABYSS.z ], ...Object.fromEntries(CORAL_GARDEN.map((p, i) => [ `Coral ${i + 1}`, p ])) } : {}),
+}
+const UW_TRAIL = BUILT ? sampleTrail(3.2) : []
 
 // ---------------------------------------------------------------- Utilidades
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
@@ -41,7 +56,7 @@ const loadRaw = async(path) => sharp(path).removeAlpha().raw().toBuffer({ resolv
 const isWaterSurface = (r, g, b) => b > r + 25 && b >= g - 6     // azul/turquesa do oceano
 const isLand = (r, g, b) => !isWaterSurface(r, g, b)
 
-const coverage = (raw, info, pois, landTest) =>
+const coverage = (raw, info, pois, landTest, road = []) =>
 {
     const { width, height, channels } = info
     const mask = new Uint8Array(width * height) // 0 = água, 1 = terra coberta, 2 = terra morta
@@ -55,7 +70,7 @@ const coverage = (raw, info, pois, landTest) =>
             if(!landTest(raw[i], raw[i + 1], raw[i + 2], x, y, width))
                 continue
             const w = [ (x / width - 0.5) * WORLD, (y / height - 0.5) * WORLD ]
-            const near = pts.some(p => dist(p, w) <= REACH)
+            const near = pts.some(p => dist(p, w) <= REACH) || road.some(p => dist(p, w) <= ROAD_REACH)
             land++
             const side = w[0] < -2 ? half.west : half.east
             side.land++
@@ -101,7 +116,7 @@ const overlaySvg = (size, pois, mask, maskSize, title, extraSvg = '') =>
 
 // ---------------------------------------------------------------- Superfície
 const surf = await loadRaw('static/ui/map/map-day.png')
-const S = coverage(surf.data, surf.info, SURFACE_POI, isLand)
+const S = coverage(surf.data, surf.info, SURFACE_POI, isLand, ROAD)
 const order = [ 'Início', 'Carreira', 'Projetos', 'Lab & Dados', 'Social', 'Santuário', 'Conquistas', 'Máquina do Tempo', 'Parque (hub)' ]
 let tour = 0
 const legs = []
@@ -110,7 +125,7 @@ for(let i = 1; i < order.length; i++) { const d = dist(AREAS[order[i - 1]], AREA
 console.log('=== SUPERFÍCIE ===')
 console.log(`Terra: ${fmt(S.landM2)} m² · coberta por conteúdo (≤${REACH} m): ${fmt(S.coveredPct, 1)}%`)
 console.log(`Oeste: ${fmt(S.half.west.m2)} m² · ${fmt(S.half.west.pct, 1)}% coberta · áreas principais: ${Object.values(AREAS).filter(p => p[0] < -2).length}`)
-console.log(`Leste: ${fmt(S.half.east.m2)} m² · ${fmt(S.half.east.pct, 1)}% coberta · áreas principais: ${Object.values(AREAS).filter(p => p[0] >= -2).length} (+5 distritos sem pin no mapa)`)
+console.log(`Leste: ${fmt(S.half.east.m2)} m² · ${fmt(S.half.east.pct, 1)}% coberta · áreas principais: ${Object.values(AREAS).filter(p => p[0] >= -2).length}${BUILT ? ' + 5 distritos com pin' : ' (+5 distritos sem pin no mapa)'}`)
 console.log(`Percurso narrativo (9 áreas): ${fmt(tour)} m em linha reta · ~${fmt(tour * PATH_FACTOR / SPEED / 60, 1)} min dirigindo`)
 legs.forEach(l => console.log('  ' + l))
 console.log('Vizinho mais próximo (áreas principais):')
@@ -119,19 +134,24 @@ nearestNeighbors(AREAS).sort((a, b) => a.best - b.best).forEach(({ n, best, who 
 const surfSize = 1024
 await sharp('static/ui/map/map-day.png').resize(surfSize, surfSize)
     .composite([ { input: overlaySvg(surfSize, SURFACE_POI, S.mask, surf.info.width, `Superfície — conteúdo a ≤${REACH} m (verde) e terra sem conteúdo (vermelho): ${fmt(100 - S.coveredPct)}% morta`) } ])
-    .webp({ quality: 82 }).toFile(`${OUT}/surface-coverage.webp`)
+    .webp({ quality: 82 }).toFile(`${OUT}/surface-${BUILT ? 'built' : 'coverage'}.webp`)
 
 // ---------------------------------------------------------------- Subaquático
 const uw = await loadRaw('static/ui/map/map-underwater.png')
 // "terra" navegável = dentro da bacia (r ≤ 72 m)
 const inBasin = (r, g, b, x, y, w) => Math.hypot((x / w - 0.5) * WORLD, (y / w - 0.5) * WORLD) <= 72
-const U = coverage(uw.data, uw.info, UW_POI, inBasin)
+const U = coverage(uw.data, uw.info, UW_POI, inBasin, UW_TRAIL)
 console.log('\n=== SUBAQUÁTICO ===')
 console.log(`Bacia navegável: ${fmt(U.landM2)} m² · coberta (≤${REACH} m): ${fmt(U.coveredPct, 1)}% · norte (z<0) concentra ${Object.values(UW_POI).filter(p => p[1] < 0).length}/${Object.keys(UW_POI).length} pontos`)
 const ringLoop = UW_RINGS.reduce((s, p, i) => s + dist(p, UW_RINGS[(i + 1) % UW_RINGS.length]), 0)
 console.log(`Circuito de argolas: ${fmt(ringLoop)} m (~${fmt(ringLoop * PATH_FACTOR / 7)} s a 7 m/s)`)
 await sharp('static/ui/map/map-underwater.png').resize(surfSize, surfSize)
     .composite([ { input: overlaySvg(surfSize, UW_POI, U.mask, uw.info.width, `Subaquático — bacia sem conteúdo: ${fmt(100 - U.coveredPct)}%`) } ])
-    .webp({ quality: 82 }).toFile(`${OUT}/underwater-coverage.webp`)
+    .webp({ quality: 82 }).toFile(`${OUT}/underwater-${BUILT ? 'built' : 'coverage'}.webp`)
 
-console.log(`\nImagens: ${OUT}/surface-coverage.webp, ${OUT}/underwater-coverage.webp`)
+if(BUILT)
+{
+    const { markers, length } = computeMarkers()
+    console.log(`\nAnel cronológico: ${fmt(length)} m (~${fmt(length * PATH_FACTOR / SPEED / 60, 1)} min a ${SPEED} m/s) · ${markers.length} marcos (${markers[0].year}–${markers[markers.length - 1].year})`)
+}
+console.log(`\nImagens: ${OUT}/surface-${BUILT ? 'built' : 'coverage'}.webp, ${OUT}/underwater-${BUILT ? 'built' : 'coverage'}.webp`)

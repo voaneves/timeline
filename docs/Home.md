@@ -16,7 +16,7 @@ O jogo fica em `game/` (Three.js WebGPU/TSL + Rapier3D, Vite) e é publicado no 
 | [Áreas e conteúdo](02-Areas-e-conteudo.md) | Áreas da ilha, interações, conquistas, respawns, mapa, onde editar textos e dados |
 | [Assets e pipeline](03-Assets-e-pipeline.md) | Modelos `.glb`, texturas, sons, scripts de geração/patch, compressão e verificação, números medidos |
 | [Desenvolvimento e deploy](04-Desenvolvimento.md) | Rodar localmente, variáveis de ambiente, atalhos de debug, teste visual, build e CI |
-| [Mapas: investigação e proposta](05-Mapas.md) | Análise com dados dos dois mapas (cobertura, zonas mortas, percursos) e a proposta "a ilha é a linha do tempo" |
+| [Mapas: investigação, proposta e o que foi construído](05-Mapas.md) | Análise com dados dos dois mapas, a proposta "a ilha é a linha do tempo" e o resultado medido da execução (estrada-anel, marcos de ano, Formação, Jardim de Corais, Abismo) |
 | [Plano de melhorias](plan-improvement.md) | Investigação de performance, UX/UI, visual e modelos (2026-12-01) com a lista priorizada do que fazer |
 
 ## Em uma frase por camada

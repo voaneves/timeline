@@ -29,15 +29,26 @@ Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script
 | Script | Faz |
 |---|---|
 | `build-vehicle.mjs` | gera `static/vehicle/default.glb` (picape + emblema Timeline) |
-| `build-map-phase5.mjs` | gera o layout da ilha (Fase 5): posições das áreas, respawns, árvores |
+| `build-map-phase5.mjs` | gera o layout da ilha a partir dos originais em `resources/backup-pre-phase5/`: terreno, estradas (a estrada-anel vem de `sources/data/timelineRoad.js`), pontes (inclusive a do anel), respawns, árvores e props, e os minimapas `ui/map/map-day` e `map-night` com o anel, os anos e a ponte |
 | `patch-areas-phase4.mjs` | patch do `areas.glb`: letras VICTOR NEVES e totem do Social |
 | `add-social-logos.mjs` | logos em pedra da marca Timeline e do site nos pedestais do Social e remoção do pedestal vazio; idempotente (versão em `extras.logoVersion`) |
 | `remove-onlyfans.mjs` | remove o canto OnlyFans do Social (logo, pedestal, colisor, referências); idempotente |
 | `generate-career-textures.mjs`, `generate-content-images.mjs`, `generate-intro-labels.mjs`, `generate-visual-assets.mjs`, `generate-underwater-map.mjs` | geram texturas e imagens por código (sharp + SVG) |
-| `analyze-maps.mjs`, `propose-maps.mjs` | métricas de cobertura e percurso dos mapas e imagens anotadas em `docs/img/maps/` (ver [Mapas](05-Mapas.md)) |
+| `analyze-maps.mjs`, `propose-maps.mjs` | métricas de cobertura e percurso dos mapas e imagens anotadas em `docs/img/maps/`; `analyze-maps.mjs --built` mede o layout construído (ver [Mapas](05-Mapas.md)) |
+| `generate-underwater-map.mjs` | minimapa `ui/map/map-underwater` a partir de `sources/data/underwaterLayout.js` (fundo, Jardim de Corais, trilha, Abismo) |
 | `compress.js` | Draco (e KTX2/etc1s se houver `toktx`) para todos os `.glb` de uma pasta: `node scripts/compress.js static <subpasta>` |
 | `verify-glb.mjs` | valida o contrato dos `.glb` (`npm run verify:glb`, `--strict` no CI) |
 | `audit-dist.mjs` | audita o `dist/` de produção (`npm run audit:dist`) |
+
+**Regenerar a ilha.** O `build-map-phase5.mjs` sempre parte dos originais, então os patches do `areas.glb` precisam rodar de novo, nesta ordem (a cadeia reproduz os assets byte a byte, exceto o `.webp`, que varia com a versão do encoder):
+
+```bash
+cd game
+node scripts/build-map-phase5.mjs && node scripts/patch-areas-phase4.mjs && node scripts/remove-onlyfans.mjs && node scripts/add-social-logos.mjs
+for d in benches birchTrees bricks bushes cherryTrees explosiveCrates fences flowers lanterns oakTrees poleLights respawns scenery terrain; do node scripts/compress.js static $d; done
+```
+
+O builder termina com checagens (canais sob as pontes, cabeceiras, áreas, respawns e cada marco de ano em terra firme) e sai com erro se alguma falhar.
 
 **Depois de mudar um `.glb`**, regenere só o comprimido daquela pasta (`node scripts/compress.js static areas`). `npm run compress` reprocessa todo o `static/` e mexe em arquivos que você não tocou. Para um arquivo só, use os mesmos argumentos do `compress.js`:
 

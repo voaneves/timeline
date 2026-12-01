@@ -3,6 +3,7 @@
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { ABYSS, CORAL_GARDEN, sampleTrail, seabedHeight } from '../sources/data/underwaterLayout.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = resolve(root, 'static/ui/map')
@@ -10,20 +11,7 @@ const outDir = resolve(root, 'static/ui/map')
 const SIZE = 1024
 const WORLD_SIZE = 192
 
-function sampleSeabedHeight(wx, wz)
-{
-    const r = Math.hypot(wx, wz)
-    const tPlaza = Math.min(1, Math.max(0, (r - 12) / 14))
-    const plazaClear = tPlaza * tPlaza * (3 - 2 * tPlaza)
-
-    const dunes = Math.sin(wx * 0.075) * Math.cos(wz * 0.08) * 1.1
-        + Math.sin(wx * 0.035 + wz * 0.045) * 0.7
-
-    const tWall = Math.min(1, Math.max(0, (r - 74) / 18))
-    const wall = tWall * tWall * 12.0
-
-    return dunes * plazaClear + wall
-}
+const sampleSeabedHeight = seabedHeight
 
 function toPx(wx, wz)
 {
@@ -155,6 +143,21 @@ async function main()
         </g>`
     }).join('\n')
 
+    // Jardim de Corais, trilha luminosa e Abismo das Ruínas (data/underwaterLayout.js)
+    const coralSvg = CORAL_GARDEN.map(([ x, z ], i) =>
+    {
+        const p = toPx(x, z)
+        const c = [ '#ff6f91', '#ff9f43', '#34cfc4', '#ffd166', '#9b72ff' ][i % 5]
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="${c}" opacity="0.55"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="${c}"/>`
+    }).join('')
+    const trailSvg = sampleTrail(3.2).map(([ x, z ]) =>
+    {
+        const p = toPx(x, z)
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#8beeff" opacity="0.9"/>`
+    }).join('')
+    const abyssC = toPx(ABYSS.x, ABYSS.z)
+    const abyssR = ABYSS.radius / WORLD_SIZE * SIZE
+
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
         <defs>
             <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
@@ -163,7 +166,16 @@ async function main()
             </radialGradient>
         </defs>
         <circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="395" fill="none" stroke="rgba(139, 238, 255, 0.16)" stroke-width="2" stroke-dasharray="10 8"/>
+        <defs>
+            <radialGradient id="abyssShade" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#020814" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#020814" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <circle cx="${abyssC.x.toFixed(1)}" cy="${abyssC.y.toFixed(1)}" r="${abyssR.toFixed(1)}" fill="url(#abyssShade)"/>
         ${kelpSvg}
+        ${coralSvg}
+        ${trailSvg}
         <path d="${ringPath}" fill="none" stroke="rgba(52, 207, 196, 0.55)" stroke-width="4" stroke-dasharray="9 7"/>
         ${archSvg}
         ${ringSvg}

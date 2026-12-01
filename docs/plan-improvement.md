@@ -29,11 +29,11 @@ Status dos planos anteriores:
 |---|---|---|---|---|
 | 1.1 | ✅ **Feito em 2026-12-01:** classes, referências (`ClosingManager`, `Menu`, `Game.js`, `Audio.js`) e assets exclusivos movidos para `pode_apagar/` — **5 classes de área são código morto**: `BowlingArea`, `CookieArea`, `ToiletArea`, `BehindTheSceneArea` e `CircuitArea` existem, mas `Areas.js:18-28` só instancia 9 classes (o nó `circuit` vira `PassionParkArea`). Os minijogos delas (boliche, cookie, cabine, bastidores, circuito com medalhas 28/34/42 s e Top 5), suas conquistas (`strike`, `cookie`, `toiletDown`, `circuitFinish*`, `circuitLeaderboard`) e chaves (`vn_circuit_*`, `vn_cookies_count_v1`) nunca rodam | `Areas.js:18-28`; nenhum `new BowlingArea/CookieArea/ToiletArea/BehindTheSceneArea/CircuitArea`; `CircuitArea` só é importada pelas constantes `STATE_*` | decidir por área: reativar (nó no `areas.glb` + entrada em `Areas.js` + conquista em `data/achievements.js`) ou mover classes e assets (`static/behindTheScene/`, `static/circuit/` etc.) para `pode_apagar/`. Não adicionar as conquistas sem reativar as áreas, senão elas ficam impossíveis | M |
 | 1.2 | Conquista `whisper` não existe; o mural só aparece com `VITE_SERVER_URL` | `Whispers.js:323`; `World.js:91-93` | se o mural voltar, criar a conquista; senão, remover a chamada | P |
-| 1.3 | Respawns `onlyFans` e `test` ainda existem; o respawn "mais próximo" pode levar ao canto vazio do Social ou ao ponto de teste | `respawnsReferences.glb`; `build-map-phase5.mjs:254` | remover os dois nós (script idempotente, como o `remove-onlyfans.mjs`) | P |
+| 1.3 | ✅ **Feito em 2026-12-01** (`REMOVED_RESPAWNS` no `build-map-phase5.mjs`) — Respawns `onlyFans` e `test` ainda existem; o respawn "mais próximo" pode levar ao canto vazio do Social ou ao ponto de teste | `respawnsReferences.glb`; `build-map-phase5.mjs:254` | remover os dois nós (script idempotente, como o `remove-onlyfans.mjs`) | P |
 | 1.4 | ✅ **Feito em 2026-12-01:** logos em pedra da marca Timeline (Repositório, pedestal de 180°) e do site (Site, 103°) via `scripts/add-social-logos.mjs`; pedestal vazio de 25° removido; cada ponto interativo ancorado no seu pedestal (`pedestal` em `data/social.js`). Resta: logo do X sem link — Social: 8 pedestais no arco, 5 logos e 6 links. Há **2 pedestais vazios**, um **logo do X sem link**, Site e Repositório **sem logo**, e os losangos interativos não se alinham aos pedestais | captura da área; `data/social.js`; `SocialArea.setLinks` distribui por ângulo (raio 6) sem olhar os pedestais | um pedestal por link, com o logo certo, e o ponto interativo ancorado no pedestal (`ref` por link no glb) | M |
 | 1.5 | O HUD chama o veículo de **"AGRO-ROVER"**, mas o modelo é uma picape die-cast (e o texto da home fala em "Agro-Rover") | `i18n.js:265/609`, `i18n.js:10/363` | renomear para algo coerente (ex.: "Timeline Rover"), nas duas línguas | P |
 | 1.6 | Textos fixos em inglês numa interface pt-BR | `Whispers.js:386` ("Your message here"), `Options.js:95` ("WebGL") | passar pelo i18n | P |
-| 1.7 | Carreira: uma árvore no meio do caminho, colada ao spawn, cobre as pedras da linha do tempo | captura do respawn `career` | mover a árvore (layout em `build-map-phase5.mjs`) ou o respawn | P |
+| 1.7 | ✅ **Feito em 2026-12-01:** o builder deixa um corredor sem árvores entre cada respawn e o centro da sua área — Carreira: uma árvore no meio do caminho, colada ao spawn, cobre as pedras da linha do tempo | captura do respawn `career` | mover a árvore (layout em `build-map-phase5.mjs`) ou o respawn | P |
 | 1.8 | ✅ **Feito em 2026-12-01:** rampas de sentido único (setas animadas no sentido do lançamento, pares decolagem/pouso, trilhos sólidos e catraca) — StuntPark: a rampa fica colada ao spawn do Início, com a base sobre a água; logo na saída o carro sobe a rampa, derruba as letras VICTOR NEVES e pode ficar preso entre a rampa e uma árvore (o bloqueio em si é o comportamento esperado de barreira) | sessão dirigindo: W por 2 s a partir do spawn | afastar a rampa uns 10 m do spawn e da linha das letras | P |
 | 1.9 | **Dev server**: qualquer escrita em `static/` reinicia o Vite. A aba aberta fica com o Rapier duplicado, entra em respawn em loop e dispara som de teleporte e buzina várias vezes por segundo | `vite.config.js:172` (`restart({ restart: ['../static/**'] })`); erro `getUint8ArrayMemory0 … memory` | trocar por reload completo da página (`server.watch` + `full-reload`) ou limitar o restart a `../static/**/*.json`; no `Player`, não respawnar em loop quando a física lança exceção | P |
 
@@ -41,11 +41,11 @@ Status dos planos anteriores:
 
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
-| 2.1 | **~600 mil triângulos em qualquer ponto**: grama e folhagem não fazem culling por distância nem LOD | medição por área (603–624 mil) | culling por célula do `Grass.js` (só células perto da câmera) e LOD/impostor para árvores distantes; meta < 250 mil | G |
+| 2.1 | **~600 mil triângulos em qualquer ponto**: grama e folhagem não fazem culling por distância nem LOD | medição por área (603–624 mil) | culling por célula do `Grass.js` (só células perto da câmera) e LOD/impostor para árvores distantes; meta < 250 mil. **Pré-requisito do terreno de 256 m** avaliado em [Mapas §5](05-Mapas.md): sem o culling, a grama cresce com a área | G |
 | 2.2 | ✅ **Feito em 2026-12-01:** `Quality.setAdaptive()` desce para o nível 1 após 4 s abaixo de ~40 FPS (só desce; respeita a troca manual) — Sem ajuste automático de qualidade: nível inicial 0 no desktop e 1 no mobile, com troca só manual nas Opções (`Options.js:57`) | `Quality.js:13`; `Ticker.deltaAverage` usado só em `PhysicsVehicle.js:715` | baixar pixel ratio, bloom e sombra quando `deltaAverage` passar de ~20 ms por 3 s, e subir de volta com histerese | M |
 | 2.3 | ✅ **Feito em 2026-12-01:** pixel ratio máximo 1,5 e bloom com 3 mips. Resta: DOF desligável — Pós-processo pesado: bloom de 5 mips + DOF sempre ligados no nível 0, com pixel ratio até 2 | `Rendering.js:82/87`, `Viewport.js:24-25` | teto de pixel ratio 1,5; bloom com 3 mips; DOF desligável nas Opções | P |
 | 2.4 | ✅ **Feito em 2026-12-01:** `castShadow` desligado em folhas, flores e confete. Resta: avaliar shadow map 1024 — Muitos objetos projetam sombra (folhas, flores, confete, folhagem) num shadow map de 2048 | `Leaves.js:281`, `Flowers.js:156`, `Confetti.js:116`, `Foliage.js:197`, `Ligthing.js:23` | tirar `castShadow` de partículas e flores; avaliar 1024 com cascata simples | P |
-| 2.5 | Draw calls acima do orçamento (até 318 contra 180) | medição | instanciar o que ainda é mesh por área (folhagem, flores); juntar materiais do `areas.glb` (27) por atlas da paleta | M |
+| 2.5 | Draw calls acima do orçamento (até 318 contra 180) | medição | instanciar o que ainda é mesh por área (folhagem, flores); juntar materiais do `areas.glb` (27) por atlas da paleta. Os 33 marcos de ano custam 2 draw calls e a trilha e o Abismo, 2 instâncias. Os 6 corais do Jardim seguem o padrão antigo, um mesh por peça (~25 a mais, só debaixo d'água), e são os primeiros candidatos a instanciar | M |
 | 2.6 | Músicas em 320 kbps: 18 MB só de trilha | `static/sounds/musics/*.mp3` | reencodar em 128–160 kbps (ou Opus/WebM com fallback MP3): ~12 MB a menos | P |
 | 2.7 | Sons de ambiente longos carregam no início | `Audio.js:84` (`preload` padrão) | `preload: false` para ondas, vento, chuva e fogo, carregando ao entrar na zona | P |
 | 2.8 | Texturas sem KTX2 em produção | `compress.js` sem `toktx`; 347 PNG | instalar KTX-Software no CI e gerar KTX2/etc1s, ou WebP onde KTX2 não couber | M |
@@ -99,7 +99,7 @@ Status dos planos anteriores:
 |---|---|---|---|---|
 | 6.1 | Código legado da versão anterior na raiz (página 2D + mundo 3D próprio) que não vai ao ar | `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, `scripts/build.mjs`; o deploy publica só `game/dist` | decidir: reaproveitar a página 2D como "versão texto" (3.1) ou mover para `pode_apagar/` | M |
 | 6.2 | ✅ **Feito em 2026-12-01:** `easter/`, `blackFriday/`, `christmas/`, `circuit/` e `previews/easter.*` movidos para `pode_apagar/` — Assets sem referência | `static/easter/`, `static/blackFriday/`, `static/ui/previews/easter.*`, encoders Draco em `static/draco/` | remover (o `dist` já os descarta) | P |
-| 6.3 | Duplicatas PNG e WebP dos mapas de UI no repositório | `static/ui/map/*.png` (1,8 MB) | manter só o WebP, se nenhum fallback usar o PNG | P |
+| 6.3 | Duplicatas PNG e WebP dos mapas de UI no repositório | `static/ui/map/*.png` (1,8 MB) | o jogo e o minimapa do HUD só usam o WebP; os PNG ainda são lidos por `analyze-maps.mjs` e `propose-maps.mjs` (máscara de terra). Passar esses scripts para WebP e parar de gerar o PNG no `build-map-phase5.mjs` e no `generate-underwater-map.mjs` | P |
 | 6.4 | Sem testes automatizados de jogo | — | smoke test no CI: build + abrir o `dist` num Chrome real (não SwiftShader) e checar `Game.getInstance().world` e zero exceções por 10 s | M |
 
 ## Pendências herdadas do plano 3D
@@ -107,10 +107,22 @@ Status dos planos anteriores:
 - **G6**: playtest em Desktop (WebGPU e WebGL2) e Mobile, com Lighthouse. É o único checkbox aberto.
 - Decisões que mudaram e valem como referência: a Máquina do Tempo abre o repositório no GitHub; o site é publicado direto de `game/dist` (sem `play/`); o gradiente da grama é o de `Grass.js:127-130`; a conquista `areas` tem meta 9 (as 9 áreas do `areas.glb`).
 
+## Mapas (de [Mapas](05-Mapas.md))
+
+Executado em 2026-12-01: estrada-anel com 33 marcos de ano, Formação, ponte do anel, "Voltar a 1994", pins dos distritos, Pista de testes, minimapa no HUD, e no subaquático o fundo em rampa, o Abismo, o Jardim de Corais e a trilha. Pendentes:
+
+| # | Item | Esf. |
+|---|---|---|
+| 7.1 | Decidir a fusão Projetos + Lab ("Oficina"): hoje 4 dos 6 itens do Lab repetem Projetos | M–G |
+| 7.2 | Mais fatos por ano em `data/timeline.js` (hoje 10 dos 33 marcos têm texto, além do 2026, "agora"); é o que transforma o anel em jornada sem ampliar o terreno | P |
+| 7.3 | Terreno de 256 m, só depois do 2.1 | G |
+| 7.4 | Escurecer de fato o Abismo (névoa e luz por profundidade em `WorldManager.enterUnderwater`) | P |
+
 ## Ordem sugerida
 
-1. **Sprint de correções** (1–2 dias): 1.2–1.9, 3.4, 4.1–4.3, e a decisão do 1.1 (reativar ou arquivar as áreas inativas).
-2. **Performance** (3–5 dias): 2.3, 2.4, 2.6, 2.7, 2.10, 2.11 (rápidos), depois 2.2 e 2.1.
-3. **Recrutador primeiro** (2–3 dias): 3.1, 3.2, 3.3, 6.1.
+1. **Sprint de correções** (1 dia): 1.2, 1.4 (logo do X), 1.5, 1.6, 1.9, 3.4, 4.1–4.3. (1.1, 1.3, 1.7 e 1.8 estão feitos.)
+2. **Performance** (3–5 dias): o que resta de 2.3, 2.4 e 2.11, mais 2.6 e 2.7 (rápidos); depois 2.1 (destrava o 7.3) e 2.5.
+3. **Recrutador primeiro** (2–3 dias): o restante de 3.1 (versão texto), 3.3, 6.1 e 7.2.
 4. **Acabamento visual** (2–3 dias): 5.2, 5.3, 5.5, 5.6.
-5. **Acessibilidade e manutenção** (contínuo): 3.6–3.8, 4.4–4.7, 6.2–6.4, G6.
+5. **Acessibilidade e manutenção** (contínuo): 3.6–3.8, 4.4–4.7, 6.3, 6.4, G6.
+6. **Decisões de conteúdo** (humanas): 7.1 e o que entra em 7.2.

@@ -414,13 +414,14 @@ export class StuntPark
         this.addStuntHoop(39.0, 3.9, 14.0, 0, 2.4, '#22d3ee', 'stunt.turboHoop')
 
         // ====================================================================
-        // 2. OVERPASS TABLETOP OESTE (-59, 0, -34) — Ponte Aerea de Manobras
+        // 2. PISTA DE TESTES (39, 0, -13) — tabletop entre Agro e Tech, fora do anel cronologico
+        //    (antes ficava em (-59, -34), entre Carreira e Lab; ver docs/05-Mapas.md)
         // ====================================================================
-        this.addTurboPad(-59.0, -23.0, Math.PI, 3.2, 3.8)
-        this.addRamp(-59.0, -27.9, Math.PI, 3.8, 5.8, 1.75, this.mats.magenta)
-        this.addFlatDeck(-59.0, -34.0, 0, 3.8, 6.8, 1.75, this.mats.magenta)
-        this.addRamp(-59.0, -40.1, 0, 3.8, 5.8, 1.75, this.mats.cyan, true) // pouso
-        this.addStuntHoop(-59.0, 4.2, -34.0, 0, 2.45, '#e879f9', 'stunt.tabletopHoop')
+        this.addTurboPad(39.0, -2.0, Math.PI, 3.2, 3.8)
+        this.addRamp(39.0, -6.9, Math.PI, 3.8, 5.8, 1.75, this.mats.magenta)
+        this.addFlatDeck(39.0, -13.0, 0, 3.8, 6.8, 1.75, this.mats.magenta)
+        this.addRamp(39.0, -19.1, 0, 3.8, 5.8, 1.75, this.mats.cyan, true) // pouso
+        this.addStuntHoop(39.0, 4.2, -13.0, 0, 2.45, '#e879f9', 'stunt.tabletopHoop')
 
         // ====================================================================
         // 3. SALTO POR DO SOL SUDOESTE (-33, 0, 17.5) — Rampa Seca + Duplo Aro

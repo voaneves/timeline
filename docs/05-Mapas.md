@@ -1,6 +1,8 @@
-# Mapas: investigação e proposta
+# Mapas: investigação, proposta e o que foi construído
 
 [← Início](Home.md)
+
+As seções 1 a 4 registram a investigação e a proposta como foram feitas. O resultado da execução, com as medições novas e as decisões, está na [seção 5](#5-o-que-foi-construído-2026-12-01).
 
 Investigação de 2026-12-01 dos dois mapas (ilha e mundo subaquático), feita com dados: as posições vêm do código (`build-map-phase5.mjs`, `PassionParkArea.js`, `StuntPark.js`, `UnderwaterWorld.js`) e a área de terra vem da imagem do mapa. Para reproduzir:
 
@@ -29,7 +31,7 @@ node scripts/propose-maps.mjs   # proposta + docs/img/maps/*-proposal.webp
 
 1. **Não há jornada.** Com 27–32 m entre áreas e a câmera cobrindo ~30 m, quase sempre há duas áreas na tela ao mesmo tempo. Uma área nunca aparece sozinha no horizonte para o visitante decidir ir até ela: tudo chega ao mesmo tempo, e a ilha inteira se cruza em meio minuto.
 2. **A ilha "lotada" é a que tem mais terra morta.** No oeste, 6 áreas se espremem no centro (Carreira, Projetos, Lab, Social e Início, com a mesa de salto no meio delas), enquanto o **lobo sul, logo atrás do spawn**, é a maior zona morta do mapa. A primeira coisa às costas do visitante é terreno vazio.
-3. **A ilha leste não está vazia, está muda.** Os 5 distritos do Parque das Paixões (Agro, Tech, Negócios, Música e Musculação) têm conteúdo 3D completo, mas nenhum tem pin nem rótulo no mapa. Por isso aparecem como praças vazias. Além disso, o pin "Parque das Paixões" fica em cima da rampa dupla da Arena Acrobática (36,10 contra 39,10).
+3. **A ilha leste não está vazia, está muda.** Os 5 distritos do Parque das Paixões (Agro, Tech, Negócios, Música e Musculação) têm conteúdo 3D completo, mas nenhum tem pin nem rótulo no mapa. Por isso aparecem como praças vazias. *(Correção feita na execução: a análise usou o centro da área do Parque, (36, 10). O pin do mapa fica no respawn `circuit`, na cabeceira leste da ponte central, em (9,5, 8), e não sobre a Arena. Não havia sobreposição a corrigir.)*
 4. **A ordem narrativa zigue-zagueia.** O caminho Início → Carreira → Projetos → Lab → Social → Santuário → Conquistas → Máquina do Tempo → Parque cruza a ilha oeste de sul a norte, volta a oeste e salta para o nordeste. A ideia de "linha do tempo" não existe no espaço: a Carreira é um ponto, não um percurso.
 5. **Conflitos de uso:** a mesa de salto fica no meio de Lab e Carreira, com os raios sobrepostos. A Passagem Subaquática está no fim de um píer isolado, fora de qualquer fluxo.
 6. **O mapa de UI:** os rótulos se atropelam no oeste ("Lab & Dados" fica sob o marcador do carro, e "Projetos" sai do seu losango). Não há minimapa no HUD; só a bússola.
@@ -53,7 +55,7 @@ O visitante chega pelo farol, no sul, e tudo está ao norte. Metade do mundo é 
 
 ![Proposta da superfície](img/maps/surface-proposal.webp)
 
-**A ideia:** o logo da marca é um "T" cuja barra é uma linha do tempo com marcos, terminando num **ponto vermelho, o "agora"**. A proposta faz o mapa *ser* esse logo. Uma estrada em anel percorre o arquipélago em ordem cronológica, com **32 marcos de ano (1994→2026)** no acostamento. O anel termina no ponto vermelho da **Máquina do Tempo (2026 · agora)**, que fecha o ciclo e leva de volta a 1994. Quem dirige a estrada lê a vida do Victor na ordem. Quem abre o mapa vê o logo.
+**A ideia:** o logo da marca é um "T" cuja barra é uma linha do tempo com marcos, terminando num **ponto vermelho, o "agora"**. A proposta faz o mapa *ser* esse logo. Uma estrada em anel percorre o arquipélago em ordem cronológica, com **33 marcos de ano (1994→2026)** no acostamento. O anel termina no ponto vermelho da **Máquina do Tempo (2026 · agora)**, que fecha o ciclo e leva de volta a 1994. Quem dirige a estrada lê a vida do Victor na ordem. Quem abre o mapa vê o logo.
 
 | Mudança | Por quê |
 |---|---|
@@ -98,3 +100,43 @@ O visitante chega pelo farol, no sul, e tudo está ao norte. Metade do mundo é 
 2. **Narrativa (3–5 dias):** estrada-anel com marcos de ano (`build-map-phase5.mjs` já gera estradas e layout); Formação no lobo sul; nova ponte; Máquina do Tempo fechando o ciclo.
 3. **Conteúdo (3–5 dias):** fusão Projetos + Lab em Oficina; espiral subaquática com Jardim de Corais, Abismo e Cápsula Arquitetura.
 4. **Escala (avaliar):** terreno de 256 m, mantendo a performance (ver plano de melhorias, item 2.1).
+
+---
+
+## 5. O que foi construído (2026-12-01)
+
+![Superfície construída](img/maps/surface-built.webp)
+
+![Subaquático construído](img/maps/underwater-built.webp)
+
+Medido com `node scripts/analyze-maps.mjs --built`, com o mesmo critério da proposta: ponto de interesse a ≤ 16 m, e estrada ou trilha a ≤ 7 m.
+
+| Meta | Antes | Proposta | Construído |
+|---|---|---|---|
+| Terra morta (superfície) | 27% | 23% | **19%** (oeste 26%, leste 11%) |
+| Bacia sem conteúdo (subaquático) | 48% | 21% | **27%** |
+| Percurso narrativo | 282 m em zigue-zague, ~33 s | anel de 539 m | **anel de 554 m** com 33 marcos, ~1,1 min só dirigindo |
+| Conteúdo sem pin no mapa | 5 distritos | 0 | **0** |
+
+### Superfície
+
+- **Estrada-anel cronológica.** O traçado está em `sources/data/timelineRoad.js`, a fonte única do builder e do jogo. A estrada passa por Início (1994) → Formação → Carreira (2017) → Projetos (2019) → Lab (2021) → Social (2022) → Santuário (2023) → Conquistas (2024) → ponte nova (2025) → Máquina do Tempo (2026) → distritos → ponte central → Início. Os anos-âncora seguem `data/timeline.js` (Origens 1994–2011, UNICAMP 2012–16, Indústria 2017–19, Dados 2019–21, depois Transformação). O atalho Carreira → Ponte Norte → Santuário e o acesso ao píer continuam como ramais.
+- **Marcos de ano** (`World/TimelineRoad.js`): são 33 placas, desenhadas em 2 malhas para não pesar nas draw calls. Ao passar por um marco, a placa acende e mostra **o fato real daquele ano**, tirado dos destaques de `data/timeline.js` (ex.: 2005, primeiro blog). Ano sem fato só acende, nenhum texto foi inventado. Em 2026, a placa vermelha diz "agora" e a Máquina do Tempo leva de volta a 1994. Isso é o "ritmar com paradas" da proposta, sem frear o carro.
+- **Formação** no lobo sul: uma praça e um laço de estrada com os anos 1994–2012 (Origens + UNICAMP). Ao entrar, aparece o capítulo. As pedras da Carreira continuam na área da Carreira: a Formação é um trecho de estrada com marcos, não uma área nova, e a contagem de áreas segue 9.
+- **Ponte nova** entre Conquistas e a Máquina do Tempo: é uma cópia da ponte original, sobre um canal estreitado para ~4 m. A travessia foi testada dirigindo.
+- **Máquina do Tempo:** o ponto principal continua abrindo o repositório no GitHub (decisão anterior). Foi acrescentado um segundo ponto, "Voltar a 1994", que leva ao Início. As duas promessas ficam de pé.
+- **Mapa:** os 5 distritos agora têm pin roxo e nome. Também ganharam pin a Formação e a Pista de testes. A estrada aparece como linha do tempo, com um tique por ano e os anos-chave, e o progresso mostra "anos percorridos". A anticolisão de rótulos já existia (`Map.layoutLabels`) e passou a valer para os pins novos.
+- **Mesa de salto → Pista de testes**, em (39, −13), entre Agro e Tech, fora do anel.
+- **Minimapa circular no HUD**, com norte fixo e o carro no centro.
+- De carona, saíram os respawns `onlyFans` e `test` (plano 1.3) e foi aberto um corredor sem árvores entre cada respawn e sua área (plano 1.7).
+
+### Subaquático
+
+Na proposta, a profundidade não tinha significado. Agora o fundo desce para o norte (`sources/data/underwaterLayout.js`). A chegada e o farol ficam no raso, ao sul. GitOps e Dados ficam a meia água, WebGPU e OSS mais fundo, e o **Abismo das Ruínas** é o ponto mais fundo da bacia (~−21 m), com brilho bioluminescente. A metade sul ganhou o **Jardim de Corais**. Uma **trilha luminosa** de pedras no fundo leva da chegada ao Jardim, ao Naufrágio, às cápsulas e ao Abismo. O mapa subaquático ganhou os dois pins novos.
+
+### O que ficou de fora, e por quê
+
+- **Fusão Projetos + Lab em "Oficina":** a duplicação continua (4 dos 6 itens do Lab repetem Projetos). Fundir as áreas mexe no `areas.glb`, na conquista `areas` (meta 9) e no painel do Lab, que pressupõe pelo menos 4 itens. O passo barato, enxugar `data/lab.js`, deixaria o Lab com 2 itens. A decisão é de conteúdo. As opções são (a) fundir as áreas, (b) o Lab virar só "código aberto" com itens novos, ou (c) manter como está.
+- **Cápsula Arquitetura:** não foi criada. O único conteúdo real disponível (capítulo "Transformação Digital · GitOps & Open Source") repete a Cápsula GitOps. O Abismo ficou como o fundo do percurso, sem cápsula própria.
+- **Spawn subaquático no centro:** a chegada já fica perto do centro, em (0, 13). O que faltava era motivo para ir ao sul, e isso o Jardim resolveu.
+- **Terreno de 256 m:** fica para avaliação, sem execução. O anel tem 554 m e leva ~1 min dirigindo (2–3 min com as notificações e as áreas). Para chegar a 2–3 min só dirigindo seria preciso ~1,6× a escala. O custo, porém, é alto. Ampliar exige refazer o terreno (`terrain.glb` 129×129, `terrain.png` 512²) e espalhar de novo todos os props. A grama, que já está em ~600 mil triângulos (plano 2.1), cresceria com a área. Recomendação: só depois do culling da grama (2.1). Antes disso, a alavanca melhor é conteúdo nos marcos.

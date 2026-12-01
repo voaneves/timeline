@@ -1,6 +1,8 @@
 import { clamp } from 'three/src/math/MathUtils.js'
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
+import { FORMATION, sampleRing } from '../data/timelineRoad.js'
+import { seabedHeight } from '../data/underwaterLayout.js'
 
 export class Map
 {
@@ -168,7 +170,7 @@ export class Map
                 {
                     if(this.game.worldManager?.isUnderwater)
                         this.game.worldManager.exitUnderwater()
-                    this.game.physicalVehicle.moveTo(new THREE.Vector3(24.5, 2.2, 10), Math.PI * 0.5)
+                    this.game.physicalVehicle.moveTo(new THREE.Vector3(24.5, 2.2, 10), 0)
                     this.game.view.focusPoint.isTracking = true
                 }
             },
@@ -237,6 +239,88 @@ export class Map
                 }
             },
         ]
+
+        // Distritos do Parque das Paixões, capítulo Formação e pista de testes: teleportam para o ponto
+        // mais próximo da estrada-anel, já alinhado ao sentido da narrativa
+        const ring = sampleRing(12).points
+        const onRing = (x, z) =>
+        {
+            let best = 0
+            let bestD = Infinity
+            for(let i = 0; i < ring.length - 1; i++)
+            {
+                const d = Math.hypot(ring[i][0] - x, ring[i][1] - z)
+                if(d < bestD) { bestD = d; best = i }
+            }
+            const a = ring[best], b = ring[best + 1]
+            // moveTo: frente do carro = (cos r, 0, -sin r)
+            return { position: new THREE.Vector3(a[0], 2.2, a[1]), yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) }
+        }
+        const teleport = (x, z) => () =>
+        {
+            if(this.game.worldManager?.isUnderwater)
+                this.game.worldManager.exitUnderwater()
+            const target = onRing(x, z)
+            this.game.physicalVehicle.moveTo(target.position, target.yaw)
+            this.game.view.focusPoint.isTracking = true
+        }
+        const districts = [
+            [ 'map.district.agro', 24, -16, 'is-label-right' ],
+            [ 'map.district.tech', 54, -10, '' ],
+            [ 'map.district.business', 56, 22, '' ],
+            [ 'map.district.music', 28, 38, 'is-label-below' ],
+            [ 'map.district.gym', 16, 12, 'is-label-below' ],
+        ]
+        for(const [ key, x, z, labelClass ] of districts)
+        {
+            this.specialLocations.push({
+                key,
+                realm: 'surface',
+                type: 'district',
+                className: `is-district-pin ${labelClass}`,
+                position: new THREE.Vector3(x, 0, z),
+                onClick: teleport(x, z)
+            })
+        }
+        this.specialLocations.push({
+            key: 'map.formation',
+            realm: 'surface',
+            type: 'chapter',
+            className: 'is-chapter-pin is-label-below',
+            position: new THREE.Vector3(FORMATION.x, 0, FORMATION.z),
+            onClick: teleport(FORMATION.x, FORMATION.z)
+        })
+        this.specialLocations.push({
+            key: 'map.testTrack',
+            realm: 'surface',
+            type: 'stunt',
+            className: 'is-stunt-pin is-label-right',
+            position: new THREE.Vector3(39, 0, -13),
+            onClick: () =>
+            {
+                if(this.game.worldManager?.isUnderwater)
+                    this.game.worldManager.exitUnderwater()
+                this.game.physicalVehicle.moveTo(new THREE.Vector3(39, 2.2, 5), Math.PI * 0.5)
+                this.game.view.focusPoint.isTracking = true
+            }
+        })
+
+        // Subaquático: Jardim de Corais (sul, raso) e Abismo das Ruínas (norte, o ponto mais fundo)
+        for(const [ key, x, z, labelClass ] of [ [ 'map.coralGarden', 6, 46, 'is-label-right' ], [ 'map.abyss', 0, -62, 'is-label-below' ] ])
+        {
+            this.specialLocations.push({
+                key,
+                realm: 'underwater',
+                type: 'underwater',
+                className: `is-underwater-pin ${labelClass}`,
+                position: new THREE.Vector3(x, 0, z),
+                onClick: () =>
+                {
+                    this.game.physicalVehicle.moveTo(new THREE.Vector3(x, seabedHeight(x, z) + 3.0, z + 5), Math.PI * 0.5)
+                    this.game.view.focusPoint.isTracking = true
+                }
+            })
+        }
 
         for(const item of this.specialLocations)
         {
@@ -353,8 +437,12 @@ export class Map
         this.inspector.cta.textContent = this.game.i18n.t(ctaKey)
 
         const dot = this.inspector.dot
-        dot.classList.remove('is-visited', 'is-stunt', 'is-underwater', 'is-surface')
-        if(item.type === 'stunt')
+        dot.classList.remove('is-visited', 'is-stunt', 'is-underwater', 'is-surface', 'is-district', 'is-chapter')
+        if(item.type === 'district')
+            dot.classList.add('is-district')
+        else if(item.type === 'chapter')
+            dot.classList.add('is-chapter')
+        else if(item.type === 'stunt')
             dot.classList.add('is-stunt')
         else if(item.type === 'underwater')
             dot.classList.add('is-underwater')
@@ -646,6 +734,12 @@ export class Map
         this.updateProgress()
     }
 
+    updateTimeline()
+    {
+        if(this.initiated && this.modal.isOpen)
+            this.updateProgress()
+    }
+
     updateProgress()
     {
         const isUnderwater = !!this.game.worldManager?.isUnderwater
@@ -688,7 +782,9 @@ export class Map
 
         const areasText = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
         const trophiesText = this.game.i18n.t('map.parkTrophies', { count: parkCount })
-        this.progress.element.textContent = `${areasText} · ${trophiesText}`
+        const road = this.game.world?.timelineRoad
+        const yearsText = road ? ` · ${this.game.i18n.t('map.timelineProgress', { count: road.visited.size, total: road.markers.length })}` : ''
+        this.progress.element.textContent = `${areasText} · ${trophiesText}${yearsText}`
 
         for(const item of this.locations.items)
             item.element.classList.toggle('is-visited', visited.has(item.respawnName))

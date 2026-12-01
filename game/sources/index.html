@@ -208,6 +208,13 @@
             <div class="uw-hint" data-i18n="hud.underwater.hint">Segure Espaço para subir · M Mapa</div>
         </div>
 
+        <!-- Minimapa circular (norte fixo): carro no centro, estrada-anel da linha do tempo visivel -->
+        <div class="js-aaa-minimap aaa-minimap" aria-hidden="true">
+            <div class="minimap-inner js-minimap-inner"><img class="js-minimap-img" alt="" decoding="async"></div>
+            <div class="minimap-player js-minimap-player"></div>
+            <span class="minimap-north">N</span>
+        </div>
+
         <!-- AAA Bottom-Right Kinetic Speedometer & Telemetry -->
         <div class="js-aaa-speedo aaa-speedo" aria-hidden="true">
             <div class="speedo-row">
@@ -1015,6 +1022,8 @@
                             <span class="legend-item is-unvisited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.unvisited">Explorar</span></span>
                             <span class="legend-item is-visited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.visited">Visitado</span></span>
                             <span class="legend-item is-stunt is-surface-only"><i class="dot"></i><span data-i18n="map.legend.stunts">Acrobacias</span></span>
+                            <span class="legend-item is-district is-surface-only"><i class="dot"></i><span data-i18n="map.legend.district">Distrito</span></span>
+                            <span class="legend-item is-timeline is-surface-only"><i class="dot"></i><span data-i18n="map.legend.timeline">Linha do tempo</span></span>
                             <span class="legend-item is-underwater is-surface-only"><i class="dot"></i><span data-i18n="map.legend.underwater">Subaquático</span></span>
                             <span class="legend-item is-capsule is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.capsule">Cápsula</span></span>
                             <span class="legend-item is-beacon is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.beacon">Retorno</span></span>

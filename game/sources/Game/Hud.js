@@ -55,6 +55,10 @@ export class Hud
             boostSegs: [ ...this.dom.querySelectorAll('.js-boost-seg') ],
             depthFill: this.dom.querySelector('.js-depth-fill'),
             depthVal: this.dom.querySelector('.js-depth-val'),
+            minimap: this.dom.querySelector('.js-aaa-minimap'),
+            minimapInner: this.dom.querySelector('.js-minimap-inner'),
+            minimapImg: this.dom.querySelector('.js-minimap-img'),
+            minimapPlayer: this.dom.querySelector('.js-minimap-player'),
         }
 
         this.smoothedSpeed = 0
@@ -609,5 +613,74 @@ export class Hud
 
         this.updateCompass()
         this.updateSpeedo(dt)
+        this.updateMinimap()
+    }
+
+    // Minimapa circular: a textura do mapa (192 m) desliza sob o carro; mostra ~MINIMAP_RADIUS m ao redor
+    updateMinimap()
+    {
+        const { minimap, minimapInner, minimapImg, minimapPlayer } = this.el
+        if(!minimap || !minimapImg)
+            return
+
+        const isUnderwater = !!this.game.worldManager?.isUnderwater
+        const isNight = !!this.game.dayCycles?.intervalEvents?.get('night')?.inInterval
+        const url = isUnderwater ? 'ui/map/map-underwater.webp' : (isNight ? 'ui/map/map-night.webp' : 'ui/map/map-day.webp')
+        if(url !== this.minimapUrl)
+        {
+            this.minimapUrl = url
+            minimapImg.src = url
+        }
+
+        // Tamanho em cache (ler clientWidth todo frame força reflow depois das escritas do velocímetro)
+        if(this.minimapSize === undefined)
+        {
+            const measure = () => { this.minimapSize = minimap.clientWidth }
+            measure()
+            this.game.viewport?.events?.on?.('change', measure)
+        }
+        let size = this.minimapSize
+        if(!size)
+        {
+            // Oculto (touch, tela pequena, intro): remede de vez em quando, sem tocar no DOM
+            if(this.game.ticker.elapsed - (this.minimapProbe || 0) > 1)
+            {
+                this.minimapProbe = this.game.ticker.elapsed
+                this.minimapSize = minimap.clientWidth
+            }
+            return
+        }
+
+        const radius = 42
+        const mapPx = size * 0.5 * (192 / radius)
+        const position = this.game.physicalVehicle?.position
+        if(!position)
+            return
+
+        const left = size * 0.5 - (position.x / 192 + 0.5) * mapPx
+        const top = size * 0.5 - (position.z / 192 + 0.5) * mapPx
+        if(mapPx !== this.minimapPx)
+        {
+            this.minimapPx = mapPx
+            minimapInner.style.width = `${mapPx}px`
+            minimapInner.style.height = `${mapPx}px`
+        }
+        const transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+        if(transform !== this.minimapTransform)
+        {
+            this.minimapTransform = transform
+            minimapInner.style.transform = transform
+        }
+
+        const forward = this.game.physicalVehicle.forward
+        if(forward)
+        {
+            const rotation = `translate(-50%, -50%) rotate(${Math.atan2(forward.x, -forward.z).toFixed(2)}rad)`
+            if(rotation !== this.minimapRotation)
+            {
+                this.minimapRotation = rotation
+                minimapPlayer.style.transform = rotation
+            }
+        }
     }
 }

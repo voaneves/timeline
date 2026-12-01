@@ -331,6 +331,69 @@
 // ----------------------------------------------------------------------------
 // Velocímetro Cinético SVG + Barra Turbo + Profundidade (Bottom-Right)
 // ----------------------------------------------------------------------------
+// Minimapa circular (canto inferior esquerdo; some no toque, onde fica o joystick)
+.aaa-minimap
+    display none
+    position fixed
+    left 18px
+    bottom 16px
+    width 150px
+    height 150px
+    border-radius 50%
+    overflow hidden
+    z-index 8
+    pointer-events none
+    background #0f3d6e
+    border 2px solid rgba(255, 255, 255, 0.55)
+    box-shadow 0 6px 20px rgba(4, 18, 36, 0.55)
+    transition opacity 0.24s ease
+
+    html.is-started &
+        display block
+
+    html.is-mode-touch &
+        display none
+
+    html.input-filter-menu &,
+    html.input-filter-modal &,
+    html.input-filter-intro &,
+    html.input-filter-cinematic &
+        opacity 0
+
+    @media only screen and (max-width 720px), (max-height 520px)
+        display none !important
+
+    .minimap-inner
+        position absolute
+        top 0
+        left 0
+        will-change transform
+
+        img
+            display block
+            width 100%
+            height 100%
+
+    .minimap-player
+        position absolute
+        top 50%
+        left 50%
+        width 0
+        height 0
+        border-left 7px solid transparent
+        border-right 7px solid transparent
+        border-bottom 14px solid #ef3b2d
+        filter drop-shadow(0 0 2px #ffffff) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6))
+
+    .minimap-north
+        position absolute
+        top 6px
+        left 50%
+        transform translateX(-50%)
+        font 800 11px/1 Nunito, sans-serif
+        color #ffffff
+        text-shadow 0 1px 2px rgba(0, 0, 0, 0.7)
+
 .aaa-speedo
     display none
     flex-direction column
