@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { abs, color, float, fract, Fn, mix, sin, smoothstep, uv, vec4 } from 'three/tsl'
+import { abs, color, float, fract, Fn, mix, positionWorld, sin, smoothstep, uv, vec2, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -80,30 +80,6 @@ export class StuntPark
             orangeGlow: this.glowMat('#fb923c', 2.0),
         }
 
-        // Setas turbo: chevrons "^" deslizando no sentido do lançamento, com rastro de brilho.
-        // Em rampas e pads, uv.y cresce para trás (+Y do plano vira -Z local); v = 1 - uv.y aponta para a frente.
-        // down = true inverte as setas (rampa de pouso: o sentido de trafego e descer o declive)
-        const makeChevronMat = (down) =>
-        {
-            // Traço fino e transparente (sem placa): 6 chevrons por faixa, rastro que esmaece para trás
-            const chevronMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
-            chevronMat.outputNode = Fn(() =>
-            {
-                const x = abs(uv().x.sub(0.5))
-                const v = down ? uv().y : uv().y.oneMinus()
-                const f = fract(v.add(x.mul(0.55)).mul(6).sub(this.game.ticker.elapsedScaledUniform.mul(1.1)))
-                const stroke = smoothstep(0, 0.03, f).mul(smoothstep(0.15, 0.11, f))
-                const trail = smoothstep(0.55, 0.15, f).mul(0.18)
-                const edge = smoothstep(0.47, 0.4, x)
-                const alpha = stroke.mul(mix(float(0.45), float(1), f.div(0.15))).add(trail).mul(edge).mul(0.9).min(1)
-                alpha.lessThan(0.01).discard()
-                const c = color('#8be9f7').mul(1.35)
-                return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, c), alpha)
-            })()
-            return chevronMat
-        }
-        this.mats.turboPad = makeChevronMat(false)
-        this.mats.turboPadDown = makeChevronMat(true)
     }
 
     setDomToast()
@@ -165,6 +141,35 @@ export class StuntPark
         this.bursts.push({ ring, age: 0, maxAge: 1.1 })
     }
 
+    // Setas turbo em coordenadas de MUNDO: a fase depende da distância percorrida ao longo do sentido de
+    // tráfego (metros) e do afastamento da linha central, então pad e rampa na mesma linha formam um fluxo
+    // contínuo, sem quebra na emenda. Material em cache por linha (sentido + ponto da linha central).
+    chevronMat(dirX, dirZ, cx, cz)
+    {
+        const key = `${dirX.toFixed(3)}|${dirZ.toFixed(3)}|${(cx * Math.abs(dirZ)).toFixed(2)}|${(cz * Math.abs(dirX)).toFixed(2)}`
+        this.chevronCache ??= new Map()
+        if(this.chevronCache.has(key))
+            return this.chevronCache.get(key)
+
+        const period = 0.95 // metros entre chevrons
+        const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        mat.outputNode = Fn(() =>
+        {
+            const rel = positionWorld.xz.sub(vec2(cx, cz))
+            const along = rel.x.mul(dirX).add(rel.y.mul(dirZ))
+            const lateral = abs(rel.x.mul(dirZ).sub(rel.y.mul(dirX)))
+            const f = fract(along.add(lateral.mul(0.55)).div(period).sub(this.game.ticker.elapsedScaledUniform.mul(1.1)))
+            const stroke = smoothstep(0, 0.03, f).mul(smoothstep(0.15, 0.11, f))
+            const trail = smoothstep(0.55, 0.15, f).mul(0.18)
+            const edge = smoothstep(0.47, 0.4, abs(uv().x.sub(0.5)))
+            const alpha = stroke.mul(mix(float(0.45), float(1), f.div(0.15))).add(trail).mul(edge).mul(0.9).min(1)
+            alpha.lessThan(0.01).discard()
+            return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#8be9f7').mul(1.35)), alpha)
+        })()
+        this.chevronCache.set(key, mat)
+        return mat
+    }
+
     // landing = true: rampa de pouso (trafego desce o declive; setas e catraca invertidas)
     addRamp(x, z, yaw, width = 3.8, length = 5.4, height = 1.65, railMat = this.mats.orangeGlow, landing = false)
     {
@@ -223,7 +228,8 @@ export class StuntPark
         coping.position.set(0, height + 0.01, length * 0.5 - 0.04)
         model.add(coping)
 
-        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.5, slopeLen * 0.9), landing ? this.mats.turboPadDown : this.mats.turboPad)
+        const travel = landing ? -1 : 1
+        const arrowOverlay = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.5, slopeLen * 0.9), this.chevronMat(Math.sin(yaw) * travel, Math.cos(yaw) * travel, x, z))
         arrowOverlay.position.set(0, height * 0.5 + 0.02 * Math.cos(slopeAngle), 0)
         arrowOverlay.rotation.x = -Math.PI * 0.5 - slopeAngle
         model.add(arrowOverlay)
@@ -358,7 +364,7 @@ export class StuntPark
         const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, 0.05, length + 0.3), this.mats.graphite)
         g.add(frame)
 
-        const pad = new THREE.Mesh(new THREE.PlaneGeometry(width, length), this.mats.turboPad)
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.62, length), this.chevronMat(Math.sin(yaw), Math.cos(yaw), x, z))
         pad.rotation.x = -Math.PI * 0.5
         pad.position.y = 0.035
         g.add(pad)
