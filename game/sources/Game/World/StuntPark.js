@@ -227,7 +227,7 @@ export class StuntPark
                         shape: 'cuboid',
                         parameters: [ width * 0.5, halfT, slopeLen * 0.5 ],
                         position: { x: 0, y: deckY, z: deckZ },
-                        rotation: qDeck,
+                        quaternion: qDeck,
                         category: 'floor'
                     },
                     // 3 blocos solidos inscritos sob a rampa fechando traseira e laterais sem sobresair do declive

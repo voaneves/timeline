@@ -5,6 +5,9 @@ import { lerp, remap, remapClamp, smallestAngle } from '../utilities/maths.js'
 
 export class PhysicsVehicle
 {
+    // Fator unico para ajustar o tamanho do trator (1 / 1.35 = ~26% menor)
+    static SCALE = 1 / 1.35
+
     constructor()
     {
         this.game = Game.getInstance()
@@ -35,15 +38,19 @@ export class PhysicsVehicle
         this._euler = new THREE.Euler()
         this._qTarget = new THREE.Quaternion()
         this._qInv = new THREE.Quaternion()
+        // Escala do veiculo em relacao ao modelo original (1 = tamanho antigo).
+        // < 1 deixa o trator menor e o mundo relativamente maior (areas menos apertadas).
+        this.scale = PhysicsVehicle.SCALE
         this.suspensionsHeights = {
-            low: 0.88,
-            mid: 1.18,
-            high: 1.24
+            low: 0.88 * this.scale,
+            mid: 1.18 * this.scale,
+            high: 1.24 * this.scale
         }
+        // Rigidez compensada: deslocamentos menores precisam de k maior para sustentar a mesma massa
         this.suspensionsStiffness = {
-            low: 20,
-            mid: 30,
-            high: 40
+            low: 20 / this.scale,
+            mid: 30 / this.scale,
+            high: 40 / this.scale
         }
 
         // Debug
@@ -94,15 +101,16 @@ export class PhysicsVehicle
     setChassis()
     {
         this.chassis = {}
+        const s = this.scale
         const object = this.game.objects.add(null, {
             type: 'dynamic',
             position: this.position,
             friction: 0.4,
             rotation: new THREE.Quaternion().setFromAxisAngle(new THREE.Euler(0, 1, 0), Math.PI * 0),
             colliders: [
-                { shape: 'cuboid', mass: 2.5, parameters: [ 1.3, 0.4, 0.85 ], position: { x: 0, y: -0.1, z: 0 }, centerOfMass: { x: 0, y: -0.5, z: 0 } }, // Main
-                { shape: 'cuboid', mass: 0, parameters: [ 0.5, 0.15, 0.65 ], position: { x: 0, y: 0.4, z: 0 } }, // Top
-                { shape: 'cuboid', mass: 0, parameters: [ 1.45, 0.36, 0.88 ], position: { x: 0.1, y: -0.05, z: 0 }, category: 'bumper' }, // Bumper
+                { shape: 'cuboid', mass: 2.5, parameters: [ 1.3 * s, 0.4 * s, 0.85 * s ], position: { x: 0, y: -0.1 * s, z: 0 }, centerOfMass: { x: 0, y: -0.5 * s, z: 0 } }, // Main
+                { shape: 'cuboid', mass: 0, parameters: [ 0.5 * s, 0.15 * s, 0.65 * s ], position: { x: 0, y: 0.4 * s, z: 0 } }, // Top
+                { shape: 'cuboid', mass: 0, parameters: [ 1.45 * s, 0.36 * s, 0.88 * s ], position: { x: 0.1 * s, y: -0.05 * s, z: 0 }, category: 'bumper' }, // Bumper
             ],
             canSleep: false,
             waterGravityMultiplier: 0,
@@ -148,13 +156,13 @@ export class PhysicsVehicle
 
         // Settings
         this.wheels.settings = {
-            offset: { x: 0.90, y: 0, z: 0.75 },
-            radius: 0.4,
+            offset: { x: 0.90 * this.scale, y: 0, z: 0.75 * this.scale },
+            radius: 0.4 * this.scale,
             directionCs: { x: 0, y: -1, z: 0 },
             axleCs: { x: 0, y: 0, z: 1 },
             frictionSlip: 0.9,
             maxSuspensionForce: 150,
-            maxSuspensionTravel: 2,
+            maxSuspensionTravel: 2 * this.scale,
             sideFrictionStiffness: 3,
             suspensionCompression: 10,
             suspensionRelaxation: 2.7,
@@ -587,7 +595,7 @@ export class PhysicsVehicle
             {
                 const vel = { x: nextVx, y: nextVy, z: nextVz }
                 const resPos = { x: px, y: py, z: pz }
-                if(uw.resolveObstacleCollisions(resPos, vel, 1.55))
+                if(uw.resolveObstacleCollisions(resPos, vel, 1.55 * this.scale))
                 {
                     px = resPos.x
                     py = clampVal(resPos.y, minFloorY - 0.35, maxCeilY + 0.25)

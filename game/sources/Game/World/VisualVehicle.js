@@ -106,6 +106,7 @@ export class VisualVehicle
 
         // Chassis
         this.parts.chassis.rotation.reorder('YXZ')
+        this.parts.chassis.scale.setScalar(this.game.physicalVehicle.scale)
         this.game.materials.updateObject(this.parts.chassis)
         this.game.scene.add(this.parts.chassis)
 
@@ -906,19 +907,22 @@ export class VisualVehicle
             if(i === 1)
                 visualWheel.container.rotation.y = this.wheels.steering
   
+            // Coordenadas fisicas estao em escala do mundo; o visual vive no espaco local do modelo (chassi escalado)
+            const invScale = 1 / physicalVehicle.scale
+
             let wheelY
             if(physicalWheel.inContact && physicalWheel.suspensionLength !== null)
             {
-                wheelY = clamp(physicalWheel.basePosition.y - physicalWheel.suspensionLength, -1.16, -0.48)
+                wheelY = clamp((physicalWheel.basePosition.y - physicalWheel.suspensionLength) * invScale, -1.16, -0.48)
             }
             else
             {
                 wheelY = isJumpActive ? -1.04 : -0.84
             }
 
-            visualWheel.container.position.x = physicalWheel.basePosition.x
+            visualWheel.container.position.x = physicalWheel.basePosition.x * invScale
             visualWheel.container.position.y += (wheelY - visualWheel.container.position.y) * wheelBlend
-            visualWheel.container.position.z = physicalWheel.basePosition.z
+            visualWheel.container.position.z = physicalWheel.basePosition.z * invScale
 
             if(visualWheel.suspension)
             {

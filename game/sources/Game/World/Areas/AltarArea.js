@@ -4,6 +4,7 @@ import { attribute, clamp, color, float, Fn, instancedArray, instanceIndex, lumi
 import gsap from 'gsap'
 import { alea } from 'seedrandom'
 import { Area } from './Area.js'
+import { Player } from '../../Player.js'
 
 export class AltarArea extends Area
 {
@@ -434,15 +435,17 @@ export class AltarArea extends Area
                     this.game.world.confetti.pop(this.position.clone().add(new THREE.Vector3(0, 1.5, 0)))
                 }
 
-                // Impulso suave na luz + retorno sereno ao Santuario
+                // Veiculo "assenta" no Santuario (sem impulso para cima), controles travados, retorno rapido
                 const body = this.game.physicalVehicle.chassis.physical.body
-                body.applyImpulse({ x: 0, y: 18, z: 0 }, true)
+                this.game.player.state = Player.STATE_LOCKED
+                body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+                body.setAngvel({ x: 0, y: 0, z: 0 }, true)
                 this.sounds.blessing1.play()
-                gsap.delayedCall(0.6, () =>
+                gsap.delayedCall(0.4, () =>
                 {
                     this.sounds.blessing2.play()
                 })
-                gsap.delayedCall(1.6, () =>
+                gsap.delayedCall(1.0, () =>
                 {
                     this.game.player.respawn('altar')
                 })
