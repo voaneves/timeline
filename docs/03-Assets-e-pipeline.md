@@ -34,6 +34,7 @@ Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script
 | `add-social-logos.mjs` | logos em pedra da marca Timeline e do site nos pedestais do Social e remoção do pedestal vazio; idempotente (versão em `extras.logoVersion`) |
 | `remove-onlyfans.mjs` | remove o canto OnlyFans do Social (logo, pedestal, colisor, referências); idempotente |
 | `generate-career-textures.mjs`, `generate-content-images.mjs`, `generate-intro-labels.mjs`, `generate-visual-assets.mjs`, `generate-underwater-map.mjs` | geram texturas e imagens por código (sharp + SVG) |
+| `analyze-maps.mjs`, `propose-maps.mjs` | métricas de cobertura e percurso dos mapas e imagens anotadas em `docs/img/maps/` (ver [Mapas](05-Mapas.md)) |
 | `compress.js` | Draco (e KTX2/etc1s se houver `toktx`) para todos os `.glb` de uma pasta: `node scripts/compress.js static <subpasta>` |
 | `verify-glb.mjs` | valida o contrato dos `.glb` (`npm run verify:glb`, `--strict` no CI) |
 | `audit-dist.mjs` | audita o `dist/` de produção (`npm run audit:dist`) |
