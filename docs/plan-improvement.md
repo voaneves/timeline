@@ -1,0 +1,116 @@
+# Plano de melhorias
+
+[← Início](Home.md)
+
+Investigação de 2026-12-01 em seis frentes: performance, UX, UI, visual e sensação, nível de detalhe e modelos 3D. Ela combina leitura do código (~40 mil linhas), estatísticas dos `.glb` e assets, e uma sessão real no Chrome, dirigindo e visitando as áreas por teleporte. Cada item traz evidência (arquivo:linha ou medição), sugestão e esforço (**P** horas, **M** um dia, **G** vários dias).
+
+Status dos planos anteriores:
+- **`PLAN-UNDERWATER.md`**: 100% implementado (T7.0–T7.5) e removido. A implementação diverge do plano em nomes: `setUnderwaterMode` (`PhysicsVehicle.js:719`) e `setUnderwaterFilter` (`Audio.js:716`) em vez de `setMode`, conquistas renomeadas, atmosfera dentro do `UnderwaterWorld`.
+- **`PLAN-3D.md`**: quase completo. O que falta está na seção 1 abaixo e em "Pendências do PLAN-3D" no fim.
+
+## Medições de referência
+
+| Medida | Valor |
+|---|---|
+| FPS (Chrome dedicado, 1440×900, pixel ratio 1, nível 0) | 60 (teto do vsync; ainda sem medir folga) |
+| FPS (Chrome principal com outras abas) | ~19 |
+| Draw calls | 164–318 conforme a área (o PLAN-UNDERWATER tinha orçamento de 180) |
+| Triângulos em cena | 603–624 mil em **qualquer** ponto da ilha |
+| Geometrias / texturas na GPU | 752 / 96 |
+| Heap JS | ~160 MB |
+| Carregamento até a cena (dev, `#skip`) | ~20 s |
+| Bundle | `index` 1,18 MB + `three.webgpu` 734 KB + Rapier WASM 1,57 MB + Draco 719 KB |
+
+---
+
+## 1. Correções (bugs e inconsistências) — fazer primeiro
+
+| # | Problema | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 1.1 | **5 classes de área são código morto**: `BowlingArea`, `CookieArea`, `ToiletArea`, `BehindTheSceneArea` e `CircuitArea` existem, mas `Areas.js:18-28` só instancia 9 classes (o nó `circuit` vira `PassionParkArea`). Os minijogos delas (boliche, cookie, cabine, bastidores, circuito com medalhas 28/34/42 s e Top 5), suas conquistas (`strike`, `cookie`, `toiletDown`, `circuitFinish*`, `circuitLeaderboard`) e chaves (`vn_circuit_*`, `vn_cookies_count_v1`) nunca rodam | `Areas.js:18-28`; nenhum `new BowlingArea/CookieArea/ToiletArea/BehindTheSceneArea/CircuitArea`; `CircuitArea` só é importada pelas constantes `STATE_*` | decidir por área: reativar (nó no `areas.glb` + entrada em `Areas.js` + conquista em `data/achievements.js`) ou mover classes e assets (`static/behindTheScene/`, `static/circuit/` etc.) para `pode_apagar/`. Não adicionar as conquistas sem reativar as áreas, senão elas ficam impossíveis | M |
+| 1.2 | Conquista `whisper` não existe; o mural só aparece com `VITE_SERVER_URL` | `Whispers.js:323`; `World.js:91-93` | se o mural voltar, criar a conquista; senão, remover a chamada | P |
+| 1.3 | Respawns `onlyFans` e `test` ainda existem; o respawn "mais próximo" pode levar ao canto vazio do Social ou ao ponto de teste | `respawnsReferences.glb`; `build-map-phase5.mjs:254` | remover os dois nós (script idempotente, como o `remove-onlyfans.mjs`) | P |
+| 1.4 | Social: 8 pedestais no arco, 5 logos e 6 links. Há **2 pedestais vazios**, um **logo do X sem link**, Site e Repositório **sem logo**, e os losangos interativos não se alinham aos pedestais | captura da área; `data/social.js`; `SocialArea.setLinks` distribui por ângulo (raio 6) sem olhar os pedestais | um pedestal por link, com o logo certo, e o ponto interativo ancorado no pedestal (`ref` por link no glb) | M |
+| 1.5 | O HUD chama o veículo de **"AGRO-ROVER"**, mas o modelo é uma picape die-cast (e o texto da home fala em "Agro-Rover") | `i18n.js:265/609`, `i18n.js:10/363` | renomear para algo coerente (ex.: "Timeline Rover"), nas duas línguas | P |
+| 1.6 | Textos fixos em inglês numa interface pt-BR | `Whispers.js:386` ("Your message here"), `Options.js:95` ("WebGL") | passar pelo i18n | P |
+| 1.7 | Carreira: uma árvore no meio do caminho, colada ao spawn, cobre as pedras da linha do tempo | captura do respawn `career` | mover a árvore (layout em `build-map-phase5.mjs`) ou o respawn | P |
+| 1.8 | StuntPark: a rampa fica colada ao spawn do Início, com a base sobre a água; logo na saída o carro sobe a rampa, derruba as letras VICTOR NEVES e pode ficar preso entre a rampa e uma árvore (o bloqueio em si é o comportamento esperado de barreira) | sessão dirigindo: W por 2 s a partir do spawn | afastar a rampa uns 10 m do spawn e da linha das letras | P |
+| 1.9 | **Dev server**: qualquer escrita em `static/` reinicia o Vite. A aba aberta fica com o Rapier duplicado, entra em respawn em loop e dispara som de teleporte e buzina várias vezes por segundo | `vite.config.js:172` (`restart({ restart: ['../static/**'] })`); erro `getUint8ArrayMemory0 … memory` | trocar por reload completo da página (`server.watch` + `full-reload`) ou limitar o restart a `../static/**/*.json`; no `Player`, não respawnar em loop quando a física lança exceção | P |
+
+## 2. Performance
+
+| # | Problema | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 2.1 | **~600 mil triângulos em qualquer ponto**: grama e folhagem não fazem culling por distância nem LOD | medição por área (603–624 mil) | culling por célula do `Grass.js` (só células perto da câmera) e LOD/impostor para árvores distantes; meta < 250 mil | G |
+| 2.2 | Sem ajuste automático de qualidade: nível inicial 0 no desktop e 1 no mobile, com troca só manual nas Opções (`Options.js:57`) | `Quality.js:13`; `Ticker.deltaAverage` usado só em `PhysicsVehicle.js:715` | baixar pixel ratio, bloom e sombra quando `deltaAverage` passar de ~20 ms por 3 s, e subir de volta com histerese | M |
+| 2.3 | Pós-processo pesado: bloom de 5 mips + DOF sempre ligados no nível 0, com pixel ratio até 2 | `Rendering.js:82/87`, `Viewport.js:24-25` | teto de pixel ratio 1,5; bloom com 3 mips; DOF desligável nas Opções | P |
+| 2.4 | Muitos objetos projetam sombra (folhas, flores, confete, folhagem) num shadow map de 2048 | `Leaves.js:281`, `Flowers.js:156`, `Confetti.js:116`, `Foliage.js:197`, `Ligthing.js:23` | tirar `castShadow` de partículas e flores; avaliar 1024 com cascata simples | P |
+| 2.5 | Draw calls acima do orçamento (até 318 contra 180) | medição | instanciar o que ainda é mesh por área (folhagem, flores); juntar materiais do `areas.glb` (27) por atlas da paleta | M |
+| 2.6 | Músicas em 320 kbps: 18 MB só de trilha | `static/sounds/musics/*.mp3` | reencodar em 128–160 kbps (ou Opus/WebM com fallback MP3): ~12 MB a menos | P |
+| 2.7 | Sons de ambiente longos carregam no início | `Audio.js:84` (`preload` padrão) | `preload: false` para ondas, vento, chuva e fogo, carregando ao entrar na zona | P |
+| 2.8 | Texturas sem KTX2 em produção | `compress.js` sem `toktx`; 347 PNG | instalar KTX-Software no CI e gerar KTX2/etc1s, ou WebP onde KTX2 não couber | M |
+| 2.9 | Bundle principal de 1,18 MB sem divisão | `dist/assets/index-*.js`; sem `manualChunks` | separar three, rapier e gsap em chunks e carregar áreas pesadas (PassionPark, Underwater) sob demanda | M |
+| 2.10 | Chamadas WASM por corpo a cada frame (damping na água) | `Physics.js` `update` (~210-270) | aplicar o damping só na transição dentro/fora d'água | P |
+| 2.11 | Alocações por frame | `PhysicsVehicle.js:259` (`new Vector3`), `:511` (closure), `View.js:602-628/765`, `Ticker.js:37-44` (`unshift`/`splice`/`reduce`) | vetores e funções reaproveitados; buffer circular no Ticker | P |
+| 2.12 | 55 assinantes de `tick` com `for…in` sobre array esparso | `Events.js:50-60` | lista ordenada única; pular módulos de áreas fora do frustum | M |
+
+## 3. UX
+
+| # | Problema | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 3.1 | **Nenhum atalho para quem não quer jogar** (recrutador): sem "pular intro", versão em texto nem currículo visível | o único atalho é `#skip`, não documentado (`Reveal.js:48/100`) | na tela inicial, botões "Ver currículo / versão texto" e "Pular intro"; a página 2D antiga pode virar essa versão (ver 6.1) | M |
+| 3.2 | Carregamento opaco: só um anel, sem percentual nem texto, por ~20 s | captura da tela de loading; `ResourcesLoader.js:60-73` já tem callback de progresso, não usado no `Overlay` | barra ou percentual ligado ao callback, mais uma frase sobre o que está carregando | P |
+| 3.3 | Sem dica de controles contextual na primeira vez | modo detectado em `Inputs.js:60/322` e não usado para dicas | chip de 5 s conforme o dispositivo (teclado: WASD/setas; touch: joystick; gamepad) | P |
+| 3.4 | Idioma sempre pt-BR para visitante novo | `I18n.js:14-20` (só `localStorage`) | usar `navigator.language` como fallback (`en*` → en) | P |
+| 3.5 | Falha de WebGPU/WebGL só mostra "Tentar novamente" | `Game.js:81-100` | mensagem específica e link para o conteúdo (versão texto ou site) | M |
+| 3.6 | Foco de modal: não volta ao gatilho ao fechar e não fica preso no modal | `Modals.js:132-200`; sem `role="dialog"`/`aria-modal` | guardar e restaurar `activeElement`; `inert` no fundo; `role="dialog" aria-modal="true" aria-labelledby` | P |
+| 3.7 | `prefers-reduced-motion` parcial | coberto em CSS e `Title.js:10`, mas não em `Reveal.js`, transições de modal e câmera | pular as animações do Reveal e reduzir o balanço da câmera | P |
+| 3.8 | Conteúdo da carreira, projetos e lab só existe em canvas/3D (exceto o card da Carreira) | `CareerArea.js:75` tem `.tl-live` acessível; o resto não tem | espelho textual (`sr-only`) ou a versão texto do 3.1 | G |
+
+## 4. UI
+
+| # | Problema | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 4.1 | Alvos de toque abaixo de 44 px | `interactiveButtons.styl:89-92` (36 px), `contact.styl:6-7` (38 px) | `min-width/height: 44px` em `@media (pointer: coarse)` | P |
+| 4.2 | Texto de 9,5 a 11 px | `menu.styl:32/217/242`, rótulos da bússola e do velocímetro em `hud.styl` | mínimo de 12 px para rótulos e 14 px para corpo no mobile | P |
+| 4.3 | Sem safe-area nem `dvh`: botões dos cantos e o menu podem ficar sob a barra do Safari ou o notch | `menu.styl:134/141` (`100vh`), nenhum `env(safe-area-inset-*)` | `100dvh` com fallback e `padding: env(safe-area-inset-*)` | P |
+| 4.4 | Tooltips só no hover, não no foco por teclado | ~30 `html:not(.is-mode-touch) &:hover` | repetir os seletores com `:focus-visible` | P |
+| 4.5 | `whispers.styl:17` tira o outline sem substituto | — | estilo `:focus-visible` | P |
+| 4.6 | Botões de fechar inconsistentes ("Voltar" sem `aria-label`, "Sair") | `index.html:309/986/1062/1104/223` | um só rótulo e `aria-label` | P |
+| 4.7 | `aria-live` em HUD subaquático e mapa pode anunciar a cada movimento | `index.html:161/1125` | anunciar só mudanças de zona ou alvo | P |
+
+## 5. Visual, sensação e nível de detalhe
+
+| # | Observação | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 5.1 | O direcionamento visual funciona: paleta costeira quente, low-poly coerente, ciclo dia/noite com boa leitura, HUD limpo | capturas do Início, Social, Lab e Santuário | manter | — |
+| 5.2 | A dissolução por dithering das copas perto do carro forma "nuvens" de pixels quadrados, que destoam do estilo limpo | capturas do Início e da Carreira (copas rosadas e verdes) | dither em blue noise ou temporal, ou um fade de alpha com `alphaHash`, e raio menor | M |
+| 5.3 | O DOF tilt-shift desfoca o topo da tela: os quadros do Lab (título e lista) ficam ilegíveis | captura do Lab (DTCG Contrast, lista à direita) | reduzir o DOF ao ler um painel (como já acontece no modo cinemático) ou foco dinâmico no ponto interativo | P |
+| 5.4 | Os pedestais vazios do Social e a árvore na Carreira quebram a composição (ver 1.4 e 1.7) | capturas | — | — |
+| 5.5 | O veículo ganhou o emblema cromado da marca Timeline na grade, sem marca de terceiros. Ainda falta personalidade de marca no resto do carro | `build-vehicle.mjs` | placa traseira "VN", adesivo da linha do tempo na porta, cor da recompensa no emblema | P |
+| 5.6 | Pouca vida ambiente em terra comparada ao subaquático (que tem cardumes, bolhas e plâncton) | sessão | pássaros e borboletas instanciados perto das áreas, poeira ao frear, marcas de pneu que somem | M |
+| 5.7 | Sensação de direção: aceleração rápida (≈20 m em 2 s) e boa resposta | sessão com W, D, setas, Shift e Espaço | avaliar um leve "squash" da suspensão ao pousar e um som de impacto proporcional | P |
+
+## 6. Repositório e manutenção
+
+| # | Problema | Evidência | Sugestão | Esf. |
+|---|---|---|---|---|
+| 6.1 | Código legado da versão anterior na raiz (página 2D + mundo 3D próprio) que não vai ao ar | `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, `scripts/build.mjs`; o deploy publica só `game/dist` | decidir: reaproveitar a página 2D como "versão texto" (3.1) ou mover para `pode_apagar/` | M |
+| 6.2 | Assets sem referência | `static/easter/`, `static/blackFriday/`, `static/ui/previews/easter.*`, encoders Draco em `static/draco/` | remover (o `dist` já os descarta) | P |
+| 6.3 | Duplicatas PNG e WebP dos mapas de UI no repositório | `static/ui/map/*.png` (1,8 MB) | manter só o WebP, se nenhum fallback usar o PNG | P |
+| 6.4 | Sem testes automatizados de jogo | — | smoke test no CI: build + abrir o `dist` num Chrome real (não SwiftShader) e checar `Game.getInstance().world` e zero exceções por 10 s | M |
+
+## Pendências do PLAN-3D
+
+- **G6**: playtest em Desktop (WebGPU e WebGL2) e Mobile, com Lighthouse. É o único checkbox aberto.
+- **D9 e D12** estão desatualizados no texto do plano: a Máquina do Tempo abre o repositório, e o site é publicado direto de `game/dist`, sem `play/`. Atualizar o plano ou implementar a spec.
+- O gradiente da grama difere da spec (`Grass.js:127-130`). Registrar como nova referência.
+- As conquistas de §5.6 que "faltam" são das áreas inativas (item 1.1). A meta 9 de `areas` está correta para as 9 áreas instanciadas; o texto do PLAN-3D (12 ou 13) é que está desatualizado.
+
+## Ordem sugerida
+
+1. **Sprint de correções** (1–2 dias): 1.2–1.9, 3.4, 4.1–4.3, e a decisão do 1.1 (reativar ou arquivar as áreas inativas).
+2. **Performance** (3–5 dias): 2.3, 2.4, 2.6, 2.7, 2.10, 2.11 (rápidos), depois 2.2 e 2.1.
+3. **Recrutador primeiro** (2–3 dias): 3.1, 3.2, 3.3, 6.1.
+4. **Acabamento visual** (2–3 dias): 5.2, 5.3, 5.5, 5.6.
+5. **Acessibilidade e manutenção** (contínuo): 3.6–3.8, 4.4–4.7, 6.2–6.4, G6.

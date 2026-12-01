@@ -1670,7 +1670,7 @@ export class PassionParkArea extends Area
             sp.ring.visible = fade > 0.06
         }
 
-        // Hyper-Aura 12s na Dodge RAM apos vencer qualquer desafio
+        // Hyper-Aura 12s na picape apos vencer qualquer desafio
         if(this.vehicleAuraTimer > 0)
         {
             this.vehicleAuraTimer = Math.max(0, this.vehicleAuraTimer - dt)
@@ -2433,7 +2433,7 @@ export class PassionParkArea extends Area
             }
         }
 
-        // Atualizar seta-guia 3D sobre a Dodge RAM
+        // Atualizar seta-guia 3D sobre a picape
         if(this.guideArrow)
         {
             if(arrowTarget && this.active?.phase === 'playing')

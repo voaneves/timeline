@@ -1,5 +1,5 @@
-// Gera o protagonista 3D "Dodge RAM Die-Cast Off-Road" em static/vehicle/default.glb
-// Picape cabine dupla estilizada estilo brinquedo die-cast com grade RAM frontal, capo power-dome,
+// Gera o protagonista 3D (picape off-road die-cast generica, sem marca) em static/vehicle/default.glb
+// Picape cabine dupla estilizada estilo brinquedo die-cast com grade frontal e emblema cromado da marca Timeline, capo power-dome,
 // arcos de para-lama alargados, interior detalhado visivel, suspensão com mola helicoidal 3D,
 // pneus off-road cravudos e caçamba traseira aberta para os troféus das paixões.
 import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
@@ -26,8 +26,9 @@ const UV = {
     gunmetal: [ 25.5 / 128, 0.5 ], // #575a5e metal / grade / aço escuro
     chrome:   [ 17.5 / 128, 0.5 ], // #c8c2c1 cromado / prata
     glass:    [ 13.5 / 128, 0.5 ], // #3dbbe7 detalhe ciano / lente
-    ivory:    [ 93.5 / 128, 0.5 ], // #fff2e8 letras RAM / contraste claro
+    ivory:    [ 93.5 / 128, 0.5 ], // #fff2e8 contraste claro
     gold:     [ 33.5 / 128, 0.5 ], // #e4a90c detalhe dourado
+    crimson:  [ 77.5 / 128, 0.5 ], // #c30e3a ponto vermelho do logo ("agora")
 }
 
 const makeExtrudedShape = (shape, depth, bevel = 0.025, centerZ = true) =>
@@ -215,7 +216,7 @@ const scene = doc.createScene('Scene')
 const chassisNode = doc.createNode('chassis').setTranslation([ 0, 0.9071759, 0 ])
 scene.addChild(chassisNode)
 
-// 1. Carroceria Pintada (`bodyPainted`) — Picape Crew-Cab estilo Dodge RAM
+// 1. Carroceria Pintada (`bodyPainted`) — Picape Crew-Cab off-road generica
 {
     const bodyParts = []
 
@@ -223,7 +224,7 @@ scene.addChild(chassisNode)
     for(const sz of [ -0.61, 0.61 ])
         addGeo(bodyParts, makeSideFlankGeo(sz, 0.16, 0.024), 'heightGradient')
 
-    // Capo musculoso levemente inclinado + "power dome" central TRX
+    // Capo musculoso levemente inclinado + "power dome" central
     const hoodDeckProfile = [
         [ 0.44, 0.14 ],
         [ 1.38, 0.10 ],
@@ -270,7 +271,7 @@ scene.addChild(chassisNode)
     // Tampa traseira (tailgate) da cacamba aberta
     addGeo(bodyParts, new THREE.BoxGeometry(0.11, 0.40, 1.18), 'heightGradient', { tx: -1.44, ty: 0.07, tz: 0 })
 
-    // Frente inferior em torno da grade RAM (borda superior pintada + bochechas dos farois)
+    // Frente inferior em torno da grade (borda superior pintada + bochechas dos farois)
     addGeo(bodyParts, new THREE.BoxGeometry(0.10, 0.08, 1.24), 'heightGradient', { tx: 1.41, ty: 0.19, tz: 0 })
     for(const sz of [ -0.58, 0.58 ])
         addGeo(bodyParts, new THREE.BoxGeometry(0.10, 0.24, 0.14), 'heightGradient', { tx: 1.41, ty: 0.05, tz: sz })
@@ -304,7 +305,7 @@ scene.addChild(chassisNode)
         addGeo(commonParts, new THREE.BoxGeometry(0.86, 0.025, 0.05), UV.chrome, { tx: 0.02, ty: -0.19, tz: sz + (sz > 0 ? 0.05 : -0.05) })
     }
 
-    // === GRADE DIANTEIRA RAM + PARA-CHOQUE OFF-ROAD + PEITO DE ACO ===
+    // === GRADE DIANTEIRA + PARA-CHOQUE OFF-ROAD + PEITO DE ACO ===
     // Moldura & miolo preto fosco da grade
     addGeo(commonParts, new THREE.BoxGeometry(0.09, 0.27, 0.98), UV.dark, { tx: 1.43, ty: 0.06, tz: 0 })
     for(const gy of [ -0.01, 0.06, 0.13 ])
@@ -312,25 +313,35 @@ scene.addChild(chassisNode)
     // Entrada de ar do power-dome no capo
     addGeo(commonParts, new THREE.BoxGeometry(0.08, 0.05, 0.46), UV.dark, { tx: 1.24, ty: 0.28, tz: 0 })
 
-    // Letras tridimensionais "R A M" em contraste claro no centro da grade
-    // Olhando a frente (+X) por fora: +Z fica na ESQUERDA do observador e -Z na DIREITA -> R (+0.20), A (0), M (-0.20)
-    const gx = 1.495
-    // R (esquerda da grade, +Z)
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.10, 0.022), UV.ivory, { tx: gx, ty: 0.06, tz:  0.24 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.022, 0.075), UV.ivory, { tx: gx, ty: 0.10, tz:  0.21 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.022, 0.075), UV.ivory, { tx: gx, ty: 0.06, tz:  0.21 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.048, 0.022), UV.ivory, { tx: gx, ty: 0.08, tz:  0.175 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.058, 0.022), UV.ivory, { tx: gx, ty: 0.034, tz: 0.18, rx: 0.35 })
-    // A (centro da grade, z = 0)
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.10, 0.022), UV.ivory, { tx: gx, ty: 0.06, tz: -0.036, rx:  0.16 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.10, 0.022), UV.ivory, { tx: gx, ty: 0.06, tz:  0.036, rx: -0.16 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.022, 0.056), UV.ivory, { tx: gx, ty: 0.10, tz: 0 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.022, 0.068), UV.ivory, { tx: gx, ty: 0.055, tz: 0 })
-    // M (direita da grade, -Z)
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.10, 0.022), UV.ivory, { tx: gx, ty: 0.06, tz: -0.155 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.10, 0.022), UV.ivory, { tx: gx, ty: 0.06, tz: -0.255 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.078, 0.022), UV.ivory, { tx: gx, ty: 0.076, tz: -0.182, rx:  0.52 })
-    addGeo(commonParts, new THREE.BoxGeometry(0.028, 0.078, 0.022), UV.ivory, { tx: gx, ty: 0.076, tz: -0.228, rx: -0.52 })
+    // Emblema cromado da marca Timeline no centro da grade (assets/logo/logo-light.svg):
+    // disco bipartido com moldura cromada; "T" cuja barra e uma linha do tempo com 4 marcos;
+    // ponto carmim = "agora". Cores invertidas por metade, como no SVG.
+    // SVG 512x512 -> grade: x do SVG cresce para -Z (direita do observador), y do SVG cresce para -Y.
+    const gx = 1.493
+    const ls = 0.21 / 496 // diametro do logo (496 no SVG) = 21 cm
+    const lz = (svgX) => -(svgX - 256) * ls
+    const ly = (svgY) => 0.06 - (svgY - 256) * ls
+    const disc = (r, depth, x, y, z, uv, thetaStart = 0, thetaLength = Math.PI * 2) =>
+        addGeo(commonParts, new THREE.CylinderGeometry(r, r, depth, 28, 1, false, thetaStart, thetaLength), uv, { tx: x, ty: y, tz: z, rz: Math.PI * 0.5 })
+    // Moldura cromada + face bipartida (+Z escura / -Z cromada)
+    disc(256 * ls, 0.016, gx, ly(256), 0, UV.chrome)
+    disc(236 * ls, 0.006, gx + 0.010, ly(256), 0, UV.dark, -Math.PI * 0.5, Math.PI)
+    disc(236 * ls, 0.006, gx + 0.010, ly(256), 0, UV.chrome, Math.PI * 0.5, Math.PI)
+    // "T": cada metade com a cor oposta a da face
+    const tx = gx + 0.016, tw = 30 * ls, td = 0.008
+    const barLeft = (256 - 141 + 15) * ls, barRight = (340 + 15 - 256) * ls
+    addGeo(commonParts, new THREE.BoxGeometry(td, tw, barLeft), UV.chrome, { tx, ty: ly(186), tz: barLeft * 0.5 })
+    addGeo(commonParts, new THREE.BoxGeometry(td, tw, barRight), UV.dark, { tx, ty: ly(186), tz: -barRight * 0.5 })
+    const stemH = (336 + 15 - 186) * ls, stemY = ly((186 + 336 + 15) * 0.5)
+    addGeo(commonParts, new THREE.BoxGeometry(td, stemH, tw * 0.5), UV.chrome, { tx, ty: stemY, tz: tw * 0.25 })
+    addGeo(commonParts, new THREE.BoxGeometry(td, stemH, tw * 0.5), UV.dark, { tx, ty: stemY, tz: -tw * 0.25 })
+    // Marcos da linha do tempo (4) e o ponto "agora"
+    for(const [ svgX, uv ] of [ [ 141, UV.chrome ], [ 201, UV.chrome ], [ 316, UV.dark ] ])
+        disc(25 * ls, 0.012, tx, ly(186), lz(svgX), uv)
+    // Marco central dividido no eixo, como no SVG (+Z cromado / -Z escuro)
+    disc(25 * ls, 0.012, tx, ly(186), 0, UV.chrome, -Math.PI * 0.5, Math.PI)
+    disc(25 * ls, 0.012, tx, ly(186), 0, UV.dark, Math.PI * 0.5, Math.PI)
+    disc(26 * ls, 0.016, tx + 0.002, ly(186), lz(376), UV.crimson)
 
     // Para-choque dianteiro off-road robusto + peito de aco inferior + ganchos
     addGeo(commonParts, new THREE.BoxGeometry(0.22, 0.14, 1.44), UV.charcoal, { tx: 1.44, ty: -0.16, tz: 0 })
@@ -397,7 +408,7 @@ scene.addChild(chassisNode)
     chassisNode.addChild(doc.createNode('common').setMesh(doc.createMesh('common').addPrimitive(prim)))
 }
 
-// 3. Farois C-Clamp LED dianteiros + neblina + marcador TRX no capo (`headlights`)
+// 3. Farois C-Clamp LED dianteiros + neblina + marcador no capo (`headlights`)
 {
     const parts = []
     for(const sz of [ -0.56, 0.56 ])
@@ -412,7 +423,7 @@ scene.addChild(chassisNode)
         // Farol de neblina no para-choque
         addGeo(parts, new THREE.BoxGeometry(0.05, 0.065, 0.14), [0.5, 0.5], { tx: 1.54, ty: -0.16, tz: sz - s * 0.04 })
     }
-    // 3 luzes de gabarito na entrada do capo TRX
+    // 3 luzes de gabarito na entrada do capo
     for(const tz of [ -0.10, 0, 0.10 ])
         addGeo(parts, new THREE.BoxGeometry(0.04, 0.03, 0.055), [0.5, 0.5], { tx: 1.27, ty: 0.295, tz })
 
@@ -532,4 +543,4 @@ scene.addChild(chassisNode)
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE)
 await io.write(vehiclePath, doc)
-console.log(`Dodge RAM Die-Cast salvo em ${vehiclePath} (${(statSync(vehiclePath).size / 1024).toFixed(1)} KB)`)
+console.log(`Picape die-cast salva em ${vehiclePath} (${(statSync(vehiclePath).size / 1024).toFixed(1)} KB)`)

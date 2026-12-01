@@ -24,7 +24,7 @@ Ressalvas:
   - O Leste foi transformado no **Parque das Paixões** ([`PassionParkArea.js`](../game/sources/Game/World/Areas/PassionParkArea.js)) com 5 mini-games interativos (**Agro** Colheita no Silo, **Tech** Cluster Online 4/4, **Negócios** Escada de Crescimento 5/5, **Música** Piano Gigante + Piano de Cauda/Violão e **Musculação** Estação PR 220 kg) e conquista `parkTrophies`.
 - Na Fase 6 (`T6.1`–`T6.3`) o site 3D em `game/dist/` passou a ser o site principal via [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) (`VITE_COMPRESSED_MODELS=1` padrão em produção em `vite.config.js` e `npm` scripts na raiz delegando para `game/`), com `TimeMachineArea.js` apontando para o repositório no GitHub para evitar auto-redirecionamento. *(Ação única no GitHub: definir Settings → Pages → Source como **GitHub Actions** no repositório.)*
 - Na Fase 7 foram entregues: Passagem Oceânica SW `(-78, 0, 68)` (`OceanPassage.js`), gerenciador de reinos `WorldManager.js` (`surface` ↔ `underwater` preservando estado e alternando corpos Rapier/visibilidade/atmosfera), `UnderwaterWorld.js` (bacia `192×192 m` com causticas TSL, heightfield Rapier, 10 God Rays, 13 corais e 2 arcos, Farol de Retorno `(0, 0, 24)`, 4 cápsulas técnicas e circuito de 8 argolas 3D), `KelpForest.js` (world-locked GPU), `MarineLife.js` (64 peixes + 160 bolhas), kit submarino + empuxo em `VisualVehicle.js`/`PhysicsVehicle.js`, filtro lowpass Web Audio em `Audio.js`, minimapa `map-underwater.{png,webp}` + botão `.js-surface-trigger`, 4 conquistas subaquáticas e correção do aviso `vite-plugin-node-polyfills:inject` + `<link rel="preload">` legados em `vite.config.js` e `index.html`.
-- Na Fase 5/6 foram entregues: remoção de elementos ocultistas + Santuário Celestial + `HeavenlySky.js` (raios de luz, halo/cruz, nuvens e pombas), `Grass.js` world-locked com abertura física sob o carro, novo carro Coastal Rally GT (`build-vehicle.mjs`), novo layout completo da ilha com Circuito rotacionado 180°, `terrain.png`/`terrain.glb` sincronizados, novos `map-day`/`map-night` e `docs/PLAN-UNDERWATER.md` (Fase 7).
+- Na Fase 5/6 foram entregues: remoção de elementos ocultistas + Santuário Celestial + `HeavenlySky.js` (raios de luz, halo/cruz, nuvens e pombas), `Grass.js` world-locked com abertura física sob o carro, novo carro Coastal Rally GT (`build-vehicle.mjs`), novo layout completo da ilha com Circuito rotacionado 180°, `terrain.png`/`terrain.glb` sincronizados, novos `map-day`/`map-night` e o plano da Fase 7 (subaquático), já concluído e removido; a arquitetura atual está em [`docs/01-Arquitetura.md`](01-Arquitetura.md) e as pendências em [`docs/plan-improvement.md`](plan-improvement.md).
 - O review visual ao vivo via Chrome DevTools MCP foi bloqueado porque o Chrome remote debugging não estava ativo (`DevToolsActivePort` ausente); todas as validações automatizadas de geometria, colisões, anti-ocultismo, `verify:glb --strict` e `npm run build` passaram, e o preview visual final pode ser aberto localmente com `npm run dev` em `game/`.
 - As edições das Fases 4 e 5 em `.glb` foram geradas programaticamente via `game/scripts/patch-areas-phase4.mjs`, `game/scripts/build-vehicle.mjs` e `game/scripts/build-map-phase5.mjs` + `compress.js` (Draco + WebP); os `.ktx` continuam dependendo do `toktx` (`T6.1`).
 - `verify:glb -- --strict` passa com `0 erro(s), 0 aviso(s)` nos `.glb` atuais.
@@ -455,7 +455,7 @@ if (this.isStandalone) {
   - `T1.5`: popular `sources/data/lab.js` com 6 experimentos/demos reais do Victor e 12 imagens (`6 × 960×540` + `6 × 240×136`). Preservar 100% da geometria de oficina/roldana/caldeirão.
 
 #### Área 5 — `SocialArea.js` (*Contato & Redes*)
-- **Nós verificados em `areas.glb`:** `baguiraPhysicalDynamic`, `sudoPhysicalDynamic`, `boyPhysicalDynamic`, `refStatuePhysicalDynamic`, `gitHubPhysicalDynamic`, `linkedInPhysicalDynamic`, `youtubePhysicalDynamic`, `mailPhysicalDynamic`, `xPhysicalDynamic`, `blueskyPhysicalDynamic.001`, `discordPhysicalDynamic`, `twitchPhysicalDynamic`, `onlyfansPhysicalDynamic`, `refCenter`, `refFan`, `refOnlyFans`.
+- **Nós verificados em `areas.glb`:** `baguiraPhysicalDynamic`, `sudoPhysicalDynamic`, `boyPhysicalDynamic`, `refStatuePhysicalDynamic`, `gitHubPhysicalDynamic`, `linkedInPhysicalDynamic`, `youtubePhysicalDynamic`, `mailPhysicalDynamic`, `xPhysicalDynamic`, `blueskyPhysicalDynamic.001`, `discordPhysicalDynamic`, `twitchPhysicalDynamic`, `refCenter`. (`onlyfansPhysicalDynamic`, `refFan`, `refOnlyFans` e o pedestal/colisor `cuboid.049` foram removidos por `game/scripts/remove-onlyfans.mjs`; ver D7.)
 - **Alterações planejadas:**
   - `T1.1` (Camada 1 — código):
     - Reescrever `sources/data/social.js` (6 links de Victor Neves + modal `contact`).
@@ -764,7 +764,7 @@ Todas calibradas para funcionar 100% sem servidor (`areas = 12`, `whisper` omiti
 | 29 | `weatherRain` | Chuva na Estrada | Presencie chuva na ilha. | `1` | — |
 | 30 | `lightning` | 1.21 Gigawatts! | Seja atingido por um raio. | `1` | — |
 | 31 | `waterfall` | Instinto Gamer | O que você esperava atrás da cachoeira? Um tesouro? | `1` | — |
-| 32 | `fan` | Fã Número 1 | Invoque um ventilador na área Social. | `1` | — |
+| 32 | ~~`fan`~~ | ~~Fã Número 1~~ | Removida junto com a mecânica dos ventiladores (D7). | — | — |
 | 33 | `reset` | Tudo no Lugar | Resete todos os objetos do mundo. | `1` | — |
 | 34 | `statueDown` | Revolução! | Derrube o monumento na área Social. | `1` | — |
 | 35 | `konami` | Cima, Cima, Baixo, Baixo… | Você conhece o resto. | `1` | — |
@@ -1149,7 +1149,7 @@ Antes de aceitar qualquer exportação do Blender nas Fases 4 e 5, rodar `node s
 | **D4** | `Whispers` sem servidor | **Oculto** quando `VITE_SERVER_URL` estiver vazio | Mural local em `localStorage` |
 | **D5** | Contador 7-segmentos da `CareerArea` | **Curva de marcos (`1994` → `2026`)** | Linear `2011` → `2026` (1 m = 1 ano) |
 | **D6** | Estátua derrubável na `SocialArea` | Ocultar figuras legadas na F1 e **trocar estátua por totem geométrico** na F4 | Remover estátua e conquista `statueDown` |
-| **D7** | Easter egg `OnlyFans` (ventiladores) | **Manter mecânica** (rótulo leve `"Fãs"` / `"OnlyFans"`) | Remover ponto interativo |
+| **D7** | Easter egg `OnlyFans` (ventiladores) | ~~Manter mecânica~~ → **Revisto em 2026-12: removidos logo, pedestal, ponto interativo, ventiladores e conquista `fan`** | Manter mecânica |
 | **D8** | Re-tema do `AltarArea` | **Trocar `satanStar.png` por vórtice geométrico** + cataclismo offline (5 entradas) | Manter visual original e só ligar modo offline |
 | **D9** | Destino da `TimeMachineArea` | Abrir **Timeline 2D (`#carreira`)** + telas retrô *Ponto Interativo 2005* | Abrir modal interno retrô |
 | **D10** | Rearranjo de layout na Fase 5 | **Sim** — anel narrativo costeiro (`Landing → Career → Social → Lab → Projects`) | Manter layout atual e mudar apenas visual/texturas |

@@ -1,0 +1,26 @@
+# Timeline 3D — Documentação
+
+<!-- docs-sync:inicio — gerado por docs-sync.sh; não edite à mão -->
+<!-- docs-sync:fim -->
+
+**Portfólio e linha do tempo de carreira de Victor Neves em forma de jogo 3D**: o visitante dirige um veículo por uma ilha (e por um mundo subaquático) e encontra a carreira, os projetos, o laboratório, os contatos e uma série de minijogos e conquistas.
+
+O jogo fica em `game/` (Three.js WebGPU/TSL + Rapier3D, Vite) e é publicado no GitHub Pages em <https://voaneves.github.io/timeline/>. Esta documentação é escrita para quem mantém o código. O README da raiz traz o resumo para visitantes.
+
+## Páginas
+
+| Página | Conteúdo |
+|---|---|
+| [Arquitetura](01-Arquitetura.md) | Boot, módulos do `Game`, loop por frame, renderização, física, mundos (superfície e subaquático), persistência |
+| [Áreas e conteúdo](02-Areas-e-conteudo.md) | Áreas da ilha, interações, conquistas, respawns, mapa, onde editar textos e dados |
+| [Assets e pipeline](03-Assets-e-pipeline.md) | Modelos `.glb`, texturas, sons, scripts de geração/patch, compressão e verificação, números medidos |
+| [Desenvolvimento e deploy](04-Desenvolvimento.md) | Rodar localmente, variáveis de ambiente, atalhos de debug, teste visual, build e CI |
+| [Plano de melhorias](plan-improvement.md) | Investigação de performance, UX/UI, visual e modelos (2026-12-01) com a lista priorizada do que fazer |
+| [Plano 3D](PLAN-3D.md) | Plano histórico da adaptação do mundo 3D (Fases 0–7). As pendências que restam estão no plano de melhorias |
+
+## Em uma frase por camada
+
+- **Conteúdo**: `game/sources/data/*.js` (carreira, projetos, lab, social, conquistas, textos pt-BR/en).
+- **Mundo**: `game/static/areas/areas.glb` (cenário da ilha) + módulos em `game/sources/Game/World/`.
+- **Motor**: singleton `Game` (`game/sources/Game/Game.js`) que cria ~50 módulos e os liga ao `Ticker`.
+- **Entrega**: `npm run build` em `game/` → `game/dist/` → GitHub Pages (`.github/workflows/deploy-pages.yml`).

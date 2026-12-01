@@ -26,7 +26,6 @@ export default [
     [ 'weatherRain', { 'pt-BR': 'Chuva na Estrada', en: 'Rain on the Road' }, { 'pt-BR': 'Presencie chuva na ilha.', en: 'See rain on the island.' }, 1 ],
     [ 'lightning', { 'pt-BR': '1.21 Gigawatts!', en: '1.21 Gigawatts!' }, { 'pt-BR': 'Seja atingido por um raio.', en: 'Get struck by lightning.' }, 1 ],
     [ 'waterfall', { 'pt-BR': 'Instinto Gamer', en: 'Gamer Instinct' }, { 'pt-BR': 'O que você esperava atrás da cachoeira? Um tesouro?', en: 'What did you expect behind the waterfall? A treasure?' }, 1 ],
-    [ 'fan', { 'pt-BR': 'Fã Número 1', en: 'Number 1 Fan' }, { 'pt-BR': 'Invoque um ventilador na área Social.', en: 'Summon a fan in the Social area.' }, 1 ],
     [ 'reset', { 'pt-BR': 'Tudo no Lugar', en: 'Everything in Place' }, { 'pt-BR': 'Resete todos os objetos do mundo.', en: 'Reset every object in the world.' }, 1 ],
     [ 'statueDown', { 'pt-BR': 'Revolução!', en: 'Revolution!' }, { 'pt-BR': 'Derrube o monumento na área Social.', en: 'Topple the monument in the Social area.' }, 1 ],
     [ 'konami', { 'pt-BR': 'Cima, Cima, Baixo, Baixo…', en: 'Up, Up, Down, Down…' }, { 'pt-BR': 'Você conhece o resto.', en: 'You know the rest.' }, 1 ],

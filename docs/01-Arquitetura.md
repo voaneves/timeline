@@ -1,0 +1,88 @@
+# Arquitetura
+
+[← Início](Home.md)
+
+## Visão geral
+
+```
+game/
+├── sources/
+│   ├── index.html, index.js      página e entrada do Vite (root: sources/)
+│   ├── style/*.styl              CSS (Stylus) do HUD, menu, mapa, modais
+│   ├── data/*.js                 conteúdo: carreira, projetos, lab, social, conquistas, i18n
+│   └── Game/                     motor e mundo (~40 mil linhas)
+│       ├── Game.js               singleton; cria e liga todos os módulos
+│       ├── Physics/              Rapier: mundo, veículo, wireframe de debug
+│       ├── Passes/cheapDOF.js    pós-processo de profundidade de campo
+│       ├── Inputs/               teclado, gamepad, ponteiro, roda, joystick touch (Nipple)
+│       └── World/                cenário, vegetação, áreas, subaquático
+├── static/                       modelos, texturas, sons, fontes (servidos como estão)
+└── scripts/                      geração e patch de assets (Node + gltf-transform/sharp)
+```
+
+`Game` é um singleton (`Game.getInstance()`). Todo módulo pega o jogo assim e conversa com os outros por propriedades (`this.game.player`, `this.game.world.areas.social`) e por eventos (`Events.js`).
+
+## Boot (`Game.js`)
+
+A ordem importa: módulos posteriores leem os anteriores no construtor.
+
+1. **Base**: `I18n` (primeiro), `Scene`, `Debug` (sempre criado; `#debug` o ativa), `ResourcesLoader`, `Quality`, `Server`, `Ticker`, `Time`, ciclos de dia e ano, `Inputs`, `Audio`, `Notifications`, `RayCursor`, `Viewport`, `Modals`, `Menu`.
+2. **Renderer**: `Rendering.setRenderer()` cria o `WebGPURenderer` (cai para WebGL2 sozinho quando não há WebGPU). Se falhar, aparece o card de erro com "Tentar novamente".
+3. **Recursos da intro** (carregados primeiro, mostrando o anel de loading): `Options`, `Respawns`, `View`, `Reveal`, ruídos, clima, vento, `Tracks`, luz, névoa, água, materiais, objetos, explosões e o `World` inicial.
+4. **Recursos principais + Rapier WASM em paralelo**: depois vêm `Terrain`, `Physics`, `PhysicsWireframe`, `PhysicsVehicle`, `Zones`, `Player`, `ClosingManager`, `InteractivePoints`, `KonamiCode`, `Achievements`, `Tornado`, `Map`, `Title`, `WorldManager`, `Hud` e `Overlay`.
+5. **Reveal**: a intro espera um clique ou tecla no círculo (`introStart`). Com `#skip` na URL, ela avança sozinha e 4× mais rápido.
+
+Em produção, `VITE_COMPRESSED_MODELS=1` (`game/.env.production`) faz o loader usar os `*-compressed.glb` (Draco).
+
+## Loop por frame
+
+`Ticker` usa `requestAnimationFrame`, publica `tick` e mantém `deltaAverage` (média dos últimos 30 frames). Há 55 assinaturas de `tick`, cada uma com uma prioridade numérica. As principais: Player 1 (entradas), PhysicsVehicle 2 (pré-física), Physics 3 (step), PhysicsVehicle 5 (pós-física), Player 6, View 7, VisualVehicle 8 e Rendering 998. Áreas fora do frustum pulam o `update()` (`World/Areas/Area.js`).
+
+A física usa `timestep = deltaScaled` (2× o delta real; `Ticker.js`), e o veículo é um `DynamicRayCastVehicleController` com suspensão e escala própria (`PhysicsVehicle.SCALE`).
+
+## Renderização
+
+- **Qualidade** (`Quality.js`): nível 0 no desktop e 1 no mobile. Não há ajuste por FPS.
+- **Pós-processo** (`Rendering.js`): bloom (5 mips) + `cheapDOF` no nível 0. O pixel ratio vai até 2 (`Viewport.js`).
+- **Sombras**: luz direcional com mapa de 2048 no nível 0 e 512 no nível 1 (`Ligthing.js`).
+- **Vegetação**: grama world-locked em GPU (`Grass.js`, abre caminho sob o veículo), folhagem com dissolução por dithering perto da câmera (`seeThroughMultiplier`), flores, arbustos e árvores instanciados.
+- **Instâncias**: `InstancedGroup` agrupa objetos repetidos com física (bancos, tijolos, cercas, lanternas, postes, caixas, pinos de boliche, cookies).
+
+## Física e convenções de nomes no `.glb`
+
+`Objects.js` cria corpos Rapier a partir dos nomes dos nós:
+
+| Nome do nó | Efeito |
+|---|---|
+| contém `physical` | o nó vira objeto com física; `Dynamic` = dinâmico, `kinematicPositionBased` = cinemático, senão fixo |
+| filho `cuboid*`, `ball*`, `tube*`, `hull*`, `trimesh*` | colisor com essa forma, usando a transformação do nó |
+| `ref<Nome>[N]` ou `reference<Nome>[N]` | referência sem física, lida por `References.js` (`references.items.get('nome')`) |
+| filho de primeiro nível do `areas.glb` com nome de área (9: `landing`, `career`, `social`, `projects`, `lab`, `altar`, `circuit`, `achievements`, `timeMachine`) | instancia a classe da área (`World/Areas/Areas.js`; `circuit` → `PassionParkArea`) |
+
+O veículo **não atravessa barreiras**: colisões com cercas, rampas e árvores param o carro, por design.
+
+## Mundos: superfície e subaquático
+
+`WorldManager.js` alterna o reino ativo. `enterUnderwater()` é disparado pela boia em `OceanPassage.js` (baía sudoeste) e pelo pin de mergulho do mapa (`Map.js:181`). `exitUnderwater(respawn?)` volta pelo farol, pelo menu ou pelo mapa. O reino inativo fica com corpos desabilitados e grupos invisíveis, e o evento `realmChange` avisa HUD, mapa e áudio (que aplica um lowpass ~650 Hz debaixo d'água). O conteúdo subaquático fica em `World/Underwater/`: `UnderwaterWorld` (terreno, cáusticas, raios de sol, cápsulas, circuito de 8 argolas), `KelpForest` e `MarineLife`.
+
+## Persistência (localStorage)
+
+Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag, Menu, Player, Server, CareerArea e UnderwaterWorld. Outros acessam `localStorage` direto, alguns sem try/catch: `I18n.js`, `Map.js`, `Hud.js`, `VisualVehicle.js`, `AltarArea.js` e `ParkArcadeHud.js`.
+
+| Chave | Conteúdo |
+|---|---|
+| `achievements`, `achievementsReward`, `achievementsTimeStart/End` | progresso das conquistas e recompensa (pintura) escolhida |
+| `distanceDriven`, `timePlayed`, `uuid`, `countryCode`, `soundToggle` | estatísticas, identificação local, som |
+| `vn_lang` | idioma (`pt-BR` padrão, `en`) |
+| `vn_timeline_chapters_v1` | capítulos da carreira já vistos |
+| `vn_circuit_scores_v1`, `vn_circuit_best_v1` | legado: só a classe inativa `CircuitArea` grava |
+| `vn_uw_circuit_v1` | recordes do circuito subaquático |
+| `vn_park_records_v1`, `vn_park_trophies_v1` | Parque das Paixões |
+| `vn_altar_count_v1` | oferendas no Santuário |
+| `vn_cookies_count_v1` | legado: só a classe inativa `CookieArea` grava |
+
+Conquistas salvas cujo id não existe mais são ignoradas (`Achievements.js`, `if(group)`), então remover uma conquista é seguro.
+
+## Código legado na raiz
+
+A raiz do repositório ainda tem a versão anterior (página 2D + mundo 3D em `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, empacotados por `scripts/build.mjs`). **O deploy publica só `game/dist`** (`.github/workflows/deploy-pages.yml`), então esse código não vai ao ar. Ver o plano de melhorias.

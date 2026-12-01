@@ -115,6 +115,7 @@ npm run build          # production bundle -> dist
 | [`index.html`](./index.html) &amp; `src/` | Semantic 2D timeline entry, PWA manifest &amp; service worker (`worker.js`) |
 | `assets/` | Bundled styles (`main.css`), WOFF2 fonts, AVIF headers &amp; `world.min.js` |
 | [`game/`](./game/readme.md) | Modular 3D Three.js + Rapier engine, assets &amp; KTX2/Draco compression scripts |
+| [`docs/Home.md`](./docs/Home.md) | Developer docs (pt-BR): architecture, areas &amp; content, assets pipeline, development, improvement plan |
 | [`docs/PLAN-3D.md`](./docs/PLAN-3D.md) | Architecture notes and 3D world adaptation roadmap |
 | [`LICENSES.md`](./LICENSES.md) | Third-party licenses (`three.js` MIT, Schibsted Grotesk &amp; JetBrains Mono SIL OFL) |
 
