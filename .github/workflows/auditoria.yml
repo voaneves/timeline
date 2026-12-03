@@ -31,6 +31,8 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - run: npm install -g npm@12.2.3
+
       - name: Vulnerabilidades em dependências de produção
         run: npm audit --omit=dev --audit-level=high
 

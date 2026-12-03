@@ -56,5 +56,6 @@
     "stylus": {
       "glob": "$glob"
     }
-  }
+  },
+  "packageManager": "npm@12.2.3"
 }

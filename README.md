@@ -81,7 +81,7 @@ flowchart LR
 <a id="running-locally"></a>
 ## Running locally
 
-Requires **Node.js 22+**.
+Requires **Node.js 22+**. CI installs with npm 12 (`packageManager` in `game/package.json`).
 
 ```bash
 git clone https://github.com/voaneves/timeline.git

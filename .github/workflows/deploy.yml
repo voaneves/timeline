@@ -72,6 +72,7 @@ jobs:
       - name: Conferir o que está no ar
         run: node scripts/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
 
+      - run: npm install -g npm@12.2.3
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
