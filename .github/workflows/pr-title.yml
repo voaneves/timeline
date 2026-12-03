@@ -1,7 +1,7 @@
 name: Título do PR
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions: {}
@@ -11,8 +11,6 @@ jobs:
     name: Validar título convencional
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      pull-requests: read
     steps:
       - name: Validar formato Conventional Commits
         env:
