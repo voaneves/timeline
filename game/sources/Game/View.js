@@ -156,7 +156,6 @@ export class View
 
         this.focusPoint.helper = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshBasicNodeMaterial({ color: new THREE.Color('orange').multiplyScalar(4), wireframe: false }))
         this.focusPoint.helper.visible = false
-        this.focusPoint.helper.userData.preventPreRender = true
         this.game.scene.add(this.focusPoint.helper)
 
         if(this.game.debug.active)
@@ -365,8 +364,13 @@ export class View
         this.roll.pullStrength = 100
         this.roll.kickStrength = 1
         
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
         this.roll.kick = (strength = 1) =>
         {
+            if(reducedMotion.matches)
+                return
+
             this.roll.speed = strength * this.roll.kickStrength * (Math.random() < 0.5 ? - 1 : 1)
         }
 
@@ -401,7 +405,6 @@ export class View
 
         this.cameraHelper = new THREE.CameraHelper(this.defaultCamera)
         this.cameraHelper.visible = false
-        this.cameraHelper.userData.preventPreRender = true
         this.game.scene.add(this.cameraHelper)
 
         if(this.game.debug.active)
@@ -430,7 +433,6 @@ export class View
         this.cinematic.nonIdealRatioOffset = 10
 
         // this.cinematic.targetHelper = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicNodeMaterial({ color: '#ff00ff', wireframe: true }))
-        // this.cinematic.targetHelper.userData.preventPreRender = true
         // this.game.scene.add(this.cinematic.targetHelper)
 
         this.cinematic.start = (position, target) =>
@@ -455,7 +457,7 @@ export class View
         {
             this.cinematic.active = false
             gsap.to(this.cinematic, { progress: 0, duration: 1, ease: 'power2.inOut', overwrite: true })
-            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 1.5, duration: 1.5, ease: 'power2.inOut', overwrite: true })
+            gsap.to(this.game.rendering.cheapDOFPass.strength, { value: 1, duration: 1.5, ease: 'power2.inOut', overwrite: true })
         }
     }
 
@@ -760,9 +762,9 @@ export class View
         if(this.optimalArea.needsUpdate)
             this.optimalArea.update()
         
-        this.optimalArea.position
-            .copy(this.optimalArea.basePosition)
-            .add(new THREE.Vector3(this.focusPoint.smoothedPosition.x, 0, this.focusPoint.smoothedPosition.z))
+        this.optimalArea.position.copy(this.optimalArea.basePosition)
+        this.optimalArea.position.x += this.focusPoint.smoothedPosition.x
+        this.optimalArea.position.z += this.focusPoint.smoothedPosition.z
 
         for(const point of this.optimalArea.quad2)
         {

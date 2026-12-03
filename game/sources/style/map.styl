@@ -29,7 +29,7 @@
         background rgba(7, 22, 38, 0.92)
         border 1px solid rgba(104, 225, 253, 0.38)
         color #e2f5ff
-        font-size 11px
+        font-size @css{ max(11px, var(--fs-min, 0px)) }
         font-weight 700
         white-space nowrap
         opacity 0
@@ -221,7 +221,7 @@
         @media only screen and (max-width 520px)
             left 8px
             top 8px
-            font-size 10.5px
+            font-size @css{ max(10.5px, var(--fs-min, 0px)) }
 
     .map-footer
         display flex
@@ -246,7 +246,7 @@
         background rgba(7, 22, 38, 0.88)
         border 1px solid rgba(104, 225, 253, 0.28)
         backdrop-filter blur(6px)
-        font-size 11px
+        font-size @css{ max(11px, var(--fs-min, 0px)) }
         font-weight 700
         color #e2f5ff
 
@@ -302,7 +302,7 @@
         background rgba(7, 22, 38, 0.88)
         border 1px solid rgba(104, 225, 253, 0.28)
         backdrop-filter blur(6px)
-        font-size 11px
+        font-size @css{ max(11px, var(--fs-min, 0px)) }
         font-weight 700
         color #8beeff
 
@@ -320,7 +320,7 @@
         border 1px solid rgba(104, 225, 253, 0.55)
         box-shadow 0 8px 24px rgba(2, 12, 24, 0.65)
         backdrop-filter blur(8px)
-        font-size 11.5px
+        font-size @css{ max(11.5px, var(--fs-min, 0px)) }
         font-weight 800
         color #ffffff
 
@@ -371,7 +371,7 @@
             padding-left 8px
             border-left 1px solid rgba(104, 225, 253, 0.28)
             color #68e1fd
-            font-size 10.5px
+            font-size @css{ max(10.5px, var(--fs-min, 0px)) }
             letter-spacing 0.05em
             text-transform uppercase
 

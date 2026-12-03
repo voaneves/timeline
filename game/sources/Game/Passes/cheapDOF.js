@@ -21,6 +21,8 @@ class CheapDOFNode extends Node
 
 		this.repeats = uniform(25)
 		this.amount = uniform(0.003)
+		// Intensidade geral: 0 no modo de leitura dos paineis (View.cinematic)
+		this.strength = uniform(1)
 	}
 
 	setup()
@@ -28,7 +30,7 @@ class CheapDOFNode extends Node
 		const outputNode = Fn( () =>
 		{
 			// Strength
-			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end)
+			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end).mul(this.strength)
 			// return vec4(vec3(strength), 1)
 
 			// Hash blur

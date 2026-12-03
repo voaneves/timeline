@@ -29,12 +29,45 @@ export class VisualVehicle
         this.setSubmarineKit()
         this.setCabinGlass()
         this.setCargoTrophies()
+        this.setLicensePlate()
 
         this.tickCallback = () =>
         {
             this.update()
         }
         this.game.ticker.events.on('tick', this.tickCallback, 8)
+    }
+
+    // Placa traseira "VN"; filha do chassi, some junto com a carroceria no modo submarino
+    setLicensePlate()
+    {
+        const canvas = document.createElement('canvas')
+        canvas.width = 256
+        canvas.height = 104
+
+        const context = canvas.getContext('2d')
+        context.fillStyle = '#f4f7fb'
+        context.fillRect(0, 0, 256, 104)
+        context.strokeStyle = '#0e2e4e'
+        context.lineWidth = 10
+        context.strokeRect(5, 5, 246, 94)
+        context.fillStyle = '#0e2e4e'
+        context.font = '900 66px Nunito, system-ui, sans-serif'
+        context.textAlign = 'center'
+        context.textBaseline = 'middle'
+        context.fillText('VN', 128, 56)
+
+        const map = new THREE.CanvasTexture(canvas)
+        map.colorSpace = THREE.SRGBColorSpace
+
+        const plate = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.44, 0.18),
+            new MeshDefaultMaterial({ colorNode: texture(map).rgb, hasWater: false })
+        )
+        plate.position.set(-1.535, -0.02, 0)
+        plate.rotation.y = - Math.PI * 0.5
+        plate.name = 'licensePlate'
+        this.parts.chassis.add(plate)
     }
 
     destroy()
@@ -89,7 +122,8 @@ export class VisualVehicle
             if(child.isMesh)
             {
                 child.receiveShadow = true
-                child.castShadow = true
+                // Miudezas (suspensao, calota, celulas) somem dentro da sombra do pneu e do chassi
+                child.castShadow = !/^(wheelSuspension|wheelPainted|cellsCage)/i.test(child.name)
                 child.material.shadowSide = THREE.BackSide
             }
 

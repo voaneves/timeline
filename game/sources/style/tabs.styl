@@ -87,7 +87,7 @@
             .label
                 position relative
                 z-index 1
-                font-size 11.5px
+                font-size @css{ max(11.5px, var(--fs-min, 0px)) }
                 font-weight 800
                 letter-spacing 0.03em
                 color #cbe9ff
@@ -95,7 +95,7 @@
                 transition opacity 0.15s, color 0.15s
 
                 @media only screen and (max-width 520px)
-                    font-size 10px
+                    font-size @css{ max(10px, var(--fs-min, 0px)) }
 
     .tabs-content
         position relative

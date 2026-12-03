@@ -1025,8 +1025,28 @@ export class UnderwaterWorld
         }
     }
 
+    // Perto do Abismo a luz cai e a nevoa fecha: de turquesa vai a quase preto
+    updateAbyssLight()
+    {
+        const { lightIntensity, fogColorA, fogColorB, fogFarRatio } = this.game.dayCycles.properties
+        if(!fogColorA.overrideValue)
+            return
+
+        const { x, z } = this.game.player.position
+        const distance = Math.hypot(x - ABYSS.x, z - ABYSS.z)
+        const depth = THREE.MathUtils.smoothstep(ABYSS.radius * 1.5 - distance, 0, ABYSS.radius * 1.5 - ABYSS.core)
+
+        lightIntensity.overrideValue = THREE.MathUtils.lerp(1.45, 0.6, depth)
+        fogColorA.overrideValue.set('#2a9db3').lerp(this.abyssFogA, depth)
+        fogColorB.overrideValue.set('#06294a').lerp(this.abyssFogB, depth)
+        fogFarRatio.overrideValue = THREE.MathUtils.lerp(0.62, 0.5, depth)
+    }
+
     update()
     {
+        this.abyssFogA ??= new THREE.Color('#0c3a58')
+        this.abyssFogB ??= new THREE.Color('#020b1c')
+
         const t = this.game.ticker.elapsedScaled
         const dt = Math.min(0.05, this.game.ticker.delta || 0.016)
         this.timeUniform.value = t
@@ -1036,6 +1056,7 @@ export class UnderwaterWorld
 
         this.kelpForest.update()
         this.marineLife.update()
+        this.updateAbyssLight()
 
         if(this.returnHalo)
         {

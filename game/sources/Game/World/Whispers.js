@@ -319,9 +319,6 @@ export class Whispers
                 // Close menu
                 this.game.menu.close()
 
-                // Achievement
-                this.game.achievements.setProgress('whisper', 1)
-
                 // Sound
                 gsap.delayedCall(0.3, () =>
                 {
@@ -338,10 +335,17 @@ export class Whispers
                 this.menu.inputGroup.classList.remove('is-valide')
         }
 
+        // Troca de idioma reescreve o preview pelo data-i18n: devolve o texto que ja foi digitado
+        this.game.i18n.events.on('change', () =>
+        {
+            const sanatized = sanatize(this.menu.input.value, true, true, true)
+            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
+        })
+
         this.menu.input.addEventListener('input', () =>
         {
             const sanatized = sanatize(this.menu.input.value, false, true, true)
-            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : 'Your message here'
+            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
 
             if(this.menu.input.textContent !== sanatized)
                 this.menu.input.value = sanatized
@@ -364,7 +368,7 @@ export class Whispers
         this.menu.previewMessageText.addEventListener('blur', () =>
         {
             const sanatized = sanatize(this.menu.input.value, true, true, true)
-            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : 'Your message here'
+            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
             updateGroup()
         })
 
@@ -383,7 +387,7 @@ export class Whispers
 
         this.menu.instance.events.on('closed', () =>
         {
-            this.menu.previewMessageText.textContent = 'Your message here'
+            this.menu.previewMessageText.textContent = this.game.i18n.t('whispers.previewPlaceholder')
             this.menu.input.value = ''
             updateGroup()
             this.menu.inputFlag.close()

@@ -48,7 +48,7 @@ Headless com SwiftShader quebra o Rapier (`now is not a function` a cada frame).
 - Para enquadrar algo, use `view.setMode(2)` (câmera livre) e `view.freeMode.setLookAt(...)`. Volte com `view.setMode(1)`.
 - Para dirigir, use `Input.dispatchKeyEvent` (W/A/S/D ou setas, Shift, Espaço) com `Emulation.setFocusEmulationEnabled`.
 
-**Armadilha do dev server**: `vite.config.js` usa `restart({ restart: ['../static/**'] })`. Qualquer escrita em `static/` (regerar um `.glb`, por exemplo) reinicia o servidor e reotimiza as dependências. Uma aba já aberta fica com duas cópias do Rapier, a física lança exceção a cada frame e o player entra em respawn contínuo, com som de teleporte e buzina. Feche a aba, reinicie o Vite (`--force`) e recarregue. No Windows, o `node` do Vite pode ficar órfão na porta: encerre o processo que escuta a porta.
+**Assets no dev server**: qualquer mudança em `static/` recarrega a página inteira (plugin `reload-on-static` do `vite.config.js`), sem reiniciar o servidor. No Windows, o `node` do Vite pode ficar órfão na porta: encerre o processo que escuta a porta. Depois de editar código com HMR, os módulos ganham `?t=` na URL: scripts de teste devem importar a URL que a página carregou.
 
 ## Deploy
 

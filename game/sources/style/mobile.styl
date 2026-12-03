@@ -1,0 +1,80 @@
+// Ajustes de toque e telas com recorte; importado por ultimo.
+
+// Piso de 12px para rotulos pequenos (as regras usam max(Npx, var(--fs-min)))
+@media (pointer: coarse)
+    :root
+        --fs-min 12px
+
+// Safe area: margem soma ao deslocamento de cada elemento ancorado no canto,
+// inclusive nos valores redefinidos em outras media queries
+.aaa-compass
+    margin-top @css{ env(safe-area-inset-top, 0px) }
+
+.cinematic-bar
+.park-result-card
+    margin-bottom @css{ env(safe-area-inset-bottom, 0px) }
+
+.park-arcade-hud
+    margin-top @css{ env(safe-area-inset-top, 0px) }
+    margin-left @css{ env(safe-area-inset-left, 0px) }
+
+.timeline-card
+.uw-touch-vertical
+    margin-bottom @css{ env(safe-area-inset-bottom, 0px) }
+    margin-left @css{ env(safe-area-inset-left, 0px) }
+
+.aaa-sector.zone-hud
+.underwater-hud
+    margin-top @css{ env(safe-area-inset-top, 0px) }
+    margin-left @css{ env(safe-area-inset-left, 0px) }
+
+.menu-trigger
+.map-trigger
+.audio-trigger
+.surface-trigger
+    margin-top @css{ env(safe-area-inset-top, 0px) }
+    margin-right @css{ env(safe-area-inset-right, 0px) }
+
+.aaa-minimap
+    margin-bottom @css{ env(safe-area-inset-bottom, 0px) }
+    margin-left @css{ env(safe-area-inset-left, 0px) }
+
+.aaa-speedo
+    margin-bottom @css{ env(safe-area-inset-bottom, 0px) }
+    margin-right @css{ env(safe-area-inset-right, 0px) }
+
+.touch-buttons
+    margin-bottom @css{ env(safe-area-inset-bottom, 0px) }
+
+// Alvos de toque de pelo menos 44px
+@media (pointer: coarse)
+    .menu .menu-topbar .navigation .item,
+    .menu .menu-topbar .close,
+    .modal .close,
+    .menu .button.is-small
+        min-width 44px
+        min-height 44px
+
+    .modal .content .close
+        min-width 44px
+        min-height 44px
+
+    // vence o scale(0.75) das telas estreitas, que encolheria o alvo
+    .modals .modal .content .close
+        transform none
+
+    .modal.map .location
+        --size 44px
+
+// Com o piso de 12px, os rotulos do dossie precisam de menos espacamento para caber em 4 colunas
+@media (pointer: coarse) and (max-width: 440px)
+    .menu .dossier-stats .stat-label
+        letter-spacing 0
+
+// Paisagem baixa: acima do painel do mapa nao ha espaco, o fechar vai para o lado
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape)
+    .modals .modal.map .close
+        top 0
+        bottom auto
+        right auto
+        left calc(100% + 8px)

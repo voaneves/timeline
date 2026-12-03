@@ -1,4 +1,6 @@
 import * as THREE from 'three/webgpu'
+import { Inputs } from './Inputs/Inputs.js'
+import { storageGet, storageSet } from './utilities/storage.js'
 import { color, uniform, vec2 } from 'three/tsl'
 import { Game } from './Game.js'
 import gsap from 'gsap'
@@ -43,9 +45,51 @@ export class Reveal
         this.game.ticker.events.on('tick', this.update, 10)
     }
 
+    // Chegada na ilha: o rover da um pulinho e solta confete
+    celebrateArrival()
+    {
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            return
+
+        gsap.delayedCall(0.2, () =>
+        {
+            const { x, z } = this.game.player.position
+
+            if(this.game.world.stuntPark)
+                this.game.world.stuntPark.ignoreNextJump = true
+            this.game.player.triggerJump()
+            // Se o salto nao for detectado, a marca nao pode comer a primeira manobra de verdade
+            gsap.delayedCall(2, () =>
+            {
+                if(this.game.world.stuntPark)
+                    this.game.world.stuntPark.ignoreNextJump = false
+            })
+            this.game.world.confetti?.pop(new THREE.Vector3(x, 0, z))
+            gsap.delayedCall(0.25, () => this.game.world.confetti?.pop(new THREE.Vector3(x + 2, 0, z - 2)))
+        })
+    }
+
+    showControlsHint()
+    {
+        if(storageGet('controlsHint'))
+            return
+        storageSet('controlsHint', 1)
+
+        const mode = this.game.inputs.mode
+        const key = mode === Inputs.MODE_TOUCH ? 'hint.touch' : (mode === Inputs.MODE_GAMEPAD ? 'hint.gamepad' : 'hint.keyboard')
+        this.game.notifications.show(
+            `<div class="top"><div class="title">${this.game.i18n.t('hint.title')}</div></div><div class="bottom"><div class="description">${this.game.i18n.t(key)}</div></div>`,
+            'hint',
+            6,
+            null,
+            'controlsHint'
+        )
+    }
+
     updateStep(step)
     {
-        const speedMultiplier = location.hash.match(/skip/i) ? 4 : 1
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const speedMultiplier = location.hash.match(/skip/i) || reducedMotion ? 4 : 1
 
         // Step 0
         if(step === 0)
@@ -87,10 +131,9 @@ export class Reveal
                 // Intro loader => Show label and sound button
                 this.game.world.intro.setText()
                 this.game.world.intro.setSoundButton()
-                this.game.ticker.wait(1, () =>
-                {
-                    this.game.world.intro.showLabel()
-                })
+                // O convite "Clique para jogar" e o da tela de carregamento, sobre a cena
+                this.game.world.intro.label.visible = false
+                this.game.world.intro.soundButton.intersect.active = false
 
                 // Cherry trees
                 if(this.game.world.cherryTrees)
@@ -178,6 +221,8 @@ export class Reveal
             // Intro loader => Hide label
             this.game.world.intro.hideLabel()
 
+            gsap.delayedCall(2.5 / speedMultiplier, () => this.showControlsHint())
+
             // Inputs
             this.game.inputs.filters.clear()
             this.game.inputs.filters.add('wandering')
@@ -232,6 +277,9 @@ export class Reveal
             this.game.menu.preopen()
 
             this.game.ticker.events.off('tick', this.update)
+
+            if(!location.hash.match(/skip/i))
+                this.celebrateArrival()
         }
 
         this.step = step

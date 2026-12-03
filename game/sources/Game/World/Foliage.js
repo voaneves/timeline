@@ -1,9 +1,11 @@
 import { alea } from 'seedrandom'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl'
+import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2, screenCoordinate, step } from 'three/tsl'
+import { bayer16 } from 'three/addons/tsl/math/Bayer.js'
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { ViewCulling } from '../utilities/ViewCulling.js'
 
 const rng = new alea('foliage')
 
@@ -120,11 +122,10 @@ export class Foliage
                 const distanceToVehicle = toVehicle.length()
                 const distanceFade = smoothstep(this.material.seeThroughEdgeMin, this.material.seeThroughEdgeMax, distanceToVehicle)
 
-                // Foliage texture
-                const foliageSDF = foliageAlpha()
-
-                // Alpha
-                alpha.assign(foliageSDF.mul(distanceFade.mul(this.material.threshold.oneMinus()).add(this.material.threshold)))
+                // A folha mantem a forma; a transparencia e um dither fino de tela
+                // (subir o limiar da SDF deixava blocos quadrados do tamanho dos texels)
+                const dither = bayer16(screenCoordinate).r.add(0.002)
+                alpha.assign(foliageAlpha().mul(step(dither, distanceFade)))
             }
             else
             {
@@ -208,10 +209,42 @@ export class Foliage
             matrix.toArray(this.instanceMatrix.array, i * 16)
             i++
         }
+
+        // Centro e raio de cada copa (planos a ate 1 + 0.57 do centro, vezes a escala)
+        this.bounds = this.transformMatrices.map((matrix) =>
+        {
+            const position = new THREE.Vector3().setFromMatrixPosition(matrix)
+            return { x: position.x, y: position.y, z: position.z, radius: matrix.getMaxScaleOnAxis() * 1.6 }
+        })
+        this.culling = new ViewCulling(this.game)
+    }
+
+    // Compacta as copas visiveis no inicio do buffer. A margem cobre as sombras
+    // lancadas para dentro da tela por copas logo fora dela.
+    cull()
+    {
+        if(!this.culling.update())
+            return
+
+        let n = 0
+
+        for(let i = 0; i < this.bounds.length; i++)
+        {
+            const bound = this.bounds[i]
+            // Copas altas projetam sombra mais longe (luz rasante), por isso a margem cresce com a altura
+            const margin = Math.max(6, bound.y * 1.4) + ViewCulling.MOVE_STEP
+            if(this.culling.isVisible(bound.x, bound.y, bound.z, bound.radius + margin))
+                this.transformMatrices[i].toArray(this.instanceMatrix.array, n++ * 16)
+        }
+
+        this.mesh.count = n
+        this.instanceMatrix.needsUpdate = true
     }
 
     update()
     {
+        this.cull()
+
         this.material.seeThroughPosition.value.copy(this.game.world.visualVehicle.screenPosition)
 
         this.material.seeThroughEdgeMin.value = 3 / this.game.view.spherical.radius.current * this.seeThroughMultiplier

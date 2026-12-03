@@ -74,7 +74,7 @@ const ring = spline(ringWaypoints)
 const ringLen = lengthOf(ring)
 
 const proposalPois = Object.fromEntries([ ...chapters.map(c => [ c.n, c.p ]), [ 'Pista de testes', [ 8, 34 ] ], [ 'Arena Acrobática', [ 39, 12 ] ], [ 'Salto costeiro', [ -33, 15 ] ], [ 'Passagem subaquática', [ -78, 68 ] ] ])
-const surfDead = 100 - await coverage('static/ui/map/map-day.png', proposalPois, ring, (r, g, b) => isLand(r, g, b))
+const surfDead = 100 - await coverage('static/ui/map/map-day.webp', proposalPois, ring, (r, g, b) => isLand(r, g, b))
 
 const S = 1024
 const path = 'M ' + ring.map(p => px(p, S).map(v => v.toFixed(1)).join(' ')).join(' L ')
@@ -118,7 +118,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">
     <rect x="0" y="0" width="${S}" height="44" fill="rgba(11,13,20,0.82)"/>
     <text x="16" y="29" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#fff">Proposta — a ilha é a linha do tempo: anel de ${ringLen.toFixed(0)} m (~${(ringLen * 1.1 / SPEED / 60).toFixed(1)} min) · terra morta ${surfDead.toFixed(0)}%</text>
 </svg>`
-await sharp('static/ui/map/map-day.png').resize(S, S).composite([ { input: Buffer.from(svg) } ]).webp({ quality: 82 }).toFile(`${OUT}/surface-proposal.webp`)
+await sharp('static/ui/map/map-day.webp').resize(S, S).composite([ { input: Buffer.from(svg) } ]).webp({ quality: 82 }).toFile(`${OUT}/surface-proposal.webp`)
 
 // ======================================================================== SUBAQUÁTICO
 // Spawn no centro + anel em espiral descendente: quanto mais fundo, mais técnico (camadas da stack).
@@ -130,7 +130,7 @@ const uwPois = {
 }
 const spiral = []
 for(let a = 0; a <= Math.PI * 4; a += 0.08) { const r = 14 + a * 7.2; spiral.push([ Math.cos(a) * Math.min(r, 62), Math.sin(a) * Math.min(r, 62) ]) }
-const uwDead = 100 - await coverage('static/ui/map/map-underwater.png', uwPois, spiral, (r, g, b, w) => Math.hypot(w[0], w[1]) <= 72)
+const uwDead = 100 - await coverage('static/ui/map/map-underwater.webp', uwPois, spiral, (r, g, b, w) => Math.hypot(w[0], w[1]) <= 72)
 const upath = 'M ' + spiral.map(p => px(p, S).map(v => v.toFixed(1)).join(' ')).join(' L ')
 const umarks = Object.entries(uwPois).map(([ n, p ]) =>
 {
@@ -147,7 +147,7 @@ const usvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"
     <rect x="0" y="0" width="${S}" height="44" fill="rgba(11,13,20,0.82)"/>
     <text x="16" y="29" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#fff">Proposta — espiral descendente (mais fundo = mais técnico) · bacia sem conteúdo ${uwDead.toFixed(0)}%</text>
 </svg>`
-await sharp('static/ui/map/map-underwater.png').resize(S, S).composite([ { input: Buffer.from(usvg) } ]).webp({ quality: 82 }).toFile(`${OUT}/underwater-proposal.webp`)
+await sharp('static/ui/map/map-underwater.webp').resize(S, S).composite([ { input: Buffer.from(usvg) } ]).webp({ quality: 82 }).toFile(`${OUT}/underwater-proposal.webp`)
 
 console.log(`Superfície proposta: anel ${ringLen.toFixed(0)} m (~${(ringLen * 1.1 / SPEED / 60).toFixed(1)} min), terra morta ${surfDead.toFixed(1)}%`)
 console.log(`Subaquático proposto: espiral ${lengthOf(spiral).toFixed(0)} m, bacia sem conteúdo ${uwDead.toFixed(1)}%`)

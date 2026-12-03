@@ -21,6 +21,8 @@ export class Modals
 
         this.setClose()
         this.setItems()
+        this.setFocusTrap()
+        this.opener = null
         this.preopen()
         
         this.element.addEventListener('transitionend', (event) =>
@@ -59,8 +61,57 @@ export class Modals
             else
             {
                 this.element.classList.remove('is-displayed')
+                this.restoreFocus()
             }
         }
+    }
+
+    static focusables(element)
+    {
+        return [ ...element.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])') ]
+            .filter((node) => !node.disabled && node.getClientRects().length > 0)
+    }
+
+    setFocusTrap()
+    {
+        addEventListener('keydown', (event) =>
+        {
+            if(event.key !== 'Tab' || !this.current?.isOpen)
+                return
+
+            const nodes = Modals.focusables(this.current.element)
+            if(!nodes.length)
+                return
+
+            const first = nodes[0]
+            const last = nodes[nodes.length - 1]
+            const inside = this.current.element.contains(document.activeElement)
+
+            if(!inside || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last))
+            {
+                event.preventDefault()
+                const target = event.shiftKey ? last : first
+                target.focus()
+            }
+        })
+    }
+
+    restoreFocus()
+    {
+        // Se outra tela (ex.: menu) ja levou o foco, nao mexer
+        const active = document.activeElement
+        if(active && active !== document.body && !this.element.contains(active))
+        {
+            this.opener = null
+            return
+        }
+
+        if(this.opener?.isConnected && this.opener !== document.body)
+            this.opener.focus({ preventScroll: true })
+        else
+            document.activeElement?.blur?.()
+
+        this.opener = null
     }
 
     setItems()
@@ -86,6 +137,9 @@ export class Modals
 
             if(tabsElement)
                 item.tabs = new Tabs(tabsElement)
+
+            element.setAttribute('role', 'dialog')
+            element.setAttribute('aria-modal', 'true')
 
             this.items.set(name, item)
 
@@ -143,6 +197,12 @@ export class Modals
             if(sound)
                 sound.play(true)
 
+            // Numa troca de modal o foco ja esta dentro: vale quem abriu o primeiro
+            if(!this.element.contains(document.activeElement))
+                // So quem navega por teclado recebe o foco de volta: depois de um clique,
+                // o Espaco (pulo) reativaria o botao
+                this.opener = document.activeElement?.matches(':focus-visible') ? document.activeElement : null
+
             this.element.classList.add('is-displayed')
             item.element.classList.add('is-displayed')
 
@@ -157,8 +217,8 @@ export class Modals
                         item.tabs.resize()
 
                     // Focus
-                    if(item.mainFocus)
-                        item.mainFocus.focus()
+                    const focusTarget = item.mainFocus ?? item.element.querySelector('.js-close')
+                    focusTarget?.focus({ preventScroll: true })
                 })
             })
 

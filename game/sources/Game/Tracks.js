@@ -66,7 +66,11 @@ export class Tracks
     add(track)
     {
         if(!this.enabled)
+        {
+            // Desligado: a malha nasce na cena principal e seria desenhada a toa todo quadro
+            track.trail.mesh.removeFromParent()
             return track
+        }
         this.tracks.push(track)
         this.scene.add(track.trail.mesh)
         return track

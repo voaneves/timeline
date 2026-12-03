@@ -57,7 +57,8 @@ export class Objects
                 {
                     if(_child.isMesh)
                     {
-                        if(visualDescription.castShadow)
+                        // Brilhos sem luz e transparencias nao projetam sombra
+                        if(visualDescription.castShadow && !_child.material.isMeshBasicNodeMaterial && !_child.material.transparent)
                             _child.castShadow = true
 
                         if(visualDescription.receiveShadow)

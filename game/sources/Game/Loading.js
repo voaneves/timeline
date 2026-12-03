@@ -122,7 +122,15 @@ export class Loading
             this.element.classList.add('is-ready')
             // Um único click no overlay inteiro: só botão primário, gesto válido para o áudio,
             // e cobre o botão (Enter/Espaço) e qualquer ponto da tela
-            this.element.addEventListener('click', () => start(), { once: true })
+            const onClick = (event) =>
+            {
+                // O link da versao em texto navega, nao comeca o jogo
+                if(event.target.closest('a'))
+                    return
+                this.element.removeEventListener('click', onClick)
+                start()
+            }
+            this.element.addEventListener('click', onClick)
             window.requestAnimationFrame(() => this.startElement.focus({ preventScroll: true }))
         }, 450)
     }

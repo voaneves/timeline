@@ -78,17 +78,19 @@ export class Audio
         item.howl = new Howl({
             src: [ options.path ],
             pool: 2,
-            autoplay: (this.initiated && options.autoplay) ?? false,
+            autoplay: (this.initiated && options.autoplay && !options.lazy) ?? false,
             loop: options.loop ?? false,
             volume: options.volume ?? 0.5,
-            preload: options.preload ?? true,
+            preload: options.preload ?? !options.lazy,
             onloaderror: () =>
             {
                 console.error(`Audio > Load error > ${options.path}`, options)
             },
             onend: () =>
             {
-                item.playing = false
+                // Em loop o Howler chama onend a cada volta, mas o som segue tocando
+                if(!options.loop)
+                    item.playing = false
             }
         })
         item.positions = options.positions ?? null
@@ -101,9 +103,11 @@ export class Audio
         item.lastPlay = -Infinity
         item.onPlaying = options.onPlaying ?? null
         item.onPlay = options.onPlay ?? null
-        item.loaded = options.preload ?? true
-        item.autoplay = options.autoplay ?? false
-        item.playing = (this.initiated && options.autoplay) ?? false
+        // lazy: loop de ambiente que so baixa e toca quando fica audivel (ver update)
+        item.lazy = options.lazy ?? false
+        item.loaded = options.preload ?? !item.lazy
+        item.autoplay = (options.autoplay ?? false) && !item.lazy
+        item.playing = (this.initiated && options.autoplay && !item.lazy) ?? false
         item.id = group.items.length
 
         item.play = (...parameters) =>
@@ -411,6 +415,7 @@ export class Audio
         this.register({
             group: 'jingleBells',
             path: 'sounds/jingleBells/Mountain Audio - Christmas Bells.mp3',
+            lazy: true,
             autoplay: true,
             loop: true,
             volume: 0,
@@ -428,6 +433,7 @@ export class Audio
         this.register({
             group: 'rain',
             path: 'sounds/rain/soundjay_rain-on-leaves_main-01.mp3',
+            lazy: true,
             autoplay: true,
             loop: true,
             volume: 0,
@@ -443,6 +449,7 @@ export class Audio
         this.register({
             group: 'wind',
             path: 'sounds/wind/13582-wind-in-forest-loop.mp3',
+            lazy: true,
             autoplay: true,
             loop: true,
             volume: 0,
@@ -456,6 +463,7 @@ export class Audio
         this.register({
             group: 'waves',
             path: 'sounds/waves/lake-waves.mp3',
+            lazy: true,
             autoplay: true,
             loop: true,
             volume: 0,
@@ -480,6 +488,7 @@ export class Audio
                 this.game.audio.register({
                     group: 'ovenFire',
                     path: 'sounds/fire/Mountain Audio - Fire Burning in a Wood Stove 1.mp3',
+                    lazy: true,
                     autoplay: true,
                     loop: true,
                     volume: 0.8,
@@ -500,6 +509,7 @@ export class Audio
                 this.game.audio.register({
                     group: 'campfire',
                     path: 'sounds/fire/Fire Burning.mp3',
+                    lazy: true,
                     autoplay: true,
                     loop: true,
                     volume: 1,
@@ -796,6 +806,14 @@ export class Audio
         }
     }
 
+    isAudible(item)
+    {
+        if(!item.positions)
+            return item.volume > 0.01
+
+        return item.positions.some((position) => position.distanceTo(this.game.view.focusPoint.position) < (item.distanceFade ?? Infinity))
+    }
+
     update()
     {
         this.globalRate = this.game.time.scale / this.game.time.defaultScale
@@ -808,6 +826,9 @@ export class Audio
                 {
                     item.onPlaying(item)
                 }
+
+                if(item.lazy && !item.playing && this.initiated && this.isAudible(item))
+                    item.play()
 
                 if(!item.howl.playing())
                     continue

@@ -564,7 +564,7 @@ export class StuntPark
         }
         else if(this.wasAirborne && pv.wheels.inContactCount >= 2)
         {
-            if(this.airTime >= 0.48)
+            if(this.airTime >= 0.48 && !this.ignoreNextJump)
             {
                 const absSpin = Math.abs(this.airSpin)
                 let label = this.game.i18n.t('stunt.cleanJump', { time: this.airTime.toFixed(1) })
@@ -589,6 +589,7 @@ export class StuntPark
                 this.playSynthChord([ 440, 554.37, 659.25 ], 0.32, 'triangle', 0.11)
                 this.showToast(label, 'gold', 1750)
             }
+            this.ignoreNextJump = false
             this.wasAirborne = false
             this.airTime = 0
             this.hoopCombo = 0

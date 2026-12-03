@@ -46,7 +46,7 @@ export class MarineLife
             new THREE.Color('#7ce8ff'),
         ]
 
-        const count = 64
+        const count = 128
         const colors = new Float32Array(count * 3)
         for(let i = 0; i < count; i++)
         {

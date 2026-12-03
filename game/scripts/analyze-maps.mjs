@@ -115,7 +115,7 @@ const overlaySvg = (size, pois, mask, maskSize, title, extraSvg = '') =>
 }
 
 // ---------------------------------------------------------------- Superfície
-const surf = await loadRaw('static/ui/map/map-day.png')
+const surf = await loadRaw('static/ui/map/map-day.webp')
 const S = coverage(surf.data, surf.info, SURFACE_POI, isLand, ROAD)
 const order = [ 'Início', 'Carreira', 'Projetos', 'Lab & Dados', 'Social', 'Santuário', 'Conquistas', 'Máquina do Tempo', 'Parque (hub)' ]
 let tour = 0
@@ -132,12 +132,12 @@ console.log('Vizinho mais próximo (áreas principais):')
 nearestNeighbors(AREAS).sort((a, b) => a.best - b.best).forEach(({ n, best, who }) => console.log(`  ${n.padEnd(17)} ${fmt(best).padStart(3)} m  (${who})`))
 
 const surfSize = 1024
-await sharp('static/ui/map/map-day.png').resize(surfSize, surfSize)
+await sharp('static/ui/map/map-day.webp').resize(surfSize, surfSize)
     .composite([ { input: overlaySvg(surfSize, SURFACE_POI, S.mask, surf.info.width, `Superfície — conteúdo a ≤${REACH} m (verde) e terra sem conteúdo (vermelho): ${fmt(100 - S.coveredPct)}% morta`) } ])
     .webp({ quality: 82 }).toFile(`${OUT}/surface-${BUILT ? 'built' : 'coverage'}.webp`)
 
 // ---------------------------------------------------------------- Subaquático
-const uw = await loadRaw('static/ui/map/map-underwater.png')
+const uw = await loadRaw('static/ui/map/map-underwater.webp')
 // "terra" navegável = dentro da bacia (r ≤ 72 m)
 const inBasin = (r, g, b, x, y, w) => Math.hypot((x / w - 0.5) * WORLD, (y / w - 0.5) * WORLD) <= 72
 const U = coverage(uw.data, uw.info, UW_POI, inBasin, UW_TRAIL)
@@ -145,7 +145,7 @@ console.log('\n=== SUBAQUÁTICO ===')
 console.log(`Bacia navegável: ${fmt(U.landM2)} m² · coberta (≤${REACH} m): ${fmt(U.coveredPct, 1)}% · norte (z<0) concentra ${Object.values(UW_POI).filter(p => p[1] < 0).length}/${Object.keys(UW_POI).length} pontos`)
 const ringLoop = UW_RINGS.reduce((s, p, i) => s + dist(p, UW_RINGS[(i + 1) % UW_RINGS.length]), 0)
 console.log(`Circuito de argolas: ${fmt(ringLoop)} m (~${fmt(ringLoop * PATH_FACTOR / 7)} s a 7 m/s)`)
-await sharp('static/ui/map/map-underwater.png').resize(surfSize, surfSize)
+await sharp('static/ui/map/map-underwater.webp').resize(surfSize, surfSize)
     .composite([ { input: overlaySvg(surfSize, UW_POI, U.mask, uw.info.width, `Subaquático — bacia sem conteúdo: ${fmt(100 - U.coveredPct)}%`) } ])
     .webp({ quality: 82 }).toFile(`${OUT}/underwater-${BUILT ? 'built' : 'coverage'}.webp`)
 

@@ -1,5 +1,5 @@
 // Gera o minimapa top-down 1024x1024 do Mundo Subaquatico (Fase 7):
-// map-underwater.png e map-underwater.webp em game/static/ui/map/
+// map-underwater.webp em game/static/ui/map/
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -189,10 +189,9 @@ async function main()
         .png({ compressionLevel: 9 })
         .toBuffer()
 
-    await sharp(composed).toFile(resolve(outDir, 'map-underwater.png'))
     await sharp(composed).webp({ quality: 90 }).toFile(resolve(outDir, 'map-underwater.webp'))
 
-    console.log('Generated map-underwater.png and map-underwater.webp cleanly.')
+    console.log('Generated map-underwater.webp cleanly.')
 }
 
 main().catch((err) =>

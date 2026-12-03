@@ -1228,7 +1228,6 @@ const renderMap = async(isNight) =>
         .composite([{ input: overlaySvg, top: 0, left: 0 }])
 
     const name = isNight ? 'map-night' : 'map-day'
-    await baseImg.clone().png({ compressionLevel: 9 }).toFile(stat('ui/map', `${name}.png`))
     await baseImg.clone().webp({ quality: 86 }).toFile(stat('ui/map', `${name}.webp`))
 }
 

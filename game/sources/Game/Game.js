@@ -44,7 +44,6 @@ import { Notifications } from './Notifications.js'
 import { Quality } from './Quality.js'
 import { Menu } from './Menu.js'
 import { Title } from './Title.js'
-import { PreRenderer } from './PreRenderer.js'
 import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
@@ -96,7 +95,12 @@ export class Game
 
         const p = document.createElement('p')
         p.style.cssText = 'margin:0 0 18px;font-size:14px;line-height:1.5;color:#cbd5e1;'
-        p.textContent = isPt
+        const noGraphics = !navigator.gpu && !document.createElement('canvas').getContext('webgl2')
+        p.textContent = noGraphics
+            ? (isPt
+                ? 'Este navegador não oferece WebGPU nem WebGL 2. Use uma versão recente do Chrome, Edge, Firefox ou Safari, ou leia o conteúdo em texto.'
+                : 'This browser supports neither WebGPU nor WebGL 2. Use a recent Chrome, Edge, Firefox or Safari, or read the content as text.')
+            : isPt
             ? 'Seu navegador pode estar com aceleração de hardware/WebGPU desativada ou restrição de rede ao carregar os assets.'
             : 'Your browser may have hardware acceleration/WebGPU disabled or a network restriction loading assets.'
 
@@ -123,7 +127,13 @@ export class Game
         ghLink.textContent = 'GitHub'
         ghLink.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
 
-        actions.append(reloadBtn, siteLink, ghLink)
+        // Saida para quem nao consegue abrir o 3D: mesmo conteudo em texto
+        const textLink = document.createElement('a')
+        textLink.href = './texto.html'
+        textLink.textContent = isPt ? 'Ler em texto' : 'Read as text'
+        textLink.style.cssText = ghLink.style.cssText
+
+        actions.append(reloadBtn, textLink, siteLink, ghLink)
         box.append(h1, p, actions)
         card.append(box)
         host.append(card)
@@ -272,10 +282,6 @@ export class Game
         this.worldManager = new WorldManager()
         this.hud = new Hud()
         this.overlay = new Overlay()
-
-        // Pre-render if quality high
-        if(this.quality.level === 0 && this.rendering.renderer.backend.isWebGPUBackend)
-            PreRenderer.render()
 
         this.ticker.wait(3, () =>
         {

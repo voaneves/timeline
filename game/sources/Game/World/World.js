@@ -22,6 +22,7 @@ import { Fireballs } from './Fireballs.js'
 import { ExplosiveCrates } from './ExplosiveCrates.js'
 import { RainLines } from './RainLines.js'
 import { Confetti } from './Confetti.js'
+import { Butterflies } from './Butterflies.js'
 import { Intro } from './Intro.js'
 import { PoleLights } from './PoleLights.js'
 import { Lanterns } from './Lanterns.js'
@@ -75,6 +76,7 @@ export class World
             this.oakTrees = new Trees('Oak Tree', this.game.resources.oakTreesVisualModel.scene, this.game.resources.oakTreesReferencesModel.scene.children, '#f2b705', '#ffe066')
             this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.game.resources.cherryTreesReferencesModel.scene.children, '#ff6f91', '#ffb3c6')
             this.flowers = new Flowers()
+            this.butterflies = new Butterflies()
             this.bricks = new Bricks()
             this.fences = new Fences()
             this.benches = new Benches()

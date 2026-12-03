@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu'
 import { attribute, color, cos, float, Fn, max, mix, positionLocal, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { ViewCulling } from '../utilities/ViewCulling.js'
 
 /**
  * Grama estilizada em alta densidade com hash travado no mundo (sem cintilacao ao mover),
@@ -50,7 +51,7 @@ export class Grass
                 { rot: 1.5, lean: 0.15, ox: 0.02, oz: -0.02, h: 0.84, w: 0.078 },
             ]
 
-        const segments = this.isHighQuality ? 3 : 2
+        const segments = 2
         const height = 0.50
 
         let vertOffset = 0
@@ -95,27 +96,34 @@ export class Grass
         baseGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
         baseGeometry.setIndex(indices)
 
-        const count = this.gridSide * this.gridSide
-        const gridOffsets = new Float32Array(count * 2)
         const halfGrid = Math.floor(this.gridSide * 0.5)
+        const cells = []
 
-        let idx = 0
+        // So as celulas dentro do anel: fora dele o edgeFade zera a lamina (cantos do quadrado)
+        const maxRadius = this.halfRadius * 0.98 + this.spacing
         for(let gx = 0; gx < this.gridSide; gx++)
         {
             for(let gz = 0; gz < this.gridSide; gz++)
             {
-                gridOffsets[idx * 2 + 0] = gx - halfGrid
-                gridOffsets[idx * 2 + 1] = gz - halfGrid
-                idx++
+                const x = gx - halfGrid
+                const z = gz - halfGrid
+                if(Math.hypot(x, z) * this.spacing <= maxRadius)
+                    cells.push(x, z)
             }
         }
+
+        this.cells = new Float32Array(cells)
+        const count = this.cells.length / 2
+        const gridOffsets = this.cells.slice()
 
         this.geometry = new THREE.InstancedBufferGeometry()
         this.geometry.index = baseGeometry.index
         this.geometry.attributes.position = baseGeometry.attributes.position
         this.geometry.attributes.normal = baseGeometry.attributes.normal
         this.geometry.attributes.uv = baseGeometry.attributes.uv
-        this.geometry.setAttribute('aGridOffset', new THREE.InstancedBufferAttribute(gridOffsets, 2))
+        this.gridAttribute = new THREE.InstancedBufferAttribute(gridOffsets, 2)
+        this.gridAttribute.setUsage(THREE.DynamicDrawUsage)
+        this.geometry.setAttribute('aGridOffset', this.gridAttribute)
         this.geometry.instanceCount = count
     }
 
@@ -225,6 +233,36 @@ export class Grass
         this.mesh.receiveShadow = true
         this.mesh.castShadow = false
         this.game.scene.add(this.mesh)
+
+        this.culling = new ViewCulling(this.game)
+    }
+
+    // Envia para a GPU so as celulas que a camera enxerga
+    cull()
+    {
+        if(!this.culling.update(this.mesh.position))
+            return
+
+        // Lamina (altura, jitter, empurrao do carro, relevo ate -1.5) mais o passo do ViewCulling
+        const radius = 1.4 + ViewCulling.MOVE_STEP
+        const cells = this.cells
+        const out = this.gridAttribute.array
+        const offsetX = this.centerOffset.value.x
+        const offsetZ = this.centerOffset.value.y
+        let n = 0
+
+        for(let i = 0; i < cells.length; i += 2)
+        {
+            if(this.culling.isVisible(offsetX + cells[i] * this.spacing, -0.5, offsetZ + cells[i + 1] * this.spacing, radius))
+            {
+                out[n * 2] = cells[i]
+                out[n * 2 + 1] = cells[i + 1]
+                n++
+            }
+        }
+
+        this.geometry.instanceCount = n
+        this.gridAttribute.needsUpdate = true
     }
 
     update()
@@ -240,6 +278,7 @@ export class Grass
         this.mesh.position.set(offsetX, 0, offsetZ)
         this.centerCell.value.set(cellX, cellZ)
         this.centerOffset.value.set(offsetX, offsetZ)
+        this.cull()
 
         if(this.game.physicalVehicle)
             this.vehiclePos.value.copy(this.game.physicalVehicle.position)

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { Events } from './Events.js'
 import dictionaries from '../data/i18n.js'
+import { initialLang } from './utilities/lang.js'
 
 export class I18n
 {
@@ -11,15 +12,7 @@ export class I18n
     constructor()
     {
         this.events = new Events()
-        this.lang = I18n.DEFAULT
-
-        try
-        {
-            const stored = localStorage.getItem(I18n.STORAGE_KEY)
-            if(I18n.LANGS.includes(stored))
-                this.lang = stored
-        }
-        catch(e) {}
+        this.lang = initialLang()
 
         this.apply()
     }
@@ -53,6 +46,9 @@ export class I18n
 
         for(const element of root.querySelectorAll('[data-i18n-placeholder]'))
             element.setAttribute('placeholder', this.t(element.dataset.i18nPlaceholder))
+
+        for(const element of root.querySelectorAll('[data-i18n-aria]'))
+            element.setAttribute('aria-label', this.t(element.dataset.i18nAria))
     }
 
     apply()

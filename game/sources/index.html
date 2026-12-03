@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Victor Neves — Linha do Tempo &amp; Portfólio 3D</title>
 
     <meta name="description" content="Victor Neves — Linha do Tempo &amp; Portfólio 3D">
@@ -57,15 +57,14 @@
                 <span class="loading-tip-chip" data-i18n="loading.tipLabel">Dica</span>
                 <p class="js-loading-tip loading-tip-text"></p>
             </div>
+            <a class="loading-text-link" href="./texto.html" data-i18n="loading.textVersion">Sem tempo para jogar? Versão em texto</a>
         </div>
 
-        <!-- Pronto: composição central com tutorial básico; clicar em qualquer lugar começa -->
+        <!-- Pronto: o jogo aparece por tras; clicar em qualquer lugar comeca -->
         <div class="js-loading-ready loading-ready" hidden>
-            <img class="loading-ready-logo" src="ui/loading/logo.svg" width="64" height="64" alt="" />
-            <p class="loading-ready-title">Victor Neves</p>
             <button class="js-loading-start loading-start" type="button">
                 <span class="loading-start-icon" aria-hidden="true"></span>
-                <span class="js-loading-start-label" data-i18n="loading.clickToExplore">Clique para explorar</span>
+                <span class="js-loading-start-label" data-i18n="loading.clickToExplore">Clique para jogar</span>
             </button>
             <ul class="js-loading-controls loading-controls" aria-label="Controles">
                 <li class="loading-control"><span class="loading-keys loading-keys-wasd" aria-hidden="true"><kbd class="k-w">W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="sr-only">W A S D</span><span data-i18n="loading.ctrl.drive">Dirigir</span></li>
@@ -76,6 +75,7 @@
                 <li class="loading-control"><kbd>Esc</kbd><span data-i18n="loading.ctrl.menu">Menu</span></li>
             </ul>
             <p class="loading-controls-touch" data-i18n="loading.ctrl.touch">Arraste o joystick na tela para dirigir · toque nos pontos para interagir</p>
+            <a class="loading-text-link" href="./texto.html" data-i18n="loading.textVersion">Sem tempo para jogar? Versão em texto</a>
         </div>
     </section>
 
@@ -158,7 +158,7 @@
         </button>
 
         <!-- Surface return trigger (only visible when underwater) -->
-        <button class="js-surface-trigger surface-trigger" aria-label="Voltar à superfície">
+        <button class="js-surface-trigger surface-trigger" data-i18n-aria="a11y.surface" aria-label="Voltar à superfície">
             <div class="button-inner">
                 <div class="icon-container">
                     <span class="surface-arrow">&#8593;</span>
@@ -199,7 +199,7 @@
         </button>
 
         <!-- Underwater live HUD pill -->
-        <div class="js-underwater-hud underwater-hud" aria-live="polite">
+        <div class="js-underwater-hud underwater-hud">
             <div class="uw-header">
                 <div class="uw-status js-uw-status">Recife Subaquático</div>
                 <button type="button" class="js-uw-sonar-btn uw-sonar-btn" data-i18n="hud.sonar">Sonar · F</button>
@@ -230,7 +230,7 @@
                         <circle class="arc-fg js-speedo-arc" cx="70" cy="70" r="52" stroke-dasharray="217.8 326.7" stroke-dashoffset="217.8" />
                     </svg>
                     <div class="speedo-center">
-                        <span class="js-speedo-state speedo-state">AGRO-ROVER</span>
+                        <span class="js-speedo-state speedo-state">ROVER</span>
                         <span class="js-speedo-val speedo-val">0</span>
                         <span class="js-speedo-unit speedo-unit">KM/H</span>
                     </div>
@@ -346,7 +346,7 @@
                             <button type="button" class="js-menu-next nav-kb-hint" aria-label="Próximo">E</button>
                         </div>
 
-                        <button class="js-close close" aria-label="Voltar">
+                        <button class="js-close close" data-i18n-aria="menu.close" aria-label="Voltar">
                             <span class="close-label" data-i18n="menu.close">Voltar</span>
                             <span class="close-esc">ESC</span>
                             <span class="icon-container">
@@ -448,7 +448,7 @@
                                     <div class="title" data-i18n="home.title">Victor Neves</div>
                                     <p class="text is-lead" data-i18n="home.p1">Bem-vindo!</p>
                                     <p class="text" data-i18n-html="home.p2">Sou <strong>Victor Neves</strong> — engenheiro, desenvolvedor e especialista em <strong>dados e transformação digital</strong>.</p>
-                                    <p class="text" data-i18n="home.p3">Pilote o Agro-Rover pela ilha — do Santuário Celestial ao Parque das Paixões no Leste e à Passagem Subaquática no Sudoeste.</p>
+                                    <p class="text" data-i18n="home.p3">Pilote o Timeline Rover pela ilha — do Santuário Celestial ao Parque das Paixões no Leste e à Passagem Subaquática no Sudoeste.</p>
                                     <p class="text text-faded" data-i18n="home.p4">E fique à vontade para derrubar algumas coisas pelo caminho!</p>
 
                                     <div class="home-chips">
@@ -503,6 +503,8 @@
                                             <span class="mission-arrow">→</span>
                                         </button>
                                     </div>
+
+                                    <a class="loading-text-link" href="./texto.html" target="_blank" rel="noopener" data-i18n="text.menuLink">Ver o conteúdo em texto</a>
 
                                     <div class="menu-footer-hint" data-i18n="menu.footer.hint">Q / E alternam seções · ESC retoma a direção</div>
                                 </div>
@@ -960,10 +962,10 @@
         <div class="js-modals modals">
 
             <!-- Contact -->
-            <div class="js-modal modal contact" data-name="contact">
+            <div class="js-modal modal contact" data-name="contact" data-i18n-aria="contact.title" aria-label="Vamos conversar">
                 <div class="container">
                     <div class="content">
-                        <button class="js-close close">
+                        <button class="js-close close" data-i18n-aria="a11y.close" aria-label="Fechar">
                             <img class="icon is-default" src="ui/close.svg" width="24" height="24" loading="lazy" alt="">
                             <span class="icon is-xbox">A</span>
                         </button>
@@ -1003,9 +1005,9 @@
             </div>
 
             <!-- Map -->
-            <div class="js-modal modal map" data-name="map">
+            <div class="js-modal modal map" data-name="map" data-i18n-aria="a11y.map" aria-label="Mapa">
 
-                <button class="js-close close">
+                <button class="js-close close" data-i18n-aria="a11y.close" aria-label="Fechar">
                     <div class="button-inner">
                         <div class="icon-container">
                             <img class="icon is-default" src="ui/close.svg" width="24" height="24" loading="lazy" alt="">

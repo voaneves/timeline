@@ -166,11 +166,18 @@ export class Trails
             }
 
             // Fade out
+            let strongest = item.alpha
             for(let i = this.subdivisions - 1; i >= 0; i--)
             {
                 const i4 = i * 4
                 data[i4 + 3] = Math.max(data[i4 + 3] - this.game.ticker.deltaScaled * this.decay, 0)
+                // Comparacao, e nao Math.max: no quadro em que desloca, a cabeca fica NaN ate ser reescrita
+                if(data[i4 + 3] > strongest)
+                    strongest = data[i4 + 3]
             }
+
+            // Sem turbo e ja apagado: nem desenha. Submerso, os rastros ficam escondidos
+            item.mesh.visible = strongest > 0 && !this.game.worldManager?.isUnderwater
 
             // Draw new position
             data[0] = item.position.x

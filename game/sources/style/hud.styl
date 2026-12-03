@@ -88,7 +88,7 @@
         flex 0 0 26px
         width 26px
         text-align center
-        font-size 11px
+        font-size @css{ max(11px, var(--fs-min, 0px)) }
         font-weight 800
         letter-spacing 0.04em
         color rgba(226, 245, 255, 0.68)
@@ -142,7 +142,7 @@
         border-radius 999px
         background rgba(7, 22, 38, 0.78)
         border 1px solid rgba(104, 225, 253, 0.24)
-        font-size 10px
+        font-size @css{ max(10px, var(--fs-min, 0px)) }
         font-weight 800
         letter-spacing 0.06em
         font-variant-numeric tabular-nums
@@ -211,7 +211,7 @@
         align-items center
         justify-content space-between
         gap 14px
-        font-size 10px
+        font-size @css{ max(10px, var(--fs-min, 0px)) }
         font-weight 800
         letter-spacing 0.08em
         text-transform uppercase
@@ -275,7 +275,7 @@
         background rgba(104, 225, 253, 0.14)
         border 1px solid rgba(104, 225, 253, 0.28)
         color #8beeff
-        font-size 9.5px
+        font-size @css{ max(9.5px, var(--fs-min, 0px)) }
         font-weight 800
         letter-spacing 0.06em
         text-transform uppercase
@@ -314,7 +314,7 @@
         background #071626
         border 1px solid rgba(104, 225, 253, 0.55)
         color #8beeff
-        font-size 8.5px
+        font-size @css{ max(8.5px, var(--fs-min, 0px)) }
         font-weight 900
         letter-spacing 0.04em
         line-height 1.15
@@ -470,7 +470,7 @@
             transition height 0.12s linear
 
         .depth-val
-            font-size 10px
+            font-size @css{ max(10px, var(--fs-min, 0px)) }
             font-weight 800
             font-variant-numeric tabular-nums
             color #8beeff
@@ -521,7 +521,7 @@
         border-radius 4px
         background rgba(255, 255, 255, 0.08)
         color var(--dial-accent)
-        font-size 8.5px
+        font-size @css{ max(8.5px, var(--fs-min, 0px)) }
         font-weight 900
         letter-spacing 0.08em
         text-transform uppercase
@@ -536,7 +536,7 @@
         text-shadow 0 2px 12px rgba(0, 0, 0, 0.45)
 
     .speedo-unit
-        font-size 9.5px
+        font-size @css{ max(9.5px, var(--fs-min, 0px)) }
         font-weight 800
         letter-spacing 0.12em
         color #94a3b8
@@ -590,7 +590,7 @@
         border-radius 999px
         background rgba(6, 20, 36, 0.76)
         border 1px solid rgba(104, 225, 253, 0.2)
-        font-size 9.5px
+        font-size @css{ max(9.5px, var(--fs-min, 0px)) }
         font-weight 700
         letter-spacing 0.04em
         color #93c5fd

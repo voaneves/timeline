@@ -1,9 +1,8 @@
 import 'dotenv/config'
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
-import restart from 'vite-plugin-restart'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 const gameDir = dirname(fileURLToPath(import.meta.url))
@@ -137,6 +136,29 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
     }
 })
 
+// Mudanca em static/ recarrega a pagina inteira. Reiniciar o servidor reotimizava as
+// dependencias e deixava a aba aberta com duas copias do Rapier (respawn em loop).
+const reloadOnStaticPlugin = () => ({
+    name: 'reload-on-static',
+    apply: 'serve',
+    configureServer(server)
+    {
+        const staticDir = resolve(gameDir, 'static')
+        let timeout = null
+        const onChange = (file) =>
+        {
+            // relative() ignora a caixa da letra do drive no Windows, startsWith nao
+            const path = relative(staticDir, resolve(file))
+            if(path.startsWith('..') || isAbsolute(path))
+                return
+            clearTimeout(timeout)
+            timeout = setTimeout(() => server.ws.send({ type: 'full-reload', path: '*' }), 400)
+        }
+        server.watcher.add(staticDir)
+        server.watcher.on('add', onChange).on('change', onChange).on('unlink', onChange)
+    }
+})
+
 export default ({ mode }) =>
 {
     const env = loadEnv(mode, gameDir, '')
@@ -158,18 +180,23 @@ export default ({ mode }) =>
         {
             // https: true,
             host: true, // Open to local network and display URL
-            open: false // Nao abrir aba a cada start: o plugin restart reinicia o servidor a cada mudanca em static/
+            open: false
         },
         build:
         {
             outDir: '../dist', // Output in the dist/ folder
             emptyOutDir: true, // Empty the folder first
-            sourcemap: false // Add sourcemap
+            sourcemap: false, // Add sourcemap
+            rolldownOptions:
+            {
+                // Duas paginas: o jogo e a versao em texto
+                input: [ resolve(gameDir, 'sources/index.html'), resolve(gameDir, 'sources/texto.html') ]
+            }
         },
         plugins:
         [
             wasm(),
-            restart({ restart: [ '../static/**', ] }), // Restart server on static file change
+            reloadOnStaticPlugin(),
             pruneDistPlugin(compressed, compressedModels),
             // basicSsl()
         ]

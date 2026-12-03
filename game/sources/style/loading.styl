@@ -131,11 +131,22 @@ $loading-teal = #5eead4
     .loading-panel
         opacity 0
         transform translateY(-8px)
-        transition opacity 0.45s ease, transform 0.45s ease
+        // visibility tira o link escondido do Tab e do leitor de tela, depois do fade
+        visibility hidden
+        transition opacity 0.45s ease, transform 0.45s ease, visibility 0s 0.45s
         animation none
 
+    // A arte se dissolve e o jogo ja carregado aparece por tras; o convite fica sobre ele
+    .loading-art
+        // mantem o loadingDrift na lista para o zoom nao saltar de volta
+        animation loadingArtOut 0.9s ease forwards, loadingDrift 32s ease-out 0.1s forwards
+
     .loading-scrim
-        background radial-gradient(ellipse at 50% 46%, rgba(11, 13, 20, 0.35) 0%, rgba(11, 13, 20, 0.7) 70%), linear-gradient(0deg, rgba(11, 13, 20, 0.55) 0%, rgba(11, 13, 20, 0) 40%)
+        background linear-gradient(0deg, rgba(11, 13, 20, 0.78) 0%, rgba(11, 13, 20, 0.35) 24%, rgba(11, 13, 20, 0) 42%)
+
+.loading.is-complete
+    background transparent !important // vence o fundo inline do primeiro paint
+    transition background-color 0.9s ease
 
 .loading.is-ready
     cursor pointer
@@ -146,9 +157,9 @@ $loading-teal = #5eead4
     display flex
     flex-direction column
     align-items center
-    justify-content center
+    justify-content flex-end
     gap 0
-    padding 24px
+    padding 24px 24px @css{ calc(24px + env(safe-area-inset-bottom, 0px)) }
     text-align center
 
     &[hidden]
@@ -159,38 +170,18 @@ $loading-teal = #5eead4
         transform translateY(10px)
         animation loadingPanelIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards
 
-    > :nth-child(2)
-        animation-delay 0.08s
+    > :nth-child(2), > :nth-child(3)
+        animation-delay 0.12s
 
-    > :nth-child(3)
-        animation-delay 0.16s
-
-    > :nth-child(4), > :nth-child(5)
-        animation-delay 0.26s
-
-.loading-ready-logo
-    width 64px
-    height 64px
-    border-radius 50%
-    box-shadow 0 0 0 6px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.35)
-
-.loading-ready-title
-    margin 22px 0 0
-    font-weight 700
-    font-size clamp(36px, 5vw, 76px)
-    line-height 1
-    letter-spacing 0.28em
-    // compensa o tracking no fim para centralizar opticamente
-    padding-left 0.28em
-    text-transform uppercase
-    color #fff
-    filter drop-shadow(0 2px 18px rgba(0, 0, 0, 0.35))
+    > :nth-child(4)
+        animation-delay 0.2s
 
 .loading-start
     display inline-flex
     align-items center
     gap 12px
-    margin-top 34px
+    flex none
+    margin-top 18px
     height 52px
     padding 0 30px 0 24px
     border 0
@@ -248,8 +239,8 @@ $loading-teal = #5eead4
     align-items center
     justify-content center
     gap 10px 22px
-    margin 26px 0 0
-    padding 12px 22px
+    margin 18px 0 0
+    padding 10px 22px
     list-style none
     border-radius 14px
     background rgba(16, 18, 28, 0.46)
@@ -269,7 +260,7 @@ $loading-teal = #5eead4
         background rgba(255, 255, 255, 0.1)
         box-shadow 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 1px 0 rgba(0, 0, 0, 0.4)
         font inherit
-        font-size 11px
+        font-size @css{ max(11px, var(--fs-min, 0px)) }
         font-weight 700
         color #fff
 
@@ -331,7 +322,7 @@ $loading-teal = #5eead4
     border 1px solid rgba(94, 234, 212, 0.55)
     border-radius 4px
     font-weight 700
-    font-size 10px
+    font-size @css{ max(10px, var(--fs-min, 0px)) }
     letter-spacing 0.2em
     text-transform uppercase
     color $loading-teal
@@ -358,6 +349,29 @@ $loading-teal = #5eead4
 @keyframes loadingArtIn
     to
         opacity 1
+
+@keyframes loadingArtOut
+    from
+        opacity 1
+    to
+        opacity 0
+        visibility hidden
+
+// Tela baixa (celular deitado): so o convite e o link, para nao cobrir o carro
+@media (max-height: 520px)
+    .loading-ready .loading-controls,
+    .loading-ready .loading-controls-touch
+        display none !important
+
+    .loading-ready
+        flex-direction row
+        align-items flex-end
+        gap 16px
+        padding-bottom @css{ calc(12px + env(safe-area-inset-bottom, 0px)) }
+
+        .loading-start,
+        .loading-text-link
+            margin 0
 
 @keyframes loadingDrift
     from
@@ -401,6 +415,9 @@ $loading-teal = #5eead4
     .loading.is-complete .loading-panel
         transition none
 
+    .loading.is-complete .loading-art
+        animation loadingArtOut 0.01s forwards
+
     .loading-start-icon::after
         animation none
 
@@ -414,3 +431,18 @@ $loading-teal = #5eead4
     overflow hidden
     clip rect(0 0 0 0)
     white-space nowrap
+
+.loading-text-link
+    display inline-flex
+    align-items center
+    justify-content center
+    min-height 44px
+    margin-top 8px
+    padding 0 12px
+    color #e2f5ff
+    font-size 14px
+    font-weight 700
+    text-decoration underline
+    text-underline-offset 3px
+    text-shadow 0 1px 6px rgba(0, 0, 0, 0.8)
+    pointer-events auto
