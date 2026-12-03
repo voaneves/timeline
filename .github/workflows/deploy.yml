@@ -1,0 +1,115 @@
+name: Deploy (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: CI
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Publicar
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Publica exatamente o dist que o CI testou
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    name: Smoke em produção
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: game
+    env:
+      BASE_URL: ${{ needs.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+
+      - name: Conferir o que está no ar
+        run: node scripts/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
+
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-producao
+          path: |
+            game/playwright-report/
+            game/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # O Pages não tem rollback por API: a falha vira issue e a volta é reverter os commits
+  alerta:
+    name: Abrir issue se a produção falhar
+    needs: [checks, deploy, smoke]
+    # Publicação ou smoke que falham ou estouram o tempo; CI vermelho antes disso já aparece sozinho
+    if: >-
+      ${{ !cancelled() && needs.checks.result == 'success' &&
+      (needs.deploy.result != 'success' || needs.smoke.result != 'success') &&
+      github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEPLOY: ${{ needs.deploy.result }}
+          SMOKE: ${{ needs.smoke.result }}
+        run: |
+          gh label create producao --color B60205 2>/dev/null || true
+          gh issue create --label producao --title "Deploy em produção falhou (${GITHUB_SHA:0:7})" \
+            --body "Publicação: $DEPLOY. Smoke: $SMOKE.
+          Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          Se o site no ar estiver quebrado, reverta todos os commits desde o último deploy verde
+          (\`git revert <último-bom>..$GITHUB_SHA\`, com \`-m 1\` para merges) e dê push."

@@ -80,7 +80,7 @@ function cardSvg({ w, h, title, subtitle, tag, motif, variant = 0, accent = C.te
 const tasks = []
 const add = (dir, name, opts, w = 960, h = 540) => tasks.push({ dir, name, w, h, svg: cardSvg({ w, h, ...opts }) })
 
-// Projetos (16 imagens)
+// Projetos
 const projects = [
     ['dtcg-contrast', 'dtcg-contrast', 'Design Tokens', 'contrast', C.teal, ['Contraste WCAG · APCA', 'Tokens em OKLCH', 'Formato DTCG']],
     ['snake-arena', 'snake-arena', 'RL Benchmark', 'snake', C.teal, ['Agentes DQN em PyTorch', 'Arena de aprendizado', 'Reinforcement Learning']],
@@ -88,24 +88,11 @@ const projects = [
     ['js-games', 'js-games', 'Open Source', 'pad', C.teal, ['4 jogos clássicos', 'PWA · Vanilla JS', 'Zero frameworks']],
     ['xbox-sales', 'xbox-sales', 'Dashboard BI', 'bars', C.sand, ['Excel + VBA', 'CSV em 1 clique']],
     ['financial-sample', 'Financial Sample', 'Analytics', 'line', C.teal, ['Power BI', 'Dataset Microsoft']],
+    ['timeline-3d', 'timeline', 'Open Source', 'timeline', C.teal, ['Three.js · WebGPU · Rapier', 'Docs-as-code']],
+    ['github', 'Código Aberto', 'GitHub', 'code', C.teal, ['github.com/voaneves', 'Todos os repositórios']],
 ]
 for (const [slug, title, tag, motif, accent, subs] of projects)
     subs.forEach((subtitle, i) => add('static/projects/images', `${slug}-${i + 1}`, { title, subtitle, tag, motif, variant: i, accent }))
-
-// Lab (6 x 2)
-const lab = [
-    ['lab-dtcg', 'DTCG Contrast', 'OKLCH · WCAG · APCA', 'contrast', C.teal],
-    ['lab-snake-dqn', 'Snake Arena', 'DQN · PyTorch', 'snake', C.teal],
-    ['lab-js-games', 'JS Games', 'PWA · Vanilla JS', 'pad', C.sand],
-    ['lab-poupig', 'Meu Poupig', 'Finanças para crianças', 'coin', C.sand],
-    ['lab-timeline-2d', 'Timeline 2D', 'Acessível · #carreira', 'timeline', C.teal],
-    ['lab-github', 'Código Aberto', 'github.com/voaneves', 'code', C.teal],
-]
-for (const [name, title, subtitle, motif, accent] of lab) {
-    const o = { title, subtitle, tag: 'Lab & Dados', motif, accent }
-    add('static/lab/images', name, o)
-    add('static/lab/images', `${name}-mini`, o, 240, 136)
-}
 
 // Telas CRT da maquina do tempo (140x124)
 function crt(title, sub, motif) {
@@ -124,9 +111,12 @@ const pt = `<rect x="38" y="26" width="64" height="40" fill="${C.white}"/><rect 
 tasks.push({ dir: 'static/timeMachine', name: 'timeMachineScreenFolio', w: 140, h: 124, svg: crt('Timeline 2D', 'voaneves.github.io', tl) })
 tasks.push({ dir: 'static/timeMachine', name: 'timeMachineScreenMGS', w: 140, h: 124, svg: crt('Ponto Interativo', 'Marco · 2005', pt) })
 
-for (const t of tasks) {
+// Nomes por prefixo na linha de comando geram so essas imagens
+const only = process.argv.slice(2)
+const selected = tasks.filter(t => !only.length || only.some(prefix => t.name.startsWith(prefix)))
+for (const t of selected) {
     const dir = path.join(root, t.dir)
     fs.mkdirSync(dir, { recursive: true })
     await sharp(Buffer.from(t.svg)).resize(t.w, t.h).png({ compressionLevel: 9 }).toFile(path.join(dir, `${t.name}.png`))
 }
-console.log(`${tasks.length} imagens geradas`)
+console.log(`${selected.length} imagens geradas`)

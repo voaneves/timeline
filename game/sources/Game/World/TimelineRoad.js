@@ -3,7 +3,7 @@ import { attribute, color, Fn, mix, texture, uv, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { computeMarkers, FORMATION, LAST_YEAR } from '../../data/timelineRoad.js'
-import timelineChapters from '../../data/timeline.js'
+import yearFacts from '../../data/yearFacts.js'
 import { storageGetJson, storageSet } from '../utilities/storage.js'
 
 const STORAGE_KEY = 'vn_timeline_years_v1'
@@ -47,7 +47,7 @@ const mergeGeometries = (geometries) =>
 /**
  * Marcos de ano da estrada-anel (1994 → 2026). Todos os marcos são 2 malhas (postes + placas com atlas de
  * texto), para não pesar nas draw calls. Ao passar por um marco, a placa acende e, se houver um fato daquele
- * ano em data/timeline.js, ele aparece como notificação. Nenhum texto é inventado: sem fato, só o ano.
+ * ano em data/yearFacts.js, ele aparece como notificação. Nenhum texto é inventado: sem fato, só o ano.
  */
 export class TimelineRoad
 {
@@ -66,49 +66,10 @@ export class TimelineRoad
         this.initialized = false
         this.formationSeen = false
 
-        this.setFacts()
         this.setAtlas()
         this.setMeshes()
 
         this.game.ticker.events.on('tick', () => this.update(), 12)
-    }
-
-    // Fatos por ano a partir dos destaques "AAAA · texto" e do início de cada capítulo
-    setFacts()
-    {
-        this.facts = new Map()
-        const push = (year, value) =>
-        {
-            if(!this.facts.has(year))
-                this.facts.set(year, [])
-            this.facts.get(year).push(value)
-        }
-
-        for(const chapter of timelineChapters)
-        {
-            const highlights = chapter.highlights || {}
-            const langs = Object.keys(highlights)
-            const count = Math.max(0, ...langs.map(l => highlights[l].length))
-            for(let i = 0; i < count; i++)
-            {
-                const entry = {}
-                let year = null
-                for(const l of langs)
-                {
-                    const match = String(highlights[l][i] || '').match(/^(\d{4})\s*·\s*(.+)$/)
-                    if(match)
-                    {
-                        year = Number(match[1])
-                        entry[l] = match[2]
-                    }
-                }
-                if(year !== null)
-                    push(year, entry)
-            }
-
-            if(chapter.from && !this.facts.has(chapter.from) && chapter.title)
-                push(chapter.from, chapter.title)
-        }
     }
 
     setAtlas()
@@ -216,20 +177,22 @@ export class TimelineRoad
 
     notify(marker)
     {
-        const facts = this.facts.get(marker.year)
+        const facts = yearFacts[marker.year]
         const i18n = this.game.i18n
         const isNow = marker.year === LAST_YEAR
         if(!facts && !isNow)
             return
 
-        const text = isNow
-            ? i18n.t('timeline.now')
-            : facts.map(f => i18n.pick(f)).join(' · ')
+        const lines = (facts ?? []).map(f => i18n.pick(f))
+        if(isNow)
+            lines.push(i18n.t('timeline.now'))
+        const text = lines.join(' · ')
         const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
         this.game.notifications.show(
             /* html */`<div class="discovery"><strong>${marker.year}</strong> · ${safe}</div>`,
             'discovery',
-            3.2,
+            // Mais fatos, mais tempo de leitura
+            3.2 + (lines.length - 1) * 1.6,
             null,
             `year-${marker.year}`
         )

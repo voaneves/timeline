@@ -1,0 +1,27 @@
+import { defineConfig } from '@playwright/test'
+
+// Sem BASE_URL, testa o dist local servido em /timeline/; com ela, testa o site publicado
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173/timeline/'
+
+export default defineConfig({
+    testDir: 'e2e',
+    timeout: 240_000,
+    expect: { timeout: 120_000 },
+    workers: 1,
+    retries: process.env.CI ? 1 : 0,
+    reporter: [ [ 'list' ], [ 'html', { open: 'never' } ] ],
+    use: {
+        baseURL,
+        viewport: { width: 1280, height: 720 },
+        locale: 'pt-BR',
+        trace: 'retain-on-failure',
+        screenshot: 'only-on-failure',
+        // Runner sem GPU: WebGL 2 por software (SwiftShader)
+        launchOptions: { args: [ '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio' ] },
+    },
+    webServer: process.env.BASE_URL ? undefined : {
+        command: 'node scripts/serve-dist.mjs 4173',
+        url: 'http://127.0.0.1:4173/timeline/',
+        reuseExistingServer: !process.env.CI,
+    },
+})

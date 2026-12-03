@@ -12,13 +12,6 @@
     "verify:glb": "npm --prefix game run verify:glb",
     "audit:dist": "npm --prefix game run audit:dist",
     "compress": "npm --prefix game run compress",
-    "contrast": "dtcg-contrast --config=dtcg-contrast.config.json",
     "check": "npm --prefix game run verify:glb -- --strict && npm --prefix game run build && npm --prefix game run audit:dist"
-  },
-  "dependencies": {
-    "three": "0.187.0"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
   }
 }

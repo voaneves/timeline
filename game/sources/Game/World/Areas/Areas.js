@@ -2,7 +2,6 @@ import { Game } from '../../Game.js'
 import { AltarArea } from './AltarArea.js'
 import { LandingArea } from './LandingArea.js'
 import { ProjectsArea } from './ProjectsArea.js'
-import { LabArea } from './LabArea.js'
 import { CareerArea } from './CareerArea.js'
 import { SocialArea } from './SocialArea.js'
 import { PassionParkArea } from './PassionParkArea.js'
@@ -20,7 +19,6 @@ export class Areas
             [ 'altar', AltarArea ],
             [ 'career', CareerArea ],
             [ 'circuit', PassionParkArea ],
-            [ 'lab', LabArea ],
             [ 'landing', LandingArea ],
             [ 'projects', ProjectsArea ],
             [ 'social', SocialArea ],

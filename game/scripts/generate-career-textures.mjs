@@ -13,7 +13,7 @@ const SCALE = 4
 
 const blocks = [
     { file: 'careerHetic',           w: 316, h: 60, line1: 'ORIGENS · ARAGUAÍNA/TO',     line2: '1994–2011 · Ponto Interativo' },
-    { file: 'careerUzik',            w: 168, h: 60, line1: 'UNICAMP',                    line2: '2012–2016 · ONGs · IC' },
+    { file: 'careerUzik',            w: 168, h: 60, line1: 'UNICAMP',                    line2: '2012–2018 · ONGs · IC' },
     { file: 'careerImmersiveGarden', w: 340, h: 60, line1: 'COCA-COLA FEMSA & KRONES',   line2: '2017–2019 · Alemanha · Trainee' },
     { file: 'careerIRLTeacher',      w: 268, h: 92, line1: 'DAMÁSIO & DADOS',            line2: '2019–2021 · IBM Data Science' },
     { file: 'careerOnlineTeacher',   w: 332, h: 92, line1: 'APPS, WEB & SEBRAE',         line2: '2022–2024 · ALI · Casamento' },

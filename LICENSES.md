@@ -1,10 +1,22 @@
 # Third-party licences
 
-## three.js (MIT)
+The published site is the Vite build of [`game/`](./game/). Its bundle includes:
 
-The 3D chunk `assets/js/world/world.min.js` bundles a tree-shaken build of
-[three.js](https://threejs.org) 0.187.0, built from `node_modules` with esbuild
-(`npm run build`). Notice linked from the bundle in `assets/js/world/world.min.js.LEGAL.txt`.
+| Package | Licence |
+| :--- | :--- |
+| [three.js](https://threejs.org) | MIT (text below) |
+| [Rapier](https://rapier.rs) (`@dimforge/rapier3d`) | Apache-2.0 |
+| [GSAP](https://gsap.com) | [Standard no-charge licence](https://gsap.com/standard-license) |
+| [Howler.js](https://howlerjs.com) | MIT |
+| [camera-controls](https://github.com/yomotsu/camera-controls) | MIT |
+| [Tweakpane](https://tweakpane.github.io/docs/) and plugins, stats-gl, seedrandom, emoji-regex | MIT |
+| normalize-wheel | BSD-3-Clause |
+
+The full licence of each package is in its folder under `game/node_modules/` after `npm ci`.
+
+Fonts: Pally (`game/static/fonts`), from [Fontshare](https://www.fontshare.com/fonts/pally), under its free font licence.
+
+## three.js (MIT)
 
 ```
 The MIT License
@@ -29,10 +41,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
-
-## Fonts (SIL OFL 1.1)
-
-`assets/fonts/schibsted-grotesk.woff2` and `assets/fonts/jetbrains-mono.woff2`
-are subsets of Schibsted Grotesk and JetBrains Mono. Licence texts:
-`assets/fonts/OFL-schibsted-grotesk.txt` and `assets/fonts/OFL-jetbrains-mono.txt`.
-

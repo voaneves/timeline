@@ -11,10 +11,10 @@
 <h1>Victor Neves Timeline</h1>
 
 <p>
-  <strong>Semantic 2D career timeline with an interactive 3D diorama &amp; driveable vehicle world built on Three.js WebGPU and Rapier physics.</strong><br />
+  <strong>A career timeline you can drive through: a 3D island and underwater world built on Three.js WebGPU and Rapier physics.</strong><br />
   <sub>
-    Progressive enhancement from accessible HTML/DTCG tokens to 3D physics —
-    <kbd>Three.js 0.187</kbd> · <kbd>WebGPURenderer</kbd> · <kbd>Rapier3D WASM</kbd> · <kbd>esbuild</kbd> · <kbd>Vite 8</kbd>
+    With a plain text version for those who would rather read —
+    <kbd>Three.js 0.187</kbd> · <kbd>WebGPURenderer</kbd> · <kbd>Rapier3D WASM</kbd> · <kbd>Vite 8</kbd>
   </sub>
 </p>
 
@@ -29,7 +29,7 @@
   <a href="https://github.com/voaneves/timeline/blob/main/LICENSE"><img src="https://img.shields.io/github/license/voaneves/timeline?style=flat-square&color=0A0A0A" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.187_(WebGPU)-B80000?style=flat-square" alt="Three.js WebGPU" />
   <img src="https://img.shields.io/badge/Physics-Rapier3D_WASM-0A0A0A?style=flat-square" alt="Rapier3D WASM" />
-  <a href="./dtcg-contrast.config.json"><img src="https://img.shields.io/badge/Contrast-DTCG_Gated-5C5446?style=flat-square" alt="Contrast Gated" /></a>
+  <a href="https://github.com/voaneves/timeline/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/voaneves/timeline/deploy.yml?style=flat-square&label=deploy" alt="Deploy status" /></a>
 </p>
 
 <p>
@@ -52,71 +52,56 @@
 <a id="about-the-project"></a>
 ## About the project
 
-Explore Victor Neves's career milestones either as a lightweight semantic 2D page or inside an interactive 3D Toy Island diorama powered by `Three.js` and `Rapier3D`.
+Drive around a toy island to explore Victor Neves's career, projects and contacts, then dive into the underwater world. Visitors who would rather read get the same content as a [text version](https://voaneves.github.io/timeline/texto.html).
 
 **Live demo:** <https://voaneves.github.io/timeline/>
-
-### Progressive 2D-to-3D Architecture
-
-The root site (`index.html`, `assets/styles/main.css`, `tokens/`) loads fast with accessible semantic HTML and verified W3C DTCG contrast (`dtcg-contrast.config.json`). Alongside it sits the optional WebGPU 3D diorama (`assets/js/world/world.min.js`) and the full Vite-powered 3D world workspace under [`game/`](./game/readme.md).
 
 <a id="how-it-works"></a>
 ## How it works
 
 ```mermaid
 flowchart LR
-  DOM["Semantic 2D Timeline (index.html + main.css)"] --> GATE["dtcg-contrast + check-size"]
-  BOOT["assets/js/boot.min.js"] --> WORLD["Three.js 0.187 WebGPURenderer (WebGL2 fallback)"]
-  GAME["game/ Engine (Rapier3D + TSL + Howler + GSAP)"] --> WORLD
-  GAME --> COMP["scripts/compress.js (KTX2 + Draco GLB)"]
+  DATA["game/sources/data (pt-BR · en)"] --> GAME["3D world (Three.js WebGPU, WebGL 2 fallback)"]
+  DATA --> TEXT["texto.html (text version)"]
+  ASSETS["game/static (.glb, textures, sounds)"] --> GAME
+  GAME --> CI["CI: tests · build · budget · browser smoke"]
+  TEXT --> CI
+  CI --> PAGES["GitHub Pages"]
 ```
 
 <dl>
-  <dt><strong>Rendering &amp; TSL Shaders (<code>THREE.WebGPURenderer</code>)</strong></dt>
-  <dd>Uses Node-based <code>MeshLambertNodeMaterial</code> shaders with palette textures, directional shadows, water reflections, and radial fog — automatically falling back to WebGL2 on unsupported browsers.</dd>
-  <dt><strong>Deterministic Physics &amp; Vehicle Controller (<code>@dimforge/rapier3d</code>)</strong></dt>
-  <dd>Simulates a <code>192 × 192 m</code> heightfield island with Rapier WASM rigid-body collisions, 4-wheel suspension, boost trails, ground tracks, keyboard/touch/gamepad inputs, and persistent achievements.</dd>
-  <dt><strong>Audio &amp; Quality Tiers</strong></dt>
-  <dd>Spatial audio groups and ambient soundtrack powered by <code>Howler.js</code> alongside adaptive desktop/mobile rendering presets (DOF, bloom, shadow resolution).</dd>
+  <dt><strong>Rendering &amp; TSL shaders (<code>THREE.WebGPURenderer</code>)</strong></dt>
+  <dd>Node-based materials with palette textures, directional shadows, water and radial fog, falling back to WebGL 2.</dd>
+  <dt><strong>Physics &amp; vehicle (<code>@dimforge/rapier3d</code>)</strong></dt>
+  <dd>A <code>192 × 192 m</code> heightfield island with rigid-body collisions, 4-wheel suspension, trails, tracks, keyboard, touch and gamepad input, and persistent achievements.</dd>
+  <dt><strong>Audio &amp; quality tiers</strong></dt>
+  <dd>Spatial audio with <code>Howler.js</code> and adaptive desktop and mobile rendering presets.</dd>
 </dl>
 
 <a id="running-locally"></a>
 ## Running locally
 
-### Root 2D Timeline &amp; Diorama Bundle
-
-Requires **Node.js** (`npm run build` bundles `world.min.js` with `esbuild` and validates bundle size and token contrast):
+Requires **Node.js 22+**.
 
 ```bash
 git clone https://github.com/voaneves/timeline.git
-cd timeline
-npm install
-npm run check          # build world bundle + check size
-npm run contrast       # verify dtcg-contrast.config.json
-python -m http.server 8000
+cd timeline/game
+npm ci
+npm run dev            # Vite dev server
+npm run build          # production bundle -> game/dist
 ```
 
-### Full 3D Interactive World (`game/`)
-
-```bash
-cd game
-npm install
-npm run dev            # Vite 8 dev server (HTTPS/WASM)
-npm run build          # production bundle -> dist
-```
-
-`npm run verify:glb` valida o contrato dos `.glb` (`static/areas/areas.glb` e `static/respawns/respawnsReferences.glb`); com `--strict`, avisos viram erro. Os `.ktx` são gerados por `npm run compress` (exige `toktx`). Pendências e próximos passos em [`docs/plan-improvement.md`](./docs/plan-improvement.md).
+From the repository root, `npm run check` runs the same gates as CI. Developer docs (pt-BR) live in [`docs/`](./docs/Home.md).
 
 <a id="project-structure"></a>
-## Project structure &amp; Licensing
+## Project structure &amp; licensing
 
 | Path | Role |
 | :--- | :--- |
-| [`index.html`](./index.html) &amp; `src/` | Semantic 2D timeline entry, PWA manifest &amp; service worker (`worker.js`) |
-| `assets/` | Bundled styles (`main.css`), WOFF2 fonts, AVIF headers &amp; `world.min.js` |
-| [`game/`](./game/readme.md) | Modular 3D Three.js + Rapier engine, assets &amp; KTX2/Draco compression scripts |
-| [`docs/Home.md`](./docs/Home.md) | Developer docs (pt-BR): architecture, areas &amp; content, assets pipeline, development, improvement plan |
-| [`LICENSES.md`](./LICENSES.md) | Third-party licenses (`three.js` MIT, Schibsted Grotesk &amp; JetBrains Mono SIL OFL) |
+| [`game/`](./game/readme.md) | The site: Three.js + Rapier engine, assets and build scripts |
+| [`docs/Home.md`](./docs/Home.md) | Architecture, areas &amp; content, assets pipeline, development, improvement plan |
+| `assets/` | Logo and README artwork |
+| [`LICENSES.md`](./LICENSES.md) | Third-party licences |
 
 <a id="contact"></a>
 ## Contact

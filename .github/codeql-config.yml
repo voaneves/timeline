@@ -1,0 +1,10 @@
+name: timeline
+
+queries:
+  - uses: security-extended
+
+# Decodificadores de terceiros (minificados) e saída de build
+paths-ignore:
+  - game/static/draco
+  - game/static/basis
+  - game/dist

@@ -8,3 +8,6 @@ dist
 *.wav
 *.blend1
 pode_apagar/
+test-results/
+playwright-report/
+.lighthouseci/

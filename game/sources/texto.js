@@ -1,8 +1,8 @@
 // Versao em texto do portfolio: mesmos dados do jogo, sem 3D (recrutador, leitor de tela e falha de WebGL)
 import dictionaries from './data/i18n.js'
 import timeline from './data/timeline.js'
+import yearFacts from './data/yearFacts.js'
 import projects from './data/projects.js'
-import lab from './data/lab.js'
 import social from './data/social.js'
 import { DEFAULT_LANG, initialLang, LANG_STORAGE_KEY } from './Game/utilities/lang.js'
 
@@ -85,6 +85,8 @@ const render = () =>
         return article
     })
 
+    const years = Object.entries(yearFacts).map(([ year, facts ]) => `${year} · ${facts.map(pick).join(' · ')}`)
+
     const projectItems = projects.map((project) =>
     {
         const node = element('span')
@@ -92,17 +94,13 @@ const render = () =>
         return node
     })
 
-    // Do Lab, so o que nao repete um projeto
-    const projectUrls = new Set(projects.map((project) => project.url))
-    const labItems = lab.filter((item) => !projectUrls.has(item.url)).map((item) => link(item.title, item.url))
-
     const contacts = social.filter((item) => item.url).map((item) => link(item.nameKey ? t(item.nameKey) : item.name, item.url))
 
     root.replaceChildren(
         header,
         section(t('text.timeline'), ...chapters),
+        section(t('text.yearByYear'), list(years)),
         section(t('text.projects'), list(projectItems)),
-        section(t('text.lab'), list(labItems)),
         section(t('contact.title'), element('p', t('contact.lead')), list(contacts))
     )
 }

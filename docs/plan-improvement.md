@@ -97,15 +97,15 @@ Status dos planos anteriores:
 
 | # | Problema | Evidência | Sugestão | Esf. |
 |---|---|---|---|---|
-| 6.1 | Código legado da versão anterior na raiz (página 2D + mundo 3D próprio) que não vai ao ar | `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, `scripts/build.mjs`; o deploy publica só `game/dist` | decidir: reaproveitar a página 2D como "versão texto" (3.1) ou mover para `pode_apagar/` | M |
+| 6.1 | ✅ **Feito em 2026-12-03:** legado movido para `pode_apagar/`; o Pages passou a publicar pelo GitHub Actions (antes a publicação da raiz sobrescrevia o jogo) — Código legado da versão anterior na raiz (página 2D + mundo 3D próprio) que não vai ao ar | `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, `scripts/build.mjs`; o deploy publica só `game/dist` | decidir: reaproveitar a página 2D como "versão texto" (3.1) ou mover para `pode_apagar/` | M |
 | 6.2 | ✅ **Feito em 2026-12-01:** `easter/`, `blackFriday/`, `christmas/`, `circuit/` e `previews/easter.*` movidos para `pode_apagar/` — Assets sem referência | `static/easter/`, `static/blackFriday/`, `static/ui/previews/easter.*`, encoders Draco em `static/draco/` | remover (o `dist` já os descarta) | P |
 | 6.3 | ✅ **Feito em 2026-12-02:** scripts em WebP; PNGs movidos para `pode_apagar/` — Duplicatas PNG e WebP dos mapas de UI no repositório | `static/ui/map/*.png` (1,8 MB) | o jogo e o minimapa do HUD só usam o WebP; os PNG ainda são lidos por `analyze-maps.mjs` e `propose-maps.mjs` (máscara de terra). Passar esses scripts para WebP e parar de gerar o PNG no `build-map-phase5.mjs` e no `generate-underwater-map.mjs` | P |
-| 6.4 | ⛔ **2026-12-02:** não feito; precisa de runner com GPU no CI, a decidir — Sem testes automatizados de jogo | — | smoke test no CI: build + abrir o `dist` num Chrome real (não SwiftShader) e checar `Game.getInstance().world` e zero exceções por 10 s | M |
+| 6.4 | ✅ **Feito em 2026-12-03:** CI com Playwright em SwiftShader (não precisa de runner com GPU), smoke em produção, Lighthouse da versão em texto, CodeQL e Dependabot — Sem testes automatizados de jogo | — | smoke test no CI: build + abrir o `dist` num Chrome real (não SwiftShader) e checar `Game.getInstance().world` e zero exceções por 10 s | M |
 
 ## Pendências herdadas do plano 3D
 
 - **G6**: playtest em Desktop (WebGPU e WebGL2) e Mobile, com Lighthouse. É o único checkbox aberto.
-- Decisões que mudaram e valem como referência: a Máquina do Tempo abre o repositório no GitHub; o site é publicado direto de `game/dist` (sem `play/`); o gradiente da grama é o de `Grass.js:127-130`; a conquista `areas` tem meta 9 (as 9 áreas do `areas.glb`).
+- Decisões que mudaram e valem como referência: a Máquina do Tempo abre o repositório no GitHub; o site é publicado direto de `game/dist` (sem `play/`); o gradiente da grama é o de `Grass.js:127-130`; a conquista `areas` tem meta 8 (`data/areas.js`).
 
 ## Mapas (de [Mapas](05-Mapas.md))
 
@@ -113,9 +113,9 @@ Executado em 2026-12-01: estrada-anel com 33 marcos de ano, Formação, ponte do
 
 | # | Item | Esf. |
 |---|---|---|
-| 7.1 | Decidir a fusão Projetos + Lab ("Oficina"): hoje 4 dos 6 itens do Lab repetem Projetos | M–G |
-| 7.2 | Mais fatos por ano em `data/timeline.js` (hoje 10 dos 33 marcos têm texto, além do 2026, "agora"); é o que transforma o anel em jornada sem ampliar o terreno | P |
-| 7.3 | Terreno de 256 m, só depois do 2.1 | G |
+| 7.1 | ✅ **Feito em 2026-12-03:** Oficina com 8 projetos; Lab aposentado no código, com migração do progresso salvo — Decidir a fusão Projetos + Lab ("Oficina"): hoje 4 dos 6 itens do Lab repetem Projetos | M–G |
+| 7.2 | ✅ **Feito em 2026-12-03:** `data/yearFacts.js` com 15 anos documentados (currículo e antiga linha do tempo); os outros mostram só o ano. UNICAMP passou a 2012–2018, como no currículo — Mais fatos por ano em `data/timeline.js` (hoje 10 dos 33 marcos têm texto, além do 2026, "agora"); é o que transforma o anel em jornada sem ampliar o terreno | P |
+| 7.3 | ⛔ **Avaliado em 2026-12-03, não executado:** o impedimento é o layout, não o desempenho ([Mapas](05-Mapas.md)); aguarda decisão — Terreno de 256 m, só depois do 2.1 | G |
 | 7.4 | ✅ **Feito em 2026-12-02:** luz e névoa caem conforme o submarino se aproxima do Abismo (`UnderwaterWorld.updateAbyssLight()`) — Escurecer de fato o Abismo (névoa e luz por profundidade em `WorldManager.enterUnderwater`) | P |
 
 ## 8. Performance com acabamento (pedido de 2026-12-02)

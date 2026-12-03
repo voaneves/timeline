@@ -76,5 +76,31 @@ export default [
         },
         distinctions: [],
         images: [ 'financial-sample-1', 'financial-sample-2' ]
+    },
+    {
+        title: 'timeline',
+        titleSmall: [ 'timeline', '3d' ],
+        url: 'https://github.com/voaneves/timeline',
+        attributes:
+        {
+            role: [ 'Three.js · WebGPU', 'Rapier' ],
+            at: 'Open Source',
+            with: [ 'Este jogo', 'Docs-as-code' ]
+        },
+        distinctions: [],
+        images: [ 'timeline-3d-1', 'timeline-3d-2' ]
+    },
+    {
+        title: 'GitHub',
+        titleSmall: [ 'código', 'aberto' ],
+        url: 'https://github.com/voaneves',
+        attributes:
+        {
+            role: [ 'Open Source', 'Portfólio' ],
+            at: 'GitHub',
+            with: [ 'Todos os', 'repositórios' ]
+        },
+        distinctions: [],
+        images: [ 'github-1', 'github-2' ]
     }
 ]

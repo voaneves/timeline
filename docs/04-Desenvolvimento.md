@@ -14,7 +14,7 @@ npm run verify:glb     # contrato dos .glb (--strict no CI)
 npm run audit:dist     # auditoria do dist de produção
 ```
 
-Da raiz, `npm run check` faz verify estrito + build + audit, a mesma sequência do CI.
+Da raiz, `npm run check` faz verify estrito + build + audit, os primeiros portões do CI (que ainda roda testes, orçamento e navegador, ver **CI e deploy**).
 
 ## Variáveis de ambiente (`game/.env*`)
 
@@ -41,7 +41,7 @@ Da raiz, `npm run check` faz verify estrito + build + audit, a mesma sequência 
 
 ## Teste visual automatizado
 
-Headless com SwiftShader quebra o Rapier (`now is not a function` a cada frame). Use um Chrome real:
+Para aparência e desempenho, use um Chrome real com GPU (o headless por software serve só para a fumaça funcional, ver **Testes**):
 
 - Um Chrome dedicado ao timeline, com perfil próprio e CDP na porta 9333, iniciado com `--disable-renderer-backgrounding`, `--disable-backgrounding-occluded-windows`, `--disable-features=CalculateNativeWinOcclusion` e `--mute-audio`. Ele roda e renderiza mesmo sem foco, não pede aprovação de depuração remota e não toca som.
 - Pegue o jogo na página com `(await import(urlDoGameJs)).Game.getInstance()`, em que a URL é a de `/Game/Game.js` em `performance.getEntriesByType('resource')`.
@@ -50,8 +50,35 @@ Headless com SwiftShader quebra o Rapier (`now is not a function` a cada frame).
 
 **Assets no dev server**: qualquer mudança em `static/` recarrega a página inteira (plugin `reload-on-static` do `vite.config.js`), sem reiniciar o servidor. No Windows, o `node` do Vite pode ficar órfão na porta: encerre o processo que escuta a porta. Depois de editar código com HMR, os módulos ganham `?t=` na URL: scripts de teste devem importar a URL que a página carregou.
 
-## Deploy
+## CI e deploy
 
-`.github/workflows/deploy-pages.yml` (push na `main`): `npm ci` → `verify:glb --strict` → `build` → `audit:dist` → publica `game/dist` no GitHub Pages. O código da raiz (`src/`, `index.html`, `assets/js`) não é publicado.
+O GitHub Pages publica pelo GitHub Actions (Settings → Pages → Source: **GitHub Actions**). A página 2D e o mundo 3D antigos que ficavam na raiz foram removidos; `game/` é o site.
+
+| Workflow | Quando | O que faz |
+|---|---|---|
+| `ci.yml` | PR, manual e chamado pelo deploy | `npm ci --ignore-scripts`, `npm audit` das dependências de produção, `npm test`, `verify:glb --strict`, `build`, `audit:dist`, `check:budget`; depois Playwright (jogo e versão em texto) e Lighthouse da versão em texto |
+| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado → `scripts/smoke.mjs` e Playwright contra o site no ar; falha abre uma issue |
+| `codeql.yml` | push, PR e semanal | análise de segurança (`.github/codeql-config.yml` ignora os decodificadores de terceiros) |
+| `auditoria.yml` | semanal | vulnerabilidades e produção respondendo |
+| `pr-title.yml` | PR | título em Conventional Commits |
+| `readme-kit.yml` | push | contraste das artes do README |
+
+Dependências: o Dependabot (`.github/dependabot.yml`) agrupa `three` e Rapier à parte, porque um salto neles pede teste visual.
+
+O Pages não tem rollback por API: para voltar, reverta o commit e dê push.
+
+`game/static/worker.min.js` desativa o service worker da antiga página 2D (mesmo caminho) em quem já visitou o site.
+
+## Testes
+
+Em `game/`:
+
+```bash
+npm test               # integridade dos dados e do worker de desativação
+npm run check:budget   # tamanhos do dist (depois do build)
+npm run test:e2e       # Playwright contra o dist servido em /timeline/
+```
+
+`test:e2e` usa o Chromium headless com SwiftShader (WebGL 2 por software), instalado com `npx playwright install chromium`. Ele carrega o jogo, clica no convite, dirige, abre o mapa e exige zero exceções e zero respostas com erro. Mede funcionamento, não aparência nem desempenho: isso continua no Chrome com GPU, descrito acima. Com `BASE_URL`, os mesmos testes rodam contra o site publicado.
 
 Commits: Conventional Commits em inglês, sem gitmoji.

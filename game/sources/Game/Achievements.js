@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu'
 import achievementsData from '../data/achievements.js'
+import { migrateAchievements } from '../data/achievementsMigration.js'
+import { AREA_IDS } from '../data/areas.js'
 import { Game } from './Game.js'
 import { timeToReadableString } from './utilities/time.js'
 import { uniform } from 'three/tsl'
@@ -23,7 +25,7 @@ export class Achievements
         this.setRewards()
         this.setReset()
 
-        const localAchievements = this.storage.get()
+        const { data: localAchievements, changed } = migrateAchievements(this.storage.get(), AREA_IDS)
 
         for(const groupName in localAchievements)
         {
@@ -38,6 +40,10 @@ export class Achievements
 
         this.globalProgress.update()
         this.rewards.update()
+
+        // Depois de carregar tudo: grava o formato novo
+        if(changed)
+            this.storage.save()
     }
 
     setStorage()

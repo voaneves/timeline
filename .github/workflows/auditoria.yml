@@ -1,0 +1,51 @@
+name: Auditoria semanal
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: auditoria
+  cancel-in-progress: false
+
+jobs:
+  auditoria:
+    name: Dependências e produção
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Vulnerabilidades em dependências de produção
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Produção responde
+        if: ${{ !cancelled() }}
+        run: node scripts/smoke.mjs https://voaneves.github.io/timeline/
+
+      - name: Abrir issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create auditoria --color D93F0B 2>/dev/null || true
+          if [ -z "$(gh issue list --label auditoria --state open --json number --jq '.[0].number')" ]; then
+            gh issue create --label auditoria --title "Auditoria semanal falhou" \
+              --body "Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

@@ -1,6 +1,7 @@
 // Valida o contrato dos .glb (plano 3D, secao 6.3). Uso: node scripts/verify-glb.mjs [--strict]
 // Erros fazem exit 1; pendencias (avisos) so fazem exit 1 com --strict.
 import { readFileSync } from 'node:fs'
+import { AREA_IDS } from '../sources/data/areas.js'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,7 +25,7 @@ const areaNames = new Set(areasJson.nodes.map(node => node.name))
 const respawnNames = new Set(respawnsJson.nodes.map(node => node.name))
 
 // 1. Grupos de area (Arquipelago Autoral Victor Neves)
-const areas = [ 'landing', 'career', 'projects', 'lab', 'social', 'timeMachine', 'achievements', 'circuit', 'altar' ]
+const areas = AREA_IDS
 for(const area of areas)
     if(!areaNames.has(area))
         errors.push(`grupo de area ausente: ${area}`)
@@ -47,7 +48,7 @@ if(terrainVertCount !== 16641)
     errors.push(`terrain.glb deve ter 16641 vertices (129x129), encontrado: ${terrainVertCount}`)
 
 // 4. respawns usados pelo Map.js
-const respawns = [ 'achievements', 'altar', 'career', 'circuit', 'lab', 'landing', 'projects', 'social', 'timeMachine' ]
+const respawns = AREA_IDS
 for(const respawn of respawns)
     if(![ ...respawnNames ].some(name => name.toLowerCase() === `respawn${respawn}`.toLowerCase()))
         errors.push(`respawn ausente: respawn${respawn}`)

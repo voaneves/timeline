@@ -111,7 +111,6 @@ export class Map
             { key: 'map.altar', respawnName: 'altar', offset: { x: 0, y: -0.02 } },
             { key: 'map.career', respawnName: 'career', offset: { x: 0, y: -0.03 } },
             { key: 'map.circuit', respawnName: 'circuit', offset: { x: -0.02, y: -0.02 } },
-            { key: 'map.lab', respawnName: 'lab', offset: { x: -0.02, y: 0.01 } },
             { key: 'map.landing', respawnName: 'landing', offset: { x: 0.02, y: 0 } },
             { key: 'map.projects', respawnName: 'projects', offset: { x: 0, y: -0.01 }, labelClass: 'is-label-below' },
             { key: 'map.social', respawnName: 'social', offset: { x: 0, y: -0.02 } },

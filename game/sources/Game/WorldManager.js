@@ -117,10 +117,9 @@ export class WorldManager
             areas.circuit.stopActiveGame?.(false)
             areas.circuit.hud?.hideResult?.()
         }
-        if(areas?.projects && (areas.projects.state === 1 || areas.projects.state === 2))
+        // 3 = ProjectsArea.STATE_OPEN, 4 = STATE_OPENING
+        if(areas?.projects && (areas.projects.state === 3 || areas.projects.state === 4))
             areas.projects.close?.(false)
-        if(areas?.lab && (areas.lab.state === 1 || areas.lab.state === 2))
-            areas.lab.close?.(false)
 
         this.game.overlay.show(() =>
         {

@@ -4,7 +4,7 @@
 > 📌 **Versão da documentação:** revisada até o commit [`ac8d869`](https://github.com/voaneves/timeline/commit/ac8d869f504d493778f7601885014eacbd47f8fa) do código (`main`, 03/12/2026). Mudanças posteriores ainda não estão refletidas aqui; o marcador fica em `.docs-sync`.
 <!-- docs-sync:fim -->
 
-**Portfólio e linha do tempo de carreira de Victor Neves em forma de jogo 3D**: o visitante dirige um veículo por uma ilha (e por um mundo subaquático) e encontra a carreira, os projetos, o laboratório, os contatos e uma série de minijogos e conquistas.
+**Portfólio e linha do tempo de carreira de Victor Neves em forma de jogo 3D**: o visitante dirige um veículo por uma ilha (e por um mundo subaquático) e encontra a carreira, os projetos, os contatos e uma série de minijogos e conquistas.
 
 O jogo fica em `game/` (Three.js WebGPU/TSL + Rapier3D, Vite) e é publicado no GitHub Pages em <https://voaneves.github.io/timeline/>. Esta documentação é escrita para quem mantém o código. O README da raiz traz o resumo para visitantes.
 
@@ -21,7 +21,7 @@ O jogo fica em `game/` (Three.js WebGPU/TSL + Rapier3D, Vite) e é publicado no 
 
 ## Em uma frase por camada
 
-- **Conteúdo**: `game/sources/data/*.js` (carreira, projetos, lab, social, conquistas, textos pt-BR/en).
+- **Conteúdo**: `game/sources/data/*.js` (carreira, projetos, fatos por ano, social, conquistas, textos pt-BR/en).
 - **Mundo**: `game/static/areas/areas.glb` (cenário da ilha) + módulos em `game/sources/Game/World/`.
 - **Motor**: singleton `Game` (`game/sources/Game/Game.js`) que cria ~50 módulos e os liga ao `Ticker`.
-- **Entrega**: `npm run build` em `game/` → `game/dist/` → GitHub Pages (`.github/workflows/deploy-pages.yml`).
+- **Entrega**: `npm run build` em `game/` → `game/dist/` → GitHub Pages (`.github/workflows/deploy.yml`).

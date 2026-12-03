@@ -1,4 +1,5 @@
 import { clamp } from 'three/src/math/MathUtils.js'
+import { AREA_IDS } from '../data/areas.js'
 import { Game } from './Game.js'
 
 const CARDINALS = [
@@ -126,7 +127,6 @@ export class Hud
         this.surfacePois = [
             { key: 'map.career', pos: getPos('career', { x: 0, z: 0 }), color: '#68e1fd' },
             { key: 'map.projects', pos: getPos('projects', { x: 0, z: 0 }), color: '#ff8a3d' },
-            { key: 'map.lab', pos: getPos('lab', { x: 0, z: 0 }), color: '#a78bfa' },
             { key: 'map.social', pos: getPos('social', { x: 0, z: 0 }), color: '#f472b6' },
             { key: 'map.circuit', pos: getPos('circuit', { x: 35, z: 12 }), color: '#ffd166' },
             { key: 'map.stunts', pos: { x: 39, z: 10 }, color: '#fb923c' },
@@ -208,7 +208,7 @@ export class Hud
         {
             const group = this.game.achievements.groups.get('areas')
             const visited = group && group.progress instanceof Set ? group.progress : new Set()
-            const pinKeys = [ 'achievements', 'altar', 'career', 'circuit', 'lab', 'landing', 'projects', 'social', 'timeMachine' ]
+            const pinKeys = AREA_IDS
             const count = pinKeys.filter(k => visited.has(k)).length
             const progText = `${count} / ${pinKeys.length}`
             if(progText !== this.cache.sectorProgress)
@@ -324,7 +324,6 @@ export class Hud
                 const checks = [
                     [ 'career', 'map.career', '#68e1fd' ],
                     [ 'projects', 'map.projects', '#ff8a3d' ],
-                    [ 'lab', 'map.lab', '#a78bfa' ],
                     [ 'social', 'map.social', '#f472b6' ],
                     [ 'altar', 'map.altar', '#fde047' ],
                     [ 'achievements', 'map.achievements', '#d5ff95' ],

@@ -7,7 +7,6 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import projectsData from '../sources/data/projects.js'
-import labData from '../sources/data/lab.js'
 import i18nDict from '../sources/data/i18n.js'
 
 const gameDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -55,19 +54,12 @@ function collectRuntimeAssetUrls(env)
     urls.add(`vehicle/oldSchool${compressedModelSuffix}.glb`)
     urls.add(`vehicle/default${compressedModelSuffix}.glb`)
 
-    // 3. Projects & Lab images
+    // 3. Imagens dos projetos
     const imgExt = compressed ? 'ktx' : 'png'
     for(const p of projectsData)
     {
         for(const img of p.images || [])
             urls.add(`projects/images/${img.replace(/\.(ktx|png)$/, '')}.${imgExt}`)
-    }
-    for(const item of labData)
-    {
-        if(item.image)
-            urls.add(`lab/images/${item.image.replace(/\.(ktx|png)$/, '')}.${imgExt}`)
-        if(item.imageMini)
-            urls.add(`lab/images/${item.imageMini.replace(/\.(ktx|png)$/, '')}.${imgExt}`)
     }
 
     // 4. Intro labels + Map + Landing kiosk

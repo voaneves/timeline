@@ -1,13 +1,12 @@
-import labData from './lab.js'
+import { AREA_IDS } from './areas.js'
 import projectsData from './projects.js'
 
 // [ group, title, description, total, unique ]
 // title / description: { 'pt-BR': '...', en: '...' }
 export default [
     [ 'landingLeave', { 'pt-BR': 'Pé na estrada!', en: 'Hit the road!' }, { 'pt-BR': 'Saia da área inicial.', en: 'Leave the starting area.' }, 1 ],
-    [ 'areas', { 'pt-BR': 'Explorador da Ilha', en: 'Island Explorer' }, { 'pt-BR': 'Visite todas as <strong>9</strong> áreas da ilha.', en: 'Visit all <strong>9</strong> areas of the island.' }, 9, true ],
-    [ 'projects', { 'pt-BR': 'Portfólio Completo', en: 'Full Portfolio' }, { 'pt-BR': 'Veja todos os projetos na área <strong>Projetos</strong>.', en: 'See every project in the <strong>Projects</strong> area.' }, projectsData.length, true ],
-    [ 'lab', { 'pt-BR': 'Cientista de Dados', en: 'Data Scientist' }, { 'pt-BR': 'Veja todos os itens na área <strong>Lab & Dados</strong>.', en: 'See every item in the <strong>Lab & Data</strong> area.' }, labData.length, true ],
+    [ 'areas', { 'pt-BR': 'Explorador da Ilha', en: 'Island Explorer' }, { 'pt-BR': `Visite todas as <strong>${AREA_IDS.length}</strong> áreas da ilha.`, en: `Visit all <strong>${AREA_IDS.length}</strong> areas of the island.` }, AREA_IDS.length, true ],
+    [ 'projects', { 'pt-BR': 'Portfólio Completo', en: 'Full Portfolio' }, { 'pt-BR': 'Veja todos os projetos na área <strong>Oficina</strong>.', en: 'See every project in the <strong>Workshop</strong> area.' }, projectsData.length, true ],
     [ 'sea', { 'pt-BR': 'Mergulho Costeiro', en: 'Coastal Dive' }, { 'pt-BR': 'Entre no mar.', en: 'Go into the sea.' }, 1 ],
     [ 'upsideDown', { 'pt-BR': 'Tartaruga', en: 'Turtle' }, { 'pt-BR': 'Capote o carro de cabeça para baixo.', en: 'Flip the car upside down.' }, 1 ],
     [ 'frontFlip', { 'pt-BR': 'Mortal de Frente', en: 'Front Flip' }, { 'pt-BR': 'Faça um front flip e caia nas 4 rodas.', en: 'Do a front flip and land on all 4 wheels.' }, 1 ],

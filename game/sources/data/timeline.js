@@ -37,9 +37,9 @@ export default [
         id: 'unicamp',
         stone: 'careerUzik',
         from: 2012,
-        to: 2016,
+        to: 2018,
         lane: 'b',
-        period: '2012 – 2016',
+        period: '2012 – 2018',
         accent: '#ff8a3d',
         title: {
             'pt-BR': 'UNICAMP · Engenharia & Pesquisa',

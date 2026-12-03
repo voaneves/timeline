@@ -47,7 +47,7 @@ export const RING = [
     { p: [ -20,  10 ] },
 ]
 
-// Capítulo "Formação" (1994–2016: Origens + UNICAMP, de data/timeline.js), no lobo sul atrás do Início
+// Capítulo "Formação" (1994–2018: Origens + UNICAMP, de data/timeline.js), no lobo sul atrás do Início
 export const FORMATION = { x: -47, z: 29, radius: 5.5 }
 
 // Ponte nova entre Conquistas e a Máquina do Tempo (fecha o anel). `yaw` segue a direção da estrada.

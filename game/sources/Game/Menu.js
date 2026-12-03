@@ -1,4 +1,5 @@
 import { Events } from './Events.js'
+import { AREA_IDS } from '../data/areas.js'
 import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
@@ -312,7 +313,7 @@ export class Menu
         }
         if(tel.cycle) tel.cycle.textContent = cycleText
 
-        const pinKeys = [ 'achievements', 'altar', 'career', 'circuit', 'lab', 'landing', 'projects', 'social', 'timeMachine' ]
+        const pinKeys = AREA_IDS
         const areaGroup = this.game.achievements?.groups?.get('areas')
         const visited = areaGroup && areaGroup.progress instanceof Set ? areaGroup.progress : new Set()
         const areaCount = pinKeys.filter(k => visited.has(k)).length

@@ -9,7 +9,7 @@ game/
 ├── sources/
 │   ├── index.html, index.js      página e entrada do Vite (root: sources/)
 │   ├── style/*.styl              CSS (Stylus) do HUD, menu, mapa, modais
-│   ├── data/*.js                 conteúdo: carreira, projetos, lab, social, conquistas, i18n
+│   ├── data/*.js                 conteúdo: carreira, projetos, fatos por ano, social, conquistas, i18n
 │   └── Game/                     motor e mundo (~40 mil linhas)
 │       ├── Game.js               singleton; cria e liga todos os módulos
 │       ├── Physics/              Rapier: mundo, veículo, wireframe de debug
@@ -32,7 +32,7 @@ A ordem importa: módulos posteriores leem os anteriores no construtor.
 4. **Recursos principais + Rapier WASM em paralelo**: depois vêm `Terrain`, `Physics`, `PhysicsWireframe`, `PhysicsVehicle`, `Zones`, `Player`, `ClosingManager`, `InteractivePoints`, `KonamiCode`, `Achievements`, `Tornado`, `Map`, `Title`, `WorldManager`, `Hud` e `Overlay`.
 5. **Tela de carregamento e reveal**: `Loading.js` controla a tela editorial em HTML (`.js-loading` no `index.html`, estilo em `style/loading.styl`): a arte-chave do jogo (`static/ui/loading/keyart*.webp`), a etapa por extenso, o percentual, o cronômetro, a barra e as dicas rotativas. Ao chegar a 100%, a arte se dissolve e o jogo já carregado aparece por trás; sobre ele ficam o botão "Clique para jogar" ("Toque para jogar" no touch), os controles básicos e o link da versão em texto. Clicar em qualquer lugar (menos no link) chama o `next()` do `Reveal` (o clique também libera o áudio). O rótulo 3D da intro fica oculto. Na primeira visita, uma notificação mostra como dirigir conforme o dispositivo. O fundo da revelação é um mapa topográfico escuro (`World/Grid.js`). Sem clicar, a intro também espera um clique ou tecla no círculo (`introStart`). Com `#skip` na URL, ela avança sozinha e 4× mais rápido. Quando a câmera chega, o rover dá um pulo e solta confete (`Reveal.celebrateArrival()`); o salto não conta como manobra e é omitido com `prefers-reduced-motion`. Os shaders não são pré-compilados: cada área compila na primeira vez em que aparece.
 
-**Versão em texto** (`sources/texto.html`, `texto.js`): segunda entrada do Vite, sem Three.js nem Rapier. Monta trajetória, projetos, Lab e contato a partir dos mesmos arquivos de `sources/data/`. É ligada pela tela de carregamento, pelo convite e pelo cartão de falha do 3D. A detecção de idioma é compartilhada em `Game/utilities/lang.js`.
+**Versão em texto** (`sources/texto.html`, `texto.js`): segunda entrada do Vite, sem Three.js nem Rapier. Monta trajetória, ano a ano, projetos e contato a partir dos mesmos arquivos de `sources/data/`. É ligada pela tela de carregamento, pelo convite e pelo cartão de falha do 3D. A detecção de idioma é compartilhada em `Game/utilities/lang.js`.
 
 Em produção, `VITE_COMPRESSED_MODELS=1` (`game/.env.production`) faz o loader usar os `*-compressed.glb` (Draco).
 
@@ -59,7 +59,7 @@ A física usa `timestep = deltaScaled` (2× o delta real; `Ticker.js`), e o veí
 | contém `physical` | o nó vira objeto com física; `Dynamic` = dinâmico, `kinematicPositionBased` = cinemático, senão fixo |
 | filho `cuboid*`, `ball*`, `tube*`, `hull*`, `trimesh*` | colisor com essa forma, usando a transformação do nó |
 | `ref<Nome>[N]` ou `reference<Nome>[N]` | referência sem física, lida por `References.js` (`references.items.get('nome')`) |
-| filho de primeiro nível do `areas.glb` com nome de área (9: `landing`, `career`, `social`, `projects`, `lab`, `altar`, `circuit`, `achievements`, `timeMachine`) | instancia a classe da área (`World/Areas/Areas.js`; `circuit` → `PassionParkArea`) |
+| filho de primeiro nível do `areas.glb` com nome de área (8, listadas em `data/areas.js`; o nó `lab` que sobrou no glb não é instanciado) | instancia a classe da área (`World/Areas/Areas.js`; `circuit` → `PassionParkArea`) |
 
 O veículo **não atravessa barreiras**: colisões com cercas, rampas e árvores param o carro, por design.
 
@@ -84,6 +84,6 @@ Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag
 
 Conquistas salvas cujo id não existe mais são ignoradas (`Achievements.js`, `if(group)`), então remover uma conquista é seguro.
 
-## Código legado na raiz
+## Raiz do repositório
 
-A raiz do repositório ainda tem a versão anterior (página 2D + mundo 3D em `src/`, `index.html`, `assets/js/*.min.js`, `worker.js`, empacotados por `scripts/build.mjs`). **O deploy publica só `game/dist`** (`.github/workflows/deploy-pages.yml`), então esse código não vai ao ar. Ver o plano de melhorias.
+O site é inteiro o build de `game/` (`index.html` e `texto.html`). A raiz do repositório guarda só documentação, licenças, a arte do README (`assets/`) e a configuração do CI.

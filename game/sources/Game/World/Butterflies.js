@@ -6,7 +6,7 @@ import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 // Vida ambiente em terra: poucas borboletas rondando as areas, em um draw call e animadas na GPU
 export class Butterflies
 {
-    static AREAS = [ 'landing', 'career', 'social', 'lab', 'projects' ]
+    static AREAS = [ 'landing', 'career', 'social', 'projects' ]
     static PER_AREA = 7
     static COLORS = [ '#ffd166', '#ff8fab', '#8beeff', '#ffffff' ]
 
