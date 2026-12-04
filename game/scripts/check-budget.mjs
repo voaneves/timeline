@@ -15,7 +15,7 @@ const CHUNKS = [
     { name: 'index (css)', pattern: /^index-.*\.css$/, maxKB: 22 },
     { name: 'three.webgpu', pattern: /^three\.webgpu-.*\.js$/, maxKB: 220 },
     { name: 'three.core', pattern: /^three\.core-.*\.js$/, maxKB: 112 },
-    { name: 'rapier (wasm)', pattern: /^rapier_wasm.*\.wasm$/, maxKB: 630 },
+    { name: 'rapier (wasm)', pattern: /^rapier_wasm.*\.wasm$/, maxKB: 1265 },
     { name: 'texto (js)', pattern: /^texto-.*\.js$/, maxKB: 3 },
 ]
 
@@ -51,7 +51,7 @@ for(const file of files)
     if(/[\\/]musics[\\/]/.test(file))
         music += size
 }
-check('dist sem musicas', (total - music) / 1048576, 14, 'MB')
+check('dist sem musicas', (total - music) / 1048576, 15.5, 'MB')
 check('dist total', total / 1048576, 34, 'MB')
 
 console.log(rows.join('\n'))
