@@ -3,6 +3,7 @@ import { Inputs } from './Inputs/Inputs.js'
 import { storageGet, storageSet } from './utilities/storage.js'
 import { color, uniform, vec2 } from 'three/tsl'
 import { Game } from './Game.js'
+import { TimelineIgnition } from './World/TimelineIgnition.js'
 import gsap from 'gsap'
 
 export class Reveal
@@ -221,11 +222,15 @@ export class Reveal
             // Intro loader => Hide label
             this.game.world.intro.hideLabel()
 
-            gsap.delayedCall(2.5 / speedMultiplier, () => this.showControlsHint())
+            // Na abertura da primeira visita a dica espera o voo terminar
+            this.playIgnition = TimelineIgnition.shouldPlay()
+            if(!this.playIgnition)
+                gsap.delayedCall(2.5 / speedMultiplier, () => this.showControlsHint())
 
             // Inputs
             this.game.inputs.filters.clear()
-            this.game.inputs.filters.add('wandering')
+            // Com a abertura por vir, mapa e menu só liberam depois dela
+            this.game.inputs.filters.add(this.playIgnition ? 'intro' : 'wandering')
 
             // View
             this.game.view.focusPoint.isTracking = true
@@ -278,7 +283,16 @@ export class Reveal
 
             this.game.ticker.events.off('tick', this.update)
 
-            if(!location.hash.match(/skip/i))
+            if(this.playIgnition)
+            {
+                this.ignition = new TimelineIgnition()
+                this.ignition.play(() =>
+                {
+                    this.celebrateArrival()
+                    this.showControlsHint()
+                })
+            }
+            else if(!location.hash.match(/skip/i))
                 this.celebrateArrival()
         }
 

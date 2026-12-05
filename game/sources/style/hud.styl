@@ -669,3 +669,69 @@
             background rgba(56, 189, 248, 0.28)
             border-color #ffd166
             color #ffffff
+
+// Abertura da primeira visita (World/TimelineIgnition.js): barras de cinema, ano e fato
+html.is-ignition .game > *:not(canvas)
+    opacity 0 !important
+    pointer-events none
+
+.timeline-ignition
+    position fixed
+    inset 0
+    z-index 60
+    color #ffffff
+    text-align center
+    font-family var(--font-ui, sans-serif)
+    opacity 0
+    pointer-events none
+    transition opacity 0.5s
+    -webkit-user-select none
+    user-select none
+
+    &.is-visible
+        opacity 1
+        pointer-events auto
+
+    .bar
+        position absolute
+        left 0
+        right 0
+
+        &.is-top
+            top 0
+            height 7vh
+            background linear-gradient(180deg, rgba(4, 14, 26, 0.9), rgba(4, 14, 26, 0))
+
+        &.is-bottom
+            bottom 0
+            padding 12vh 20px unquote("max(18px, env(safe-area-inset-bottom))")
+            background linear-gradient(0deg, rgba(4, 14, 26, 0.94) 35%, rgba(4, 14, 26, 0))
+
+    .year
+        font-size unquote("clamp(64px, 14vw, 168px)")
+        font-weight 900
+        line-height 0.95
+        letter-spacing 0.02em
+        font-variant-numeric tabular-nums
+        color #ffd98a
+        text-shadow 0 0 42px rgba(255, 170, 60, 0.75)
+
+    .fact
+        min-height 3em
+        max-width 44rem
+        margin 10px auto 0
+        font-size unquote("clamp(15px, 2vw, 21px)")
+        font-weight 700
+        line-height 1.4
+
+    .sr-year
+        position absolute
+        width 1px
+        height 1px
+        overflow hidden
+        clip-path inset(50%)
+
+    .skip
+        margin-top 10px
+        font-size 12px
+        opacity 0.7

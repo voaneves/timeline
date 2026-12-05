@@ -167,11 +167,11 @@ export class TimelineRoad
             geometry.dispose()
     }
 
-    light(marker)
+    light(marker, on = true)
     {
         const start = marker.plateIndex * this.verticesPerPlate
         for(let k = 0; k < this.verticesPerPlate * 2; k++)
-            this.litAttribute.setX(start + k, 1)
+            this.litAttribute.setX(start + k, on ? 1 : 0)
         this.litAttribute.needsUpdate = true
     }
 

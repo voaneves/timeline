@@ -35,6 +35,7 @@ Da raiz, `npm run check` faz verify estrito + build + audit, os primeiros portõ
 | Hash | Efeito |
 |---|---|
 | `#skip` | pula a intro (avança sozinha, 4× mais rápida) |
+| `#ignition` | repete a abertura da linha do tempo (primeira visita) |
 | `#debug` | painel Tweakpane (carregado sob demanda) e conquista `debug` |
 | `#stats` | contador de FPS e draw calls |
 | `#inspector` | inspetor da cena |
