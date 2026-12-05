@@ -168,6 +168,75 @@ export class Rendering
         this.renderer.setPixelRatio(this.game.viewport.pixelRatio)
     }
 
+    // Compila os shaders antes de o objeto entrar em cena (engasgava o voo de abertura): poucos objetos
+    // por quadro passam sem recorte. Em regra estão fora da câmera, e o convite não atrasa
+    warmUp(batchSize = 6)
+    {
+        const hideables = new Map()
+        for(const area of Object.values(this.game.world.areas ?? {}))
+        {
+            for(const object of area?.objects?.hideable ?? [])
+                hideables.set(object, area)
+        }
+
+        const queue = []
+        this.game.scene.traverse(object =>
+        {
+            if((object.isMesh || object.isSprite || object.isLine || object.isPoints) && object.frustumCulled)
+                queue.push(object)
+        })
+
+        let batch = []
+        const shown = new Set()
+
+        const step = () =>
+        {
+            for(const object of batch)
+                object.frustumCulled = true
+
+            // A área pode ter entrado em cena nesse meio tempo: só reesconde o que segue fora
+            for(const object of shown)
+            {
+                if(hideables.get(object).frustum?.isIn === false)
+                    object.visible = false
+            }
+            shown.clear()
+
+            batch = []
+
+            // No mergulho o recorte das áreas congela e o WorldManager guarda o visible de cada um: espera
+            const world = this.game.worldManager
+            if(world?.isUnderwater || world?.transitioning)
+                return
+
+            batch = queue.splice(0, batchSize)
+
+            if(!batch.length)
+            {
+                this.game.ticker.events.off('tick', step)
+                return
+            }
+
+            for(const object of batch)
+            {
+                object.frustumCulled = false
+
+                for(let parent = object; parent; parent = parent.parent)
+                {
+                    // Só o que a área deu como fora de cena, para poder reesconder depois
+                    if(hideables.get(parent)?.frustum?.isIn === false && !parent.visible)
+                    {
+                        parent.visible = true
+                        shown.add(parent)
+                    }
+                }
+            }
+        }
+
+        // Logo antes do render (998)
+        this.game.ticker.events.on('tick', step, 997)
+    }
+
     async render()
     {
         // this.renderer.render(this.game.scene, this.game.view.camera)

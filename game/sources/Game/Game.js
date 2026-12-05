@@ -285,6 +285,7 @@ export class Game
 
         this.ticker.wait(3, () =>
         {
+            this.rendering.warmUp()
             this.reveal.updateStep(0)
         })
 
