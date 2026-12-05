@@ -541,8 +541,10 @@ export class Player
                 return
             }
 
+            this.markRespawning()
             this.game.overlay.show(() =>
             {
+                this.isRespawning = false
                 if(typeof callback === 'function')
                     callback()
 
@@ -554,8 +556,10 @@ export class Player
             return
         }
 
+        this.markRespawning()
         this.game.overlay.show(() =>
         {
+            this.isRespawning = false
             if(typeof callback === 'function')
                 callback()
 
@@ -571,6 +575,14 @@ export class Player
             this.state = Player.STATE_DEFAULT
             this.game.overlay.hide()
         })
+    }
+
+    // Outro overlay pode engolir o callback do respawn: a marca não pode ficar presa
+    markRespawning()
+    {
+        this.isRespawning = true
+        this.respawnTimeout?.kill()
+        this.respawnTimeout = gsap.delayedCall(6, () => { this.isRespawning = false })
     }
 
     die()

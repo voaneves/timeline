@@ -34,7 +34,8 @@ export class TimelineIgnition
         this.active = false
     }
 
-    play(onEnd)
+    // `grace` (ms): quem estava dirigindo não pula o voo sem querer logo no começo
+    play(onEnd, { grace = 0 } = {})
     {
         const road = this.game.world.timelineRoad
         if(this.active || !road)
@@ -54,6 +55,11 @@ export class TimelineIgnition
 
         this.beams = new TimelineBeams(this.markers)
         this.setOverlay()
+
+        // Rover parado: sem direção por ~11 s, ele não pode seguir embalado para a água
+        const body = this.game.physicalVehicle.chassis.physical.body
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+        body.setAngvel({ x: 0, y: 0, z: 0 }, true)
 
         // Sem direção durante o voo, nem com a tecla já segurada desde a tela de início
         this.game.player.state = Player.STATE_LOCKED
@@ -84,14 +90,17 @@ export class TimelineIgnition
 
         // Pular com tecla, toque ou botão. Atalhos do navegador (F5, Ctrl+R, Tab, zoom) e a
         // repetição de uma tecla já segurada passam direto
+        const skippableAt = performance.now() + grace
+        const skip = () => { if(performance.now() >= skippableAt) this.finish() }
+
         this.skipKey = (event) =>
         {
             if(event.repeat || event.ctrlKey || event.metaKey || event.altKey || /^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
                 return
 
-            this.finish()
+            skip()
         }
-        this.skipPointer = () => this.finish()
+        this.skipPointer = skip
         window.addEventListener('keydown', this.skipKey)
         window.addEventListener('pointerdown', this.skipPointer)
 
@@ -100,10 +109,11 @@ export class TimelineIgnition
         this.pollGamepad = () =>
         {
             const pressed = [ ...(navigator.getGamepads?.() ?? []) ].some(pad => pad?.buttons.some(button => button.pressed))
-            if(!pressed)
-                released = true
+            // Na carência, só vale o aperto que começar depois dela
+            if(!pressed || performance.now() < skippableAt)
+                released = !pressed
             else if(released)
-                this.finish()
+                skip()
         }
         this.game.ticker.events.on('tick', this.pollGamepad, 9)
     }

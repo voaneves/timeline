@@ -903,3 +903,21 @@
 
             @media only screen and (max-width 860px)
                 display none
+
+// Parece o link de texto ao lado, mas é botão (refaz o voo da abertura)
+button.menu-replay
+    display block
+    min-height 32px
+    padding 0
+    border 0
+    background none
+    cursor pointer
+    font inherit
+    font-size 13px
+    text-decoration underline
+
+    html.is-underwater &
+        display none
+
+    @media (prefers-reduced-motion: reduce)
+        display none

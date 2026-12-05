@@ -3,6 +3,10 @@ import { Inputs } from './Inputs/Inputs.js'
 import { storageGet, storageSet } from './utilities/storage.js'
 import { color, uniform, vec2 } from 'three/tsl'
 import { Game } from './Game.js'
+import { Menu } from './Menu.js'
+import { Modals } from './Modals.js'
+import { Player } from './Player.js'
+import { ProjectsArea } from './World/Areas/ProjectsArea.js'
 import { TimelineIgnition } from './World/TimelineIgnition.js'
 import gsap from 'gsap'
 
@@ -68,6 +72,32 @@ export class Reveal
             this.game.world.confetti?.pop(new THREE.Vector3(x, 0, z))
             gsap.delayedCall(0.25, () => this.game.world.confetti?.pop(new THREE.Vector3(x + 2, 0, z - 2)))
         })
+    }
+
+    // O voo da linha do tempo fora da primeira visita: pelo menu ou ao completar os 33 anos.
+    // `retries` insiste quando o momento é ruim (menu aberto, respawn, água, minigame)
+    replayIgnition({ retries = 0, grace = 0 } = {})
+    {
+        if(this.ignition?.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            return
+
+        const busy = this.game.worldManager?.isUnderwater
+            || this.game.player.state !== Player.STATE_DEFAULT
+            || this.game.player.isRespawning
+            || this.game.menu.state !== Menu.CLOSED
+            || this.game.modals.state !== Modals.CLOSED
+            || this.game.world.areas?.circuit?.active
+            || [ ProjectsArea.STATE_OPEN, ProjectsArea.STATE_OPENING ].includes(this.game.world.areas?.projects?.state)
+
+        if(busy)
+        {
+            if(retries > 0)
+                gsap.delayedCall(4, () => this.replayIgnition({ retries: retries - 1, grace }))
+            return
+        }
+
+        this.ignition = new TimelineIgnition()
+        this.ignition.play(null, { grace })
     }
 
     showControlsHint()

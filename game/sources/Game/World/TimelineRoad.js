@@ -196,30 +196,22 @@ export class TimelineRoad
         if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             return
 
-        this.beams ??= new TimelineBeams(this.markers)
-        this.disposal?.kill()
-
         const index = this.markers.indexOf(marker)
         this.game.world.confetti?.pop(new THREE.Vector3(marker.x, 0, marker.z))
 
+        // Linha completa: o voo da abertura percorre tudo, do começo a hoje
         if(complete)
         {
-            // Onda de 1994 até hoje
-            this.markers.forEach((other, i) =>
-            {
-                this.beams.rise(i, { delay: i * 0.12, width: 0.6 })
-                this.beams.fall(i, 13)
-                if(i === Math.floor(this.markers.length / 2) || i === this.markers.length - 1)
-                    gsap.delayedCall(i * 0.12, () => this.game.world.confetti?.pop(new THREE.Vector3(other.x, 0, other.z)))
-            })
-        }
-        else
-        {
-            this.beams.rise(index, { width: 0.9 })
-            this.beams.fall(index, 8)
+            gsap.delayedCall(3, () => this.game.reveal.replayIgnition({ retries: 30, grace: 1500 }))
+            return
         }
 
-        this.disposal = gsap.delayedCall(complete ? 15 : 10, () =>
+        this.beams ??= new TimelineBeams(this.markers)
+        this.disposal?.kill()
+        this.beams.rise(index, { width: 0.9 })
+        this.beams.fall(index, 8)
+
+        this.disposal = gsap.delayedCall(10, () =>
         {
             this.beams.dispose()
             this.beams = null

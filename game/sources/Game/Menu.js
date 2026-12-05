@@ -1,3 +1,4 @@
+import gsap from 'gsap'
 import { Events } from './Events.js'
 import { AREA_IDS } from '../data/areas.js'
 import { Game } from './Game.js'
@@ -119,6 +120,11 @@ export class Menu
                     this.game.modals.open('map')
                 else if(action === 'contact')
                     this.game.modals.open('contact')
+                else if(action === 'ignition')
+                {
+                    this.close()
+                    gsap.delayedCall(0.8, () => this.game.reveal.replayIgnition({ retries: 1 }))
+                }
                 else if(action === 'career' || action === 'projects')
                     teleportTo(action)
             })
