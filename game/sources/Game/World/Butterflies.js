@@ -45,21 +45,31 @@ export class Butterflies
             }
         }
 
-        // Duas asas triangulares a partir do corpo, olhando para +Z
+        // Corpo escuro e duas asas de cada lado, olhando para +Z. Um triângulo só
+        // por lado parecia um polígono solto piscando
+        const wing = [
+            [ 0.01, 0.05 ], [ 0.1, 0.13 ], [ 0.17, 0.09 ],
+            [ 0.01, 0.05 ], [ 0.17, 0.09 ], [ 0.13, 0.0 ],
+            [ 0.01, 0.05 ], [ 0.13, 0.0 ], [ 0.01, -0.01 ],
+            [ 0.01, -0.01 ], [ 0.12, -0.03 ], [ 0.1, -0.1 ],
+            [ 0.01, -0.01 ], [ 0.1, -0.1 ], [ 0.04, -0.11 ],
+        ]
+        const body = [ [ -0.012, 0.08 ], [ 0.012, 0.08 ], [ 0, -0.09 ] ]
+        const points = [ ...wing, ...wing.map(([ x, z ]) => [ -x, z ]), ...body ]
+        const shades = points.map((point, i) => (i < wing.length * 2 ? 1 : 0.12))
+
         const geometry = new THREE.InstancedBufferGeometry()
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute([
-            0, 0, 0.07, -0.16, 0, 0.1, -0.11, 0, -0.1,
-            0, 0, 0.07, 0.11, 0, -0.1, 0.16, 0, 0.1,
-        ], 3))
-        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Array(6).fill([ 0, 1, 0 ]).flat(), 3))
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap(([ x, z ]) => [ x, 0, z ]), 3))
+        geometry.setAttribute('normal', new THREE.Float32BufferAttribute(points.flatMap(() => [ 0, 1, 0 ]), 3))
+        geometry.setAttribute('aShade', new THREE.Float32BufferAttribute(shades, 1))
         geometry.setAttribute('aHome', new THREE.InstancedBufferAttribute(new Float32Array(homes), 3))
         geometry.setAttribute('aColor', new THREE.InstancedBufferAttribute(new Float32Array(colors), 3))
         geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(seeds), 1))
-        geometry.scale(1.5, 1, 1.5)
+        geometry.scale(1.15, 1, 1.15)
         geometry.instanceCount = seeds.length
 
         const material = new MeshDefaultMaterial({
-            colorNode: attribute('aColor', 'vec3'),
+            colorNode: attribute('aColor', 'vec3').mul(attribute('aShade', 'float')),
             hasWater: false,
             hasLightBounce: false,
             hasDropShadows: false
@@ -75,10 +85,11 @@ export class Butterflies
             // Rumo = direcao do voo (derivada do trajeto)
             const yaw = atan(cos(t), cos(t.mul(0.7)).mul(-0.7))
 
-            // Bater de asas: as pontas sobem e descem
-            const flap = sin(time.mul(16).add(seed)).mul(abs(positionLocal.x)).mul(0.9)
-            const x = positionLocal.x
+            // Bater de asas: cada asa gira em torno do corpo
+            const angle = sin(time.mul(11).add(seed)).mul(0.85).add(0.3)
+            const x = positionLocal.x.mul(cos(angle))
             const z = positionLocal.z
+            const flap = abs(positionLocal.x).mul(sin(angle))
             const wing = vec3(
                 x.mul(cos(yaw)).add(z.mul(sin(yaw))),
                 flap,
