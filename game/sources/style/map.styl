@@ -95,7 +95,12 @@
     @media only screen and (max-width 800px)
         width 512px
         height 512px
-    
+
+    // O fechar fica acima do painel: reserva 52px em cima e embaixo
+    @media only screen and (min-height 501px)
+        max-width unquote("min(92vmin, calc(100vh - 104px))")
+        max-height unquote("min(92vmin, calc(100vh - 104px))")
+
     /**
      * Close
      */

@@ -333,7 +333,9 @@ export class Hud
                 ]
                 for(const [ prop, key, accent ] of checks)
                 {
-                    if(areas[prop]?.isIn)
+                    // O ponto de chegada pode ficar logo fora da zona da área
+                    const arrival = this.game.respawns?.getByName(prop)?.position
+                    if(areas[prop]?.isIn || (arrival && Math.hypot(pos.x - arrival.x, pos.z - arrival.z) < 4))
                     {
                         nextKey = key
                         nextAccent = accent
