@@ -228,6 +228,14 @@
             top 8px
             font-size @css{ max(10.5px, var(--fs-min, 0px)) }
 
+        // Em pé e estreito o contador cobria o topo da ilha: vai para cima do painel
+        @media only screen and (max-width 520px) and (orientation portrait)
+            top auto
+            bottom calc(100% + 6px)
+            left 0
+            right 58px
+            border-radius 12px
+
     .map-footer
         display flex
         flex-wrap wrap

@@ -723,7 +723,8 @@ export class Map
         this.progress = {}
         this.progress.element = document.createElement('div')
         this.progress.element.classList.add('discovered')
-        this.element.append(this.progress.element)
+        // No painel, não no contêiner: no celular fica acima dele, que corta o que sobra
+        this.element.parentElement.append(this.progress.element)
 
         this.game.i18n.events.on('change', () =>
         {
