@@ -57,7 +57,7 @@ O GitHub Pages publica pelo GitHub Actions (Settings → Pages → Source: **Git
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `ci.yml` | PR, manual e chamado pelo deploy | `npm ci --ignore-scripts`, `npm audit` das dependências de produção, `npm test`, `verify:glb --strict`, `build`, `audit:dist`, `check:budget`; depois Playwright (jogo e versão em texto) e Lighthouse da versão em texto |
-| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado → `scripts/smoke.mjs` e Playwright contra o site no ar; falha abre uma issue |
+| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado (repete uma vez se o GitHub falhar) → `scripts/smoke.mjs` e Playwright contra o site no ar; falha abre uma issue |
 | `codeql.yml` | push, PR e semanal | análise de segurança (`.github/codeql-config.yml` ignora os decodificadores de terceiros) |
 | `auditoria.yml` | semanal | vulnerabilidades e produção respondendo |
 | `pr-title.yml` | PR | título em Conventional Commits |
