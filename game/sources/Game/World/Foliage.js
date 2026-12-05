@@ -1,6 +1,6 @@
 import { alea } from 'seedrandom'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2, screenCoordinate, step } from 'three/tsl'
+import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2, screenCoordinate, step, positionWorld } from 'three/tsl'
 import { bayer16 } from 'three/addons/tsl/math/Bayer.js'
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
@@ -97,6 +97,8 @@ export class Foliage
         this.material.seeThroughPosition = uniform(vec2())
         this.material.seeThroughEdgeMin = uniform(0.11)
         this.material.seeThroughEdgeMax = uniform(0.57)
+        this.material.seeThroughEye = uniform(new THREE.Vector3())
+        this.material.seeThroughDepth = uniform(0)
 
         const foliageAlpha = Fn(() =>
         {
@@ -122,10 +124,14 @@ export class Foliage
                 const distanceToVehicle = toVehicle.length()
                 const distanceFade = smoothstep(this.material.seeThroughEdgeMin, this.material.seeThroughEdgeMax, distanceToVehicle)
 
+                // Só some o que está na frente do carro: copa atrás dele não o esconde
+                const depth = positionWorld.sub(this.material.seeThroughEye).length()
+                const behind = smoothstep(this.material.seeThroughDepth, this.material.seeThroughDepth.add(1.5), depth)
+
                 // A folha mantem a forma; a transparencia e um dither fino de tela
                 // (subir o limiar da SDF deixava blocos quadrados do tamanho dos texels)
                 const dither = bayer16(screenCoordinate).r.add(0.002)
-                alpha.assign(foliageAlpha().mul(step(dither, distanceFade)))
+                alpha.assign(foliageAlpha().mul(step(dither, distanceFade.max(behind))))
             }
             else
             {
@@ -246,6 +252,8 @@ export class Foliage
         this.cull()
 
         this.material.seeThroughPosition.value.copy(this.game.world.visualVehicle.screenPosition)
+        this.material.seeThroughEye.value.copy(this.game.view.camera.position)
+        this.material.seeThroughDepth.value = this.game.view.camera.position.distanceTo(this.game.physicalVehicle.position)
 
         this.material.seeThroughEdgeMin.value = 3 / this.game.view.spherical.radius.current * this.seeThroughMultiplier
         this.material.seeThroughEdgeMax.value = 15 / this.game.view.spherical.radius.current * this.seeThroughMultiplier

@@ -47,7 +47,7 @@ A física usa `timestep = deltaScaled` (2× o delta real; `Ticker.js`), e o veí
 - **Qualidade** (`Quality.js`): nível 0 no desktop e 1 no mobile. `setAdaptive()` desce para o nível 1 se o FPS médio ficar abaixo de ~40 por 4 s (só desce; a troca manual nas Opções desliga o ajuste).
 - **Pós-processo** (`Rendering.js`): bloom (3 mips) + `cheapDOF` no nível 0. O pixel ratio vai até 1,5 (`Viewport.js`).
 - **Sombras**: luz direcional com mapa de 2048 no nível 0 e 512 no nível 1 (`Ligthing.js`).
-- **Vegetação**: grama world-locked em GPU (`Grass.js`, abre caminho sob o veículo), folhagem com dissolução por dithering perto da câmera (`seeThroughMultiplier`), flores, arbustos e árvores instanciados. Grama e folhagem compactam as instâncias na CPU pelo frustum da câmera (`utilities/ViewCulling.js`; a folhagem mantém uma margem para as sombras).
+- **Vegetação**: grama world-locked em GPU (`Grass.js`, abre caminho sob o veículo), folhagem com dissolução por dithering em volta do carro, só do que está na frente dele (`seeThroughMultiplier`), flores, arbustos e árvores instanciados. Grama e folhagem compactam as instâncias na CPU pelo frustum da câmera (`utilities/ViewCulling.js`; a folhagem mantém uma margem para as sombras).
 - **Instâncias**: `InstancedGroup` agrupa objetos repetidos com física (bancos, tijolos, cercas, lanternas, postes, caixas, pinos de boliche, cookies).
 
 ## Física e convenções de nomes no `.glb`
