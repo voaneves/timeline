@@ -46,8 +46,14 @@ export class ExplosiveCrates
                     colliders: [ { shape: 'cuboid', parameters: [ 0.5, 0.5, 0.5 ], category: 'object' } ],
                     waterGravityMultiplier: - 1,
                     contactThreshold: 0,
-                    onCollision: () =>
+                    onCollision: (force, position, other) =>
                     {
+                        // Parado no lugar, o caixote encosta no cenário fixo (e afunda nele na
+                        // carga): isso não é batida. Fora do lugar, cair no chão detona
+                        const at = crate.object.physical.body.translation()
+                        if(other?.isFixed() && !crate.disturbed && Math.hypot(at.x - crate.reference.position.x, at.z - crate.reference.position.z) < 1.5)
+                            return
+
                         this.explode(crate)
                     }
                 },
@@ -135,7 +141,16 @@ export class ExplosiveCrates
             this.sounds.explosions[Math.floor(Math.random() * this.sounds.explosions.length)].play(crate.reference.position)
 
             // Explode
-            this.game.world.fireballs.create(crate.object.physical.body.translation())
+            const center = crate.object.physical.body.translation()
+            this.game.world.fireballs.create(center)
+
+            // Reação em cadeia: quem foi lançado por esta explosão detona também ao cair no lugar
+            for(const other of this.items)
+            {
+                const at = other.object.physical.body.translation()
+                if(Math.hypot(at.x - center.x, at.z - center.z) < 5)
+                    other.disturbed = true
+            }
 
             // Disable
             this.game.objects.disable(crate.object)
@@ -153,6 +168,7 @@ export class ExplosiveCrates
         {
             this.game.objects.resetObject(crate.object)
             crate.exploded = false
+            crate.disturbed = false
 
             this.game.ticker.wait(2, () =>
             {

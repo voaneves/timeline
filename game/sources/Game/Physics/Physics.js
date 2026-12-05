@@ -320,9 +320,9 @@ export class Physics
                 const bodyPosition = (position1.x === 0 && position1.y === 0 && position1.z === 0) ? position2 : position1
 
                 if(typeof callback1 === 'function')
-                    callback1(force, bodyPosition)
+                    callback1(force, bodyPosition, body2)
                 if(typeof callback2 === 'function')
-                    callback2(force, bodyPosition)
+                    callback2(force, bodyPosition, body1)
             }
         })
     }
