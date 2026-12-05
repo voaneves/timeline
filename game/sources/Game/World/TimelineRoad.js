@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, Fn, mix, texture, uv, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
+import gsap from 'gsap'
+import { TimelineBeams } from './TimelineBeams.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { computeMarkers, FORMATION, LAST_YEAR } from '../../data/timelineRoad.js'
 import yearFacts from '../../data/yearFacts.js'
@@ -175,6 +177,55 @@ export class TimelineRoad
         this.litAttribute.needsUpdate = true
     }
 
+    // Ano aceso pela primeira vez: facho e confete. Com todos acesos, a estrada inteira se acende
+    celebrate(marker)
+    {
+        const complete = this.visited.size === this.markers.length
+        // O aviso não é movimento: vale também para quem pede menos animação
+        if(complete)
+        {
+            this.game.notifications.show(
+                /* html */`<div class="discovery">${this.game.i18n.t('timeline.complete')}</div>`,
+                'discovery',
+                6,
+                null,
+                'timeline-complete'
+            )
+        }
+
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            return
+
+        this.beams ??= new TimelineBeams(this.markers)
+        this.disposal?.kill()
+
+        const index = this.markers.indexOf(marker)
+        this.game.world.confetti?.pop(new THREE.Vector3(marker.x, 0, marker.z))
+
+        if(complete)
+        {
+            // Onda de 1994 até hoje
+            this.markers.forEach((other, i) =>
+            {
+                this.beams.rise(i, { delay: i * 0.12, width: 0.6 })
+                this.beams.fall(i, 13)
+                if(i === Math.floor(this.markers.length / 2) || i === this.markers.length - 1)
+                    gsap.delayedCall(i * 0.12, () => this.game.world.confetti?.pop(new THREE.Vector3(other.x, 0, other.z)))
+            })
+        }
+        else
+        {
+            this.beams.rise(index, { width: 0.9 })
+            this.beams.fall(index, 8)
+        }
+
+        this.disposal = gsap.delayedCall(complete ? 15 : 10, () =>
+        {
+            this.beams.dispose()
+            this.beams = null
+        })
+    }
+
     notify(marker)
     {
         const facts = yearFacts[marker.year]
@@ -237,6 +288,7 @@ export class TimelineRoad
                 this.visited.add(marker.year)
                 this.light(marker)
                 storageSet(STORAGE_KEY, JSON.stringify([ ...this.visited ]))
+                this.celebrate(marker)
                 this.game.map?.updateTimeline?.()
             }
             if(!this.notified.has(marker.year))

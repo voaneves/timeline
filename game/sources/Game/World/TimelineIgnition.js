@@ -1,15 +1,14 @@
 import * as THREE from 'three/webgpu'
-import { color, float, uv } from 'three/tsl'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 import { Player } from '../Player.js'
 import yearFacts from '../../data/yearFacts.js'
+import { TimelineBeams } from './TimelineBeams.js'
 import { storageGet, storageSet } from '../utilities/storage.js'
 
 const STORAGE_KEY = 'ignition'
 // Segundos do gsap: o jogo o roda em 2x (Game/Time.js), então são ~9 s reais
 const DURATION = 18
-const BEAM_HEIGHT = 11
 
 /**
  * Abertura da primeira visita: a câmera percorre a estrada-anel de 1994 até hoje, cada marco acende um
@@ -53,7 +52,7 @@ export class TimelineIgnition
         const points = this.markers.map(marker => new THREE.Vector3(marker.rx, 0, marker.rz))
         this.curve = new THREE.CatmullRomCurve3(points)
 
-        this.setBeams()
+        this.beams = new TimelineBeams(this.markers)
         this.setOverlay()
 
         // Sem direção durante o voo, nem com a tecla já segurada desde a tela de início
@@ -130,9 +129,7 @@ export class TimelineIgnition
 
         this.road.light(marker)
 
-        const beam = this.beams.items[index]
-        gsap.to(beam, { height: 1, duration: 0.5, ease: 'back.out(3)', onUpdate: () => this.updateBeam(index) })
-        gsap.to(beam, { width: last ? 2.6 : 0.35, duration: 1.4, delay: 0.3, ease: 'power2.out', onUpdate: () => this.updateBeam(index) })
+        this.beams.rise(index, { width: last ? 2.6 : 0.35 })
 
         this.overlay.year.textContent = marker.year
         gsap.fromTo(this.overlay.year, { scale: 1.12 }, { scale: 1, duration: 0.25, overwrite: true })
@@ -155,43 +152,6 @@ export class TimelineIgnition
             this.game.world.confetti?.pop(new THREE.Vector3(marker.rx, 0, marker.rz))
             this.game.world.confetti?.pop(new THREE.Vector3(marker.x, 0, marker.z))
         }
-    }
-
-    setBeams()
-    {
-        const geometry = new THREE.CylinderGeometry(0.45, 0.45, BEAM_HEIGHT, 10, 1, true)
-        geometry.translate(0, BEAM_HEIGHT * 0.5, 0)
-
-        const material = new THREE.MeshBasicNodeMaterial({
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-            side: THREE.DoubleSide
-        })
-        material.colorNode = color('#ffb54a').mul(float(2.2))
-        material.opacityNode = uv().y.oneMinus().pow(2).mul(0.75)
-
-        const mesh = new THREE.InstancedMesh(geometry, material, this.markers.length)
-        mesh.frustumCulled = false
-        this.game.scene.add(mesh)
-
-        this.beams = { mesh, dummy: new THREE.Object3D(), items: this.markers.map(() => ({ height: 0, width: 1 })) }
-        this.markers.forEach((marker, i) => this.updateBeam(i))
-    }
-
-    updateBeam(index)
-    {
-        if(!this.beams)
-            return
-
-        const { mesh, dummy, items } = this.beams
-        const marker = this.markers[index]
-        const { height, width } = items[index]
-        dummy.position.set(marker.x, 0, marker.z)
-        dummy.scale.set(height ? width : 0, height, height ? width : 0)
-        dummy.updateMatrix()
-        mesh.setMatrixAt(index, dummy.matrix)
-        mesh.instanceMatrix.needsUpdate = true
     }
 
     setOverlay()
@@ -229,19 +189,9 @@ export class TimelineIgnition
         for(const marker of this.markers)
             this.road.light(marker, this.road.visited.has(marker.year))
 
-        const { mesh, items } = this.beams
-        items.forEach((beam, i) =>
-        {
-            gsap.to(beam, { height: 0, duration: 0.7, ease: 'power2.in', overwrite: true, onUpdate: () => this.updateBeam(i) })
-        })
-        gsap.delayedCall(0.8, () =>
-        {
-            this.game.scene.remove(mesh)
-            mesh.geometry.dispose()
-            mesh.material.dispose()
-            mesh.dispose()
-            this.beams = null
-        })
+        const beams = this.beams
+        beams.items.forEach((beam, i) => { gsap.killTweensOf(beam); beams.fall(i) })
+        gsap.delayedCall(0.8, () => beams.dispose())
 
         this.game.inputs.filters.clear()
         this.game.inputs.filters.add('wandering')
