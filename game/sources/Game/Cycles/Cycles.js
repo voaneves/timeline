@@ -52,6 +52,7 @@ export class Cycles
             manual
         )
 
+        this.scrub = { progress: 0, strength: 0, delta: null }
         this.setKeyframes()
         this.setOverride()
         this.setIntervals()
@@ -200,6 +201,22 @@ export class Cycles
         // Progress override
         if(this.override.strength > 0 && this.override.progress !== null)
             this.progress = lerp(this.progress, this.override.progress, this.override.strength)
+
+        // Céu conduzido por uma cena (voo de abertura). Separado do override para não disputar com
+        // clima, mergulho e afins; vai pelo caminho mais curto do ciclo
+        if(this.scrub.strength > 0)
+        {
+            let delta = ((this.scrub.progress - this.progress) % 1 + 1.5) % 1 - 0.5
+
+            // Durante a transição, não trocar de lado no meio do caminho (o céu saltaria)
+            if(this.scrub.delta !== null)
+                delta += Math.round(this.scrub.delta - delta)
+            this.scrub.delta = delta
+
+            this.progress = ((this.progress + delta * this.scrub.strength) % 1 + 1) % 1
+        }
+        else
+            this.scrub.delta = null
 
         // Properties
         for(const keyframe of this.keyframesList)

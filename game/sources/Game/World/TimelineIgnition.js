@@ -9,6 +9,9 @@ import { storageGet, storageSet } from '../utilities/storage.js'
 const STORAGE_KEY = 'ignition'
 // Segundos do gsap: o jogo o roda em 2x (Game/Time.js), então são ~9 s reais
 const DURATION = 18
+// Os 33 anos passam como um dia inteiro: amanhece em 1994 e anoitece em hoje (progresso de DayCycles)
+const SKY_FROM = 0.8
+const SKY_SPAN = 0.65
 
 /**
  * Abertura da primeira visita: a câmera percorre a estrada-anel de 1994 até hoje, cada marco acende um
@@ -69,6 +72,13 @@ export class TimelineIgnition
         const focus = this.game.view.focusPoint
         focus.isTracking = false
 
+        const sky = this.game.dayCycles.scrub
+        gsap.killTweensOf(sky)
+        if(sky.strength === 0)
+            sky.progress = SKY_FROM
+        gsap.to(sky, { strength: 1, progress: SKY_FROM, duration: 1.8, ease: 'power1.inOut' })
+        this.lampsOn = null
+
         const start = focus.position.clone()
         const state = { approach: 0, travel: 0 }
 
@@ -128,8 +138,22 @@ export class TimelineIgnition
         this.curve.getPoint(progress, this.game.view.focusPoint.position)
         this.game.view.focusPoint.position.y = 0
 
+        const sky = (SKY_FROM + progress * SKY_SPAN) % 1
+        this.game.dayCycles.scrub.progress = sky
+        this.setLamps(sky > 0.25 && sky < 0.7)
+
         while(this.reached < index)
             this.reach(++this.reached)
+    }
+
+    // Os postes seguem o céu da cena (o evento 'night' segue o relógio real)
+    setLamps(on)
+    {
+        if(on === this.lampsOn)
+            return
+
+        this.lampsOn = on
+        this.game.world.poleLights?.setNight(on)
     }
 
     reach(index)
@@ -194,6 +218,17 @@ export class TimelineIgnition
         element.classList.remove('is-visible')
         document.documentElement.classList.remove('is-ignition')
         gsap.delayedCall(0.6, () => element.remove())
+
+        // O céu volta à hora do jogo junto com a câmera
+        const sky = this.game.dayCycles.scrub
+        gsap.killTweensOf(sky)
+        sky.delta = null // volta pelo lado mais curto
+        gsap.to(sky, {
+            strength: 0,
+            duration: 2.4,
+            ease: 'power1.inOut',
+            onComplete: () => this.setLamps(this.game.dayCycles.intervalEvents.get('night').inInterval)
+        })
 
         // Os marcos voltam a mostrar só o que o visitante já percorreu
         for(const marker of this.markers)

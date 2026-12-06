@@ -136,7 +136,13 @@ export class PoleLights
             }
         }
 
-        this.game.dayCycles.events.on('night', intervalChange)
+        this.setNight = intervalChange
+        // Enquanto uma cena conduz o céu, é ela quem acende os postes
+        this.game.dayCycles.events.on('night', inInterval =>
+        {
+            if(this.game.dayCycles.scrub.strength === 0)
+                intervalChange(inInterval)
+        })
         intervalChange(this.game.dayCycles.intervalEvents.get('night').inInterval)
     }
 }
