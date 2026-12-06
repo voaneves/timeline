@@ -4,10 +4,11 @@ import { Game } from '../Game.js'
 import { Player } from '../Player.js'
 import yearFacts from '../../data/yearFacts.js'
 import { TimelineBeams } from './TimelineBeams.js'
+import { TimelineFireworks } from './TimelineFireworks.js'
 import { storageGet, storageSet } from '../utilities/storage.js'
 
 const STORAGE_KEY = 'ignition'
-// Segundos do gsap: o jogo o roda em 2x (Game/Time.js), então são ~9 s reais
+// Segundos do gsap: o jogo o roda em 2x (Game/Time.js), então são ~9 s reais de estrada (~12 s no total)
 const DURATION = 18
 // Os 33 anos passam como um dia inteiro: amanhece em 1994 e anoitece em hoje (progresso de DayCycles)
 const SKY_FROM = 0.8
@@ -57,9 +58,10 @@ export class TimelineIgnition
         this.curve = new THREE.CatmullRomCurve3(points)
 
         this.beams = new TimelineBeams(this.markers)
+        this.fireworks = new TimelineFireworks()
         this.setOverlay()
 
-        // Rover parado: sem direção por ~11 s, ele não pode seguir embalado para a água
+        // Rover parado: sem direção por ~12 s, ele não pode seguir embalado para a água
         const body = this.game.physicalVehicle.chassis.physical.body
         body.setLinvel({ x: 0, y: 0, z: 0 }, true)
         body.setAngvel({ x: 0, y: 0, z: 0 }, true)
@@ -95,8 +97,8 @@ export class TimelineIgnition
             ease: 'sine.inOut',
             onUpdate: () => this.travel(state.travel)
         })
-        // Um respiro no "agora" antes de voltar
-        this.timeline.to({}, { duration: 2 })
+        // Os fogos no "agora" antes de voltar
+        this.timeline.to({}, { duration: 5 })
 
         // Pular com tecla, toque ou botão. Atalhos do navegador (F5, Ctrl+R, Tab, zoom) e a
         // repetição de uma tecla já segurada passam direto
@@ -183,6 +185,7 @@ export class TimelineIgnition
 
         if(last)
         {
+            this.fireworks.launch(new THREE.Vector3(marker.rx, 0, marker.rz))
             this.game.world.confetti?.pop(new THREE.Vector3(marker.rx, 0, marker.rz))
             this.game.world.confetti?.pop(new THREE.Vector3(marker.x, 0, marker.z))
         }
@@ -237,6 +240,11 @@ export class TimelineIgnition
         const beams = this.beams
         beams.items.forEach((beam, i) => { gsap.killTweensOf(beam); beams.fall(i) })
         gsap.delayedCall(0.8, () => beams.dispose())
+
+        // Fogos já no ar terminam de cair; salvas pendentes são canceladas ao pular
+        const fireworks = this.fireworks
+        fireworks.calls.forEach(call => call.kill())
+        gsap.delayedCall(3.5, () => fireworks.dispose())
 
         this.game.inputs.filters.clear()
         this.game.inputs.filters.add('wandering')
