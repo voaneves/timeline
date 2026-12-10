@@ -5,7 +5,7 @@
 Revisão completa de **2026-12-10** (commit base `b24c75d`), consolidando três frentes independentes e deduplicadas:
 
 - **Visual / UX ao vivo** no Chrome com WebGPU (`1440×900`, portrait `390×844` na tela inicial e `texto.html`), dirigindo, teleportando por todas as áreas da superfície e do mundo subaquático, trocando idioma/qualidade e navegando só por teclado.
-- **Código** em toda a base (`143` arquivos JS / `37.802` linhas em `game/sources/`), cobrindo arquitetura, acoplamento, correção, performance, testes, tooling e deriva documental.
+- **Código** em toda a base (`143` arquivos JS / `37.755` linhas em `game/sources/`), cobrindo arquitetura, acoplamento, correção, performance, testes, tooling e deriva documental.
 - **Adversarial** (segurança web, supply chain/CI, higiene do `dist/`, modos de falha de GPU/WASM/rede/storage, abuso de lógica e acessibilidade como modo de falha).
 
 Relação com [`plan-improvement.md`](plan-improvement.md) (2026-12-01): itens marcados com `✅` no plano anterior não são reabertos aqui, salvo onde foi constatada **regressão ou conclusão parcial com evidência** (ex.: item `2.11` de `View.js` e botão residual de `1.1` em `index.html`).
@@ -20,7 +20,7 @@ Esforço estimado por item: **P** (horas), **M** (1 dia), **G** (vários dias).
 
 | Medida | Valor |
 |---|---|
-| Arquivos e volume JS | **143 arquivos JS**, **37.802 linhas** (`~35,9 mil` em `Game/`) |
+| Arquivos e volume JS | **143 arquivos JS**, **37.755 linhas** (`35.765` em `sources/Game/`) |
 | Maiores arquivos (top god classes) | `PassionParkArea.js` (**2.454** L), `ProjectsArea.js` (**1.606** L), `UnderwaterWorld.js` (**1.192** L), `VisualVehicle.js` (**1.091** L), `Map.js` (**909** L), `Audio.js` (**888** L), `PhysicsVehicle.js` (**822** L), `CareerArea.js` (**813** L), `data/i18n.js` (**812** L), `Player.js` (**806** L), `View.js` (**796** L), `PersonalProps.js` (**716** L — morto), `InteractivePoints.js` (**705** L), `Hud.js` (**688** L), `Achievements.js` (**657** L) |
 | Assinaturas de `tick` | **58** call sites estáticos (65–66 callbacks ativos em regime; até ~70 na abertura) |
 | Acoplamento `Game.getInstance()` | **93** chamadas em **91** arquivos (componente fortemente conexa circular de **101 arquivos**) |
@@ -95,15 +95,75 @@ Esforço estimado por item: **P** (horas), **M** (1 dia), **G** (vários dias).
 | ID | Problema | Evidência | Por que importa | Correção concreta | Esf. |
 |---|---|---|---|---|---|
 | **P1-6** | **Correções visuais e de jogabilidade de alto retorno** | (a) Convite corta `"VICTOR NEVES"` em `"VIC"` e perde o título após 100%; (b) TV CRT da Máquina do Tempo renderiza `"Timeline 3D"` espelhado; (c) Abismo marca `Profundidade: -21.0m` no card e `-16.0m` travado na barra, com submarino colado na borda inferior; (d) Dicas divergem (`E` vs `Enter`, `Suspensão` vs `Pular`, `Ctrl/B` vs `CTRL`); (e) Dither de Bayer muito grosseiro nas copas e halo vermelho ruidoso na água sem aviso de `R` quando preso no mar; (f) Sem contenção horizontal na superfície (`Floor.js:185-203` segue o carro até `x = 100.000+`) | Impacta a primeira impressão, a leitura das placas heroicas, a consistência do HUD subaquático e impede fuga infinita no oceano | Manter cabeçalho sutil no convite e reenquadrar foco da luz; desespelhar textura/UV da TV (`repeat.x = -1; offset.x = 1`); estender escala da barra de profundidade para `-25 m+` e centralizar câmera no Abismo; unificar copy dos atalhos (`E / Enter`, `Pular`); suavizar dither / limpar linha de visão dos spawns + corrigir máscara de refração da água e mostrar `"Pressione R para voltar à estrada"` após 3 s no mar; adicionar barreira suave ou respawn automático em `r > 140` (após conquista `sea` em `r > 120`) | M |
-| **P1-7** | **`texto.html` com 404 de favicon e lacunas para recrutadores / ATS** | `GET /favicon.ico` dá 404; "Carreira" e "Ano a ano" repetem marcos em ordem cronológica antiga (`1994 → 2026`); projetos não têm resumo de 1 linha; faltam Stack, Formação, Localização, `@media print` e conteúdo sem JS para ATS | Recrutadores (e parsers ATS sem JS) querem cargo atual, stack, formação e impacto de projetos em 15 segundos | Adicionar `<link rel="icon">` relativo; ordenar experiências da mais recente para a mais antiga (`2026` no topo); recolher ou fundir "Ano a ano" em `<details>`; incluir resumo de 1 linha por projeto, bloco de Stack/Formação, `@media print` e conteúdo estático básico ou pré-render no `<noscript>` | M |
+| **P1-7** | **`texto.html` fora do padrão `@voaneves/brand`, com 404 de favicon e lacunas para recrutadores / ATS** | `texto.css:1-118` usa tema alheio à marca (`#07182a`/`#68e1fd`/`#34cfc4`/`Nunito`, `:root { color-scheme: dark; }` tornando o teste em tema claro de `e2e/text.spec.js` um falso positivo), já tem `@media print` básico mas sem layout editorial; `texto.html` entrega `<main>` vazio até o JS rodar e sem `<link rel="icon">` para `static/favicons/*` (`GET /favicon.ico` 404); `data/projects.js` não tem resumo bilíngue e gera `"GitHub · GitHub · Open Source · Portfólio"` | A versão texto é a porta de entrada de recrutadores, leitores de tela e quem tem falha de 3D; destoar da identidade `@voaneves/brand` e depender de JS fere credibilidade e indexação ATS | Executar a especificação completa da **Seção 4** (consumir `@voaneves/brand`, light/dark reais com `light-dark()`, pré-render em build, cronologia reversa `2026 → 1994`, favicons locais e gates de contraste/Lighthouse) | G |
 
 ---
 
-## 4. Onda 2 (P2) — Segurança, supply chain, performance e enxugamento de bundle
+## 4. Frente dedicada (P1) — `texto.html` no padrão `@voaneves/brand` (referência técnica em web design)
+
+O objetivo desta frente é transformar `game/sources/texto.html`, `texto.css` e `texto.js` de um fallback improvisado em uma página editorial de referência técnica em web design, 100% aderente ao sistema [`@voaneves/brand`](https://github.com/voaneves/brand) (`v1.0.0`) e às práticas de **Modern Web Guidance**.
+
+### 4.1 Diagnóstico do desvio atual vs `@voaneves/brand` (`v1.0.0`)
+
+| Dimensão | Estado atual (`texto.*`) | Padrão `@voaneves/brand` + alvo técnico |
+|---|---|---|
+| **Paleta e `color-scheme`** | Fundo `#07182a`, acentos `#68e1fd` / `#34cfc4`, foco `#ffd166`; `:root { color-scheme: dark; }` (`texto.css:1-12`) — faz o teste `light` de `e2e/text.spec.js:14-31` ser falso positivo | **Tinta** (`#0a0a0a`), **Creme** (`#f4ead4` / `#e8dec5`), **Sinal** (`#f50000` / `#ff3838`) e **Sinal Ink** (`#b80000` / `#ff5a5a`) via `light-dark()` + tema claro/escuro reais |
+| **Tipografia e escala** | `font: 17px/1.6 Nunito` (`Nunito` nem sequer é carregada em `texto.html`); medidas fixas em `px` | **Fraunces** (display/títulos, `opsz` + `WONK 1` itálico), **Schibsted Grotesk** (texto/UI) e **JetBrains Mono** (rótulos, datas tabulares, wordmark) em `rem` + `clamp()` (`<= 60 KB` combinados no preload WOFF2) |
+| **Identidade e componentes** | Nenhum uso da marca Concept B, wordmark `VOANEVES.`, `.vn-timeline-item`, `.vn-work-row`, `.vn-btn`, `.vn-skip-link` ou `.vn-footer` | Camadas CSS `@voaneves/brand/css/{tokens,fonts,base,components}.css` + marcas SVG oficiais (`standard` no claro / `-reverse` no escuro) e onda `motifs/timeline_wave.svg` |
+| **Entrega e resiliência** | `<main class="js-content"></main>` vazio; sem JS mostra apenas `<noscript>` genérico | **Pré-renderizado em build** no `dist/texto.html` (LCP imediato, 100% legível por ATS/crawlers sem JS); `texto.js` (`<= 3 kB` gzip) apenas para troca instantânea de idioma/tema |
+| **Conteúdo e favicons** | Ordem `1994 → 2026`, duplicação Carreira/Ano a ano, `"GitHub · GitHub · Open Source · Portfólio"`, sem resumo de projetos, `GET /favicon.ico` 404 | Cronologia reversa (`2026 → 1994`), resumo de 1 linha bilíngue por projeto em `data/projects.js`, bloco de perfil/stack/formação em 15 s e links para `static/favicons/*` |
+
+### 4.2 Contrato de marca (`@voaneves/brand`)
+
+- **Consumo e cascata CSS**: importar `@voaneves/brand` via tarball vendored (`game/vendor/voaneves-brand-1.0.0.tgz`, mesmo padrão de produção do `voaneves/site`) ou pacote npm, respeitando a ordem de camadas:
+  `@layer vn.reset, vn.tokens, vn.base, vn.type, vn.components, vn.utilities, page;`
+  Zero hexadecimais hardcoded nos estilos da página: referenciar exclusivamente custom properties `--vn-*`.
+- **Regra rígida de contraste (validada em CI por `dtcg-contrast`)**:
+  - **Texto sobre Sinal (`#f50000` / `#ff3838`) é SEMPRE Tinta (`#0a0a0a`, CR `4.60`)** — branco ou Creme sobre Sinal ficam abaixo de `4.5:1` (`4.30`) e são proibidos.
+  - Sinal sobre Creme só é permitido para texto grande (`>= 24 px`) ou preenchimentos/bordas (`3.60 >= 3.0`).
+  - Texto vermelho pequeno, links e metadados usam exclusivamente `--vn-signal-ink` (`#b80000` no claro, `5.78`; `#ff5a5a` no escuro, `5.54–6.02`).
+- **Logo, voz e licenciamento**:
+  - Marca **Concept B (Sinal)** com `0.25D` de área de respiro (`>= 24 px` editorial), variante padrão no claro e `-reverse` no escuro, sem sombras, contornos ou recoloração; wordmark **`VOANEVES.`** em JetBrains Mono Bold com ponto final em Sinal (sem `®`/`™`).
+  - Tom editorial direto, concreto e sem superlativos ou exclamações na UI, preservando a linha fixa *"Engenheiro mecânico que virou designer e desenvolvedor."* e respeitando `LICENSES.md` (código MIT, fontes SIL OFL 1.1, marcas e motifs com todos os direitos reservados).
+
+### 4.3 Arquitetura editorial, semântica e padrões web modernos
+
+1. **Skip link e `.vn-navbar` enxuta**:
+   - Primeiro elemento focável: `.vn-skip-link` apontando para `#conteudo`.
+   - Barra limpa com wordmark `VOANEVES.` (e link discreto `./` para o mundo 3D), âncoras curtas (`Trajetória`, `Projetos`, `Contato`), seletor `PT / EN` e alternância compacta de tema em **2 estados** (sistema vs oposto ao tema atualmente renderizado).
+   - **Tema (`light dark` sem FOUC)**: `<meta name="color-scheme" content="light dark">` + mapeamento em CSS com `:root:has(> head > meta[name="color-scheme"][content="dark"])` (e `light`), inline script mínimo em `try/catch` logo após a `<meta>` (autorizado por hash SHA-256 na CSP), sincronização via evento `storage` entre abas e sem apagar o override quando `matchMedia` mudar sozinho.
+2. **Hero editorial + faixa de leitura rápida (15 s para recrutadores)**:
+   - `.vn-eyebrow` (`[ 00 — TIMELINE · TEXTO ]`), `<h1>` em `Fraunces` com ênfase em `<em>` (`font-variation-settings: "WONK" 1; color: var(--vn-signal-ink)`), lead em `Schibsted Grotesk`, **no máximo 1** `.vn-btn--signal` por tela (CTA principal), `.vn-btn--secondary` (`Abrir versão 3D`) e ação discreta `Imprimir / PDF`.
+   - Faixa compacta de resumo (cargo atual, localização, formação principal e stack central) antes da dobra seguinte.
+3. **Linha do tempo de Carreira reversa (`2026 → 1994`)**:
+   - `<ol>` semântico de `<li class="vn-timeline-item">` (papel mais recente com `[data-current]`), `<time datetime>` em `JetBrains Mono` tabular (`--vn-signal-ink`), subtítulo e lista concisa de conquistas; divisória decorativa `motifs/timeline_wave.svg` (`alt=""`, fora de superfícies Sinal).
+4. **Indicador de progresso de leitura em CSS puro**:
+   - Filete `--vn-signal` fixo no topo usando `animation-timeline: scroll()` protegido por `@media (prefers-reduced-motion: no-preference)` e `@supports (animation-timeline: scroll())`, animando apenas `transform: scaleX(...)` na GPU, com `aria-hidden="true"` e sem polyfill JS.
+5. **Ano a ano (`1994–2026`) com divulgação progressiva acessível**:
+   - Acordeão nativo `<details>` + `::details-content` (sem cabeçalhos dentro de `<summary>` para preservar JAWS/TalkBack), chevron único via `::before` com `mask` e `rotate` posicionado antes do texto, conteúdo encontrável via `Ctrl+F` (`content-visibility: hidden` nativo do `<details>`), e abertura animada via `interpolate-size: allow-keywords` + `transition-behavior: allow-discrete` sob `prefers-reduced-motion: no-preference`.
+6. **Projetos em `.vn-work-row` + enriquecimento de `data/projects.js`**:
+   - Grade `1fr auto` separada por `--vn-line` que acende para `--vn-signal` no hover, link único no título expandido via `::after { inset: 0 }` (um único alvo de foco), `.vn-chip` para categoria/stack.
+   - Adicionar `summary: { 'pt-BR', en }` de 1 linha e localizar `attributes` em `sources/data/projects.js`, eliminando `"GitHub · GitHub · Open Source · Portfólio"` em inglês.
+7. **Invariantes de tipografia, layout e acessibilidade**:
+   - Todas as fontes em `rem` / `clamp()` com `max / min <= 2.5` (garantindo zoom de 200% — WCAG 1.4.4); `line-height` sem unidade; `min-block-size` no lugar de `height` fixa em botões/chips/cards (WCAG 1.4.12 Text Spacing); medida de leitura `--vn-layout-measure` (`640px` / `60–65ch`); `overflow-wrap: break-word`; `text-wrap: balance` apenas em títulos sem caixa e `text-wrap: pretty` em parágrafos; anel de foco `2px solid --vn-focus` com `offset: 4px` (anel Tinta sobre Sinal); alvos `>= 44 px`; suporte a `@media (forced-colors: active)`.
+
+### 4.4 Entrega técnica, pré-render, print editorial e portões de CI
+
+- **Pré-renderização em build (`vite.config.js`)**: plugin Vite no `transformIndexHtml` / `closeBundle` injeta no `dist/texto.html` o HTML completo gerado a partir dos mesmos módulos de `sources/data/*.js` (padrão `pt-BR`, zero dependência de JS para ler, imprimir ou indexar). `texto.js` hidrata apenas os controles de idioma (`pt-BR` / `en`) e tema, permanecendo dentro do orçamento `<= 3 kB` gzip.
+- **Favicons, metadados e dados estruturados**: links relativos `./favicons/favicon.svg`, `./favicons/favicon.ico` e `./favicons/apple-touch-icon.png` (zerando o 404 atual), `<link rel="canonical">`, Open Graph e JSON-LD (`Person` + `ProfilePage`).
+- **Folha `@media print` editorial**: evoluir `texto.css:101-118` com `@page { size: A4; margin: 16mm 18mm; }`, `break-inside: avoid` em itens de carreira e projetos, ocultação de navbar/toggles/ondas decorativas, paleta de tinta sobre papel branco e URLs visíveis ao lado dos links externos.
+- **Portões de CI reforçados**:
+  - `e2e/text.spec.js`: além de `axe-core` WCAG 2.2 AA, verificar que as cores computadas de `backgroundColor` e `color` realmente mudam entre `light` (`#f4ead4` / `#0a0a0a`) e `dark` (`#0a0a0a` / `#e8dec5`), testar sem JS habilitado, testar viewports `320px`, `390px` e `1440px`, zoom `200%` e `prefers-reduced-motion: reduce`.
+  - `scripts/check-budget.mjs`: adicionar orçamento para `texto (css)` e validar preload combinando fontes `<= 60 KB`.
+  - Integrar verificação `dtcg-contrast` sobre os pares usados na página e elevar metas em `lighthouserc.cjs` (`accessibility: 1`, `performance/best-practices/seo >= 0.98`).
+
+---
+
+## 5. Onda 2 (P2) — Segurança, supply chain, performance e enxugamento de bundle
 
 | ID | Problema | Evidência | Por que importa | Correção concreta | Esf. |
 |---|---|---|---|---|---|
-| **P2-1** | **Hardening web, privacidade e limpeza/hardening do servidor de sussurros** | Sem meta `Content-Security-Policy` nem `Referrer-Policy` em `index.html`/`texto.html`; Google Fonts (`fonts.googleapis.com`) sem SRI vaza IP/Referer (LGPD/GDPR); `Server.js:27-38` grava `uuid` mesmo com `isStandalone === true`; `<canvas>` sem `role`/`aria-label`, `index.html` sem `<noscript>` e `.game` sem `inert` durante `TimelineIgnition`; latente em `InputFlag.js:131` (`new RegExp` ReDoS), `Server.js:58-62,150` (loop de reconexão a cada 2 s + `decode()` sem `try/catch`) e `Whispers.js:98,298,350,461-479,525` (`scene.children.splice`, `.textContent`, matrizes desatualizadas no sort) | Defesa em profundidade, conformidade de privacidade e eliminação de armadilhas caso o mural volte a ficar ativo | Adicionar `<meta name="referrer" content="strict-origin-when-cross-origin">` e meta CSP em `index.html` (`'wasm-unsafe-eval'`, `worker-src 'self' blob:`, `connect-src 'self' data: blob:`) e CSP estrita em `texto.html` *(limitação do GitHub Pages: `frame-ancestors` e `Permissions-Policy` não funcionam via meta)*; auto-hospedar `Nunito` e `Amatic SC` em `static/fonts/`; só gerar `uuid` quando `!isStandalone`; adicionar `aria-label` no `<canvas>`, `<noscript>` e `inert` na abertura; corrigir `InputFlag`/`Server`/`Whispers` (ou arquivá-los) | M |
+| **P2-1** | **Hardening web, privacidade e limpeza/hardening do servidor de sussurros** | Sem meta `Content-Security-Policy` nem `Referrer-Policy` em `index.html`/`texto.html`; Google Fonts (`fonts.googleapis.com`) sem SRI vaza IP/Referer (LGPD/GDPR); `data/i18n.js:181-187,582-588` usa apenas `rel="noreferrer"` (vs `noopener noreferrer` no restante); `Server.js:27-38` grava `uuid` mesmo com `isStandalone === true`; `<canvas>` sem `role`/`aria-label`, `index.html` sem `<noscript>` e `.game` sem `inert` durante `TimelineIgnition`; latente em `InputFlag.js:131` (`new RegExp` ReDoS), `Server.js:58-62,150` (loop de reconexão a cada 2 s + `decode()` sem `try/catch`) e `Whispers.js:98,298,350,461-479,525` (`scene.children.splice`, `.textContent`, matrizes desatualizadas no sort) | Defesa em profundidade, conformidade de privacidade e eliminação de armadilhas caso o mural volte a ficar ativo | Adicionar `<meta name="referrer" content="strict-origin-when-cross-origin">` e meta CSP em `index.html` (`'wasm-unsafe-eval'`, `worker-src 'self' blob:`, `connect-src 'self' data: blob:`) e CSP estrita em `texto.html` (autorizando por hash SHA-256 o micro-script anti-FOUC se adotado) *(limitação do GitHub Pages: `frame-ancestors` e `Permissions-Policy` não funcionam via meta)*; auto-hospedar `Nunito` e `Amatic SC` em `static/fonts/`; padronizar `rel="noopener noreferrer"` em `data/i18n.js`; só gerar `uuid` quando `!isStandalone`; adicionar `aria-label` no `<canvas>`, `<noscript>` e `inert` na abertura; corrigir `InputFlag`/`Server`/`Whispers` (ou arquivá-los) | M |
 | **P2-2** | **Hardening de CI e supply chain** | `ci.yml`, `deploy.yml` e `auditoria.yml` rodam `npm install -g npm@12.2.3` e `npx --yes @lhci/cli@0.16.1` sem `--ignore-scripts` nem lockfile; `npm audit --omit=dev` ignora `devDependencies` executadas no CI (`vite`, `playwright`, `sharp`, `@gltf-transform/*`); `readme-kit.yml` usa `ubuntu-latest`, sem `timeout-minutes`, sem `concurrency` e sem `persist-credentials: false`; `deploy.yml:87` não cacheia Chromium do Playwright; `pr-title.yml` sem `concurrency`; `codeql-config.yml` não ignora `pode_apagar` | Fecha lacuna de scripts pós-instalação no CI, detecta vulnerabilidades em tooling de build e acelera deploys | Travar `@lhci/cli` em `devDependencies` (via `npm ci --ignore-scripts`); usar `--ignore-scripts` ou remover `npm install -g`; adicionar `npm audit --audit-level=high` completo em `auditoria.yml`; alinhar `readme-kit.yml` às demais workflows, cachear `~/.cache/ms-playwright` em `deploy.yml`, adicionar `concurrency` em `pr-title.yml` e ignorar `pode_apagar` no `codeql-config.yml` | P |
 | **P2-3** | **Performance de CPU, GPU e DOM (subaquático, alocações por frame, draw calls e layout thrash)** | **Subaquático desperdiça superfície**: `Area.js:22-29` mantém áreas visíveis rodando `update()`; `Foliage.js:250` (×4) roda culling + upload de buffer; `Physics.js:247` itera corpos desabilitados e `fixed`; 12 módulos de `World/*` sem guarda `isUnderwater`. **Alocações/frame** (~25–35+/frame): `View.js:629-721` *(item 2.11 incompleto: 3 `Vector3` + 1 objeto/frame)*, `Zones.js:69-70`, `Area.js:143-148`, `Player.js:636,730`, `VisualVehicle.js:1051`, `Ligthing.js:196`, `Tracks.js:236`, `Trails.js:149`, `Tornado.js:234-247`, `PhysicsVehicle.js:294` (`unshift`), `InstancedGroup.js:106`, `PassionParkArea.js:1916-1925`, `SocialArea.js:167`, `Nipple.js:159-166`. **Draw calls/GPU**: 14 águas-vivas = 70 meshes em `MarineLife.js:322-337` (+ leak de `toSafe()`); `DodecahedronGeometry`/`IcosahedronGeometry` recriadas em loop em `UnderwaterWorld.js:419,432`; `Zones.js:39-44` cria previews fora de `#debug`. **DOM thrash**: `Hud.js:375` escreve `compassTrack.style.transform` todo frame; `ParkArcadeHud.js:240-244` anima `left`/`width`; `Map.js:371-376,541-712` registra ~20 listeners `i18n` que disparam `layoutLabels()` em cascata com `getBoundingClientRect()` dentro de loop O(n²). **Qualidade**: `Grass.js`/`KelpForest.js` ignoram `quality.events` e `Rendering.js:82` lê `_nMips` privado só na inicialização | Menos engasgos de GC em sessões longas e dispositivos móveis, menos GPU/CPU desperdiçada debaixo d'água e troca de idioma/abertura de mapa instantâneas | Early-return `isUnderwater` em `Area.js`, `Foliage.js` e módulos de superfície; pular `!body.isEnabled()` e `fixed` em `Physics.js`; reutilizar vetores/matrizes pré-alocados e ring buffer em `PhysicsVehicle`; instanciar águas-vivas (70 → 2 draw calls) e compartilhar geometrias em `UnderwaterWorld`; restringir `zone.preview` ao `#debug`; dirty-check na bússola, compositor `transform` no gauge, 1 único listener `i18n` + layout geométrico no `Map.js`; adaptar `Grass`/`KelpForest`/`bloomPass` à mudança de qualidade | G |
 | **P2-4** | **Enxugamento de bundle (~2 MB), assets mortos e código morto** | `Game.js:218-219,245` baixa/parseia `playgroundVisual`, `playgroundPhysical` e `jukeboxMusicNotes` sem uso; `Game.js:238` carrega `whisperFlame.png` em modo standalone; `dist/assets/` envia `KTX2Loader` + `basis_transcoder` (644 KB) sem uso, decoders Draco duplicados (1,31 MB) e `#inspector` (173 KB, além de `cheapDOFPass.repeats` até 100 no `#debug`); `dist/ui/flags/` (259 arquivos, 111 KB) embarcado sem mural; 4 arquivos JS inalcançáveis (`PersonalProps.js` 716L, `Monitoring.js`, `PortalSlabsGeometry.js`, `ObservableMap.js`), métodos mortos em `World.js:101-256`, botão `behindTheScene` residual em `index.html:337`, deps ociosas (`stats-gl`, `@vitejs/plugin-basic-ssl`); 4 arquivos (`Flowers.js`, `Foliage.js`, `HeavenlySky.js`, `MarineLife.js`) ainda importam `BufferGeometryUtils.js` puxando `three` duplicado | Reduz tamanho do `dist/`, elimina requisições inúteis no boot, evita duplicar `three` + `three/webgpu` e remove código enganoso | Remover 3 assets órfãos e condicionar `whisperFlame` a `!isStandalone`; podar `KTX2`/`basis`, `ui/flags/` e `whispers/` via build flags/prune; investigar e dedupar Draco; restringir `#inspector` a `import.meta.env.DEV` e limitar `cheapDOFPass.repeats <= 12`; remover arquivos/métodos/botão/deps mortos; extrair `utilities/geometry.js` substituindo `BufferGeometryUtils` | M |
@@ -111,21 +171,21 @@ Esforço estimado por item: **P** (horas), **M** (1 dia), **G** (vários dias).
 
 ---
 
-## 5. Onda 3 (P3) — Engenharia, testes, refatoração e polimento visual
+## 6. Onda 3 (P3) — Engenharia, testes, refatoração e polimento visual
 
 | ID | Frente | Detalhes e evidência | Esf. |
 |---|---|---|---|
-| **P3-1** | **Linting, typecheck incremental e cobertura de testes** | Adicionar ESLint flat config (`no-unused-vars`, `no-mixed-operators`, `no-undef`) + `jsconfig.json` (`checkJs` gradual) no `ci.yml`. Ampliar `node --test`: paridade de chaves/placeholders em `data/i18n.js`, `Events.js` (`off` dentro de `trigger`), `storage.js`, `lang.js`, `maths.js`, `underwaterLayout.js`, `ResourcesLoader.js`, `Cycles.js` (`Date.now() < 0`). Ampliar Playwright E2E: mergulho/retorno subaquático + spam de `M`/`Esc`, troca de idioma no 3D, navegação só por teclado sem focus trap, `prefers-reduced-motion` e jogo em `390×844` | M |
+| **P3-1** | **Linting, typecheck incremental e cobertura de testes** | Adicionar `oxlint` (`oxlint --deny-warnings`, já adotado em `voaneves/site`) ou ESLint flat config (`no-unused-vars`, `no-mixed-operators`, `no-undef`) + `jsconfig.json` (`checkJs` gradual) no `ci.yml`. Ampliar `node --test`: paridade de chaves/placeholders em `data/i18n.js`, `Events.js` (`off` dentro de `trigger`), `storage.js`, `lang.js`, `maths.js`, `underwaterLayout.js`, `ResourcesLoader.js`, `Cycles.js` (`Date.now() < 0`). Ampliar Playwright E2E: mergulho/retorno subaquático + spam de `M`/`Esc`, troca de idioma no 3D, navegação só por teclado sem focus trap, `prefers-reduced-motion` e jogo em `390×844` | M |
 | **P3-2** | **Refatoração arquitetural e higiene de código** | Fatiar god classes (`PassionParkArea.js` 2.454L → 5 minijogos + coordenador; `VisualVehicle.js` 1.091L → `SubmarineKit` + `CargoTrophies`; `UnderwaterWorld.js` 1.192L → `SlalomCourse` + `Biomes`); reduzir `Game.getInstance()` gradualmente; centralizar `SEABED_DUNES`/`PLAZA_CLEAR`, leitor de troféus, `clamp` e constantes `STATE_*`/`terrain.size`; separar `game/scripts/` em `ci/` vs `assets/` e arquivar patches pontuais; renomear `Ligthing.js` → `Lighting.js`, corrigir typos (`sanatize`, `is-valide`, `emissiveOuput`, `upwarddDot`, `osciliation`, `setAmbiants`, `mecanism`, `prorgess`), linha duplicada `VisualVehicle.js:851-852`, imports mortos, alinhar licença `MIT` e `npm run check` na raiz, padronizar idioma de comentários | G |
 | **P3-3** | **Polimento visual e micro-UX** | **Toasts**: +12–16 px de margem abaixo da bússola (`V-13`). **Pontes de madeira**: estabilizar pranchas/juntas que soltam ou atravessam o guarda-corpo (`V-14`). **Carreira 3D**: aumentar espaçamento vertical dos marcos flutuantes e dar fundo sutil aos subtítulos (`V-15`). **Abertura**: melhorar contraste do aviso de pular, aumentar vinheta inferior e suavizar opacidade do facho sobre placas de ano (`V-16`). **Agro / HUD**: esconder `TURBO HARVEST ↵` durante a contagem e adicionar tooltip/ícone nos 5 losangos de troféu (`V-17`). **Oficina**: ampliar raio do tapete ou alinhar spawn dentro dele, e dar leve emissivo à lousa noturna (`V-18`). **Micro-polimento (`V-19`)**: `"BEHIND THE SCENES"`, `"LIGHT SHOW"`, `"LEFT CTRL"`; `aria-label` nos botões de Áudio e nas 6 amostras de pintura; corrigir tooltips de Opções sobrepondo a linha de baixo; investigar contador `"6 / 6 chapters read"` inflado na abertura + micro-scroll no Home; uniformizar posição do botão `X` entre Mapa e Contato; suavizar bordas duras dos god rays subaquáticos; restringir folhas de outono à ilha para não flutuarem sobre mar aberto | M |
 
 ---
 
-## 6. Deriva de documentação a sincronizar
+## 7. Deriva de documentação a sincronizar
 
 Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](plan-improvement.md) junto às entregas:
 
-1. [`01-Arquitetura.md:13`](01-Arquitetura.md#L13): cita `~40 mil linhas` em `Game/` — o total real é **37.802 linhas** em `sources/` (`~35,9 mil` em `Game/`).
+1. [`01-Arquitetura.md:13`](01-Arquitetura.md#L13): cita `~40 mil linhas` em `Game/` — o total real é **37.755 linhas** em `sources/` (`35.765` em `sources/Game/`).
 2. [`01-Arquitetura.md:29-32`](01-Arquitetura.md#L29-L32): ordem de boot omite `Loading` (`Game.js:149`), `Quality.setAdaptive()` (`Game.js:159`) e `this.world.step(1)` (`Game.js:281`).
 3. [`01-Arquitetura.md:41`](01-Arquitetura.md#L41): cita `"55 assinaturas de tick"` — há **58** call sites estáticos e **65–66** callbacks ativos em regime.
 4. [`01-Arquitetura.md:72`](01-Arquitetura.md#L72): afirma que alguns dos 6 acessos diretos a `localStorage` não têm `try/catch` — todos os 6 têm; porém `Menu.js:339` também acessa direto e `Reveal.js`/`TimelineIgnition.js` usam `storage.js`.
@@ -135,9 +195,9 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](pla
 
 ---
 
-## 7. Pendências herdadas de [`plan-improvement.md`](plan-improvement.md) & checklist visual pendente
+## 8. Pendências herdadas de [`plan-improvement.md`](plan-improvement.md) & checklist visual pendente
 
-### 7.1 Itens não concluídos do plano de 2026-12-01
+### 8.1 Itens não concluídos do plano de 2026-12-01
 
 - **2.1 / 8.3**: reduzir triângulos em terra para `< 250 mil` (estacionou em `265–325 mil`; pré-requisito para **7.3**, terreno `256 m`).
 - **2.5**: reduzir draw calls em terra (`~206` vs orçamento `180`, via atlas/instanciação em `areas.glb`).
@@ -148,7 +208,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](pla
 - **5.6 / 5.8**: vida ambiente em terra (pássaros, poeira ao frear) e refinamento de rochas/corais/submarino.
 - **G6**: playtest completo em Desktop (WebGPU e WebGL2) e Mobile com Lighthouse.
 
-### 7.2 Cenários de runtime ainda não testados na auditoria de 2026-12-10
+### 8.2 Cenários de runtime ainda não testados na auditoria de 2026-12-10
 
 - Mobile portrait `390×844` **dentro do jogo** (joystick touch Nipple, overlap do HUD, Mapa e Menu pós-clique).
 - Landscape mobile (`844×390`) e ultrawide (`2560×1080`).
@@ -158,7 +218,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](pla
 
 ---
 
-## 8. Verificado OK (não reabrir)
+## 9. Verificado OK (não reabrir)
 
 - **Paridade `data/i18n.js`**: `370/370` chaves idênticas entre `pt-BR` e `en`, 0 strings vazias, 0 mismatches de `{placeholder}`, 0 chaves ausentes em chamadas `t()`/`data-i18n*`.
 - **Segurança XSS em produção**: todos os `innerHTML` vêm de módulos estáticos internos (`TimelineRoad.js:233` escapa `<` e `&`; `Bubble.js:253` desenha em `<canvas>` via `fillText`), zero `eval`/`new Function`/`document.write`/`postMessage`.
@@ -170,7 +230,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](pla
 
 ---
 
-## 9. Critérios de aceite e comandos de verificação
+## 10. Critérios de aceite e comandos de verificação
 
 Ao concluir cada onda, rodar a partir de `game/`:
 
@@ -188,6 +248,6 @@ npm audit --audit-level=high
 Critérios mínimos de liberação para o plano completo:
 
 1. **Onda 0**: 0 armadilhas de foco no teclado, 0 vazamentos para elementos ocultos, WebGL/WebGPU context loss recuperável ou com saída para `texto.html`, `20×900` e `0` px sem OOM/`NaN`, nenhuma corrida de estado em `Overlay`/`Menu`/`Modals`, "Rever a abertura" funcionando e todos os teleportes/respawns caindo livres em piso plano.
-2. **Onda 1**: Mapa sem colisões de rótulos, Pin `Formação` resolvido, 0 vazamentos PT/EN em HUD/Minijogos/`texto.html`/leitores de tela, pinça e gamepad desconectado sem `NaN`/trava, 0 404 em `texto.html`.
+2. **Onda 1**: Mapa sem colisões de rótulos, Pin `Formação` resolvido, 0 vazamentos PT/EN em HUD/Minijogos/`texto.html`/leitores de tela, pinça e gamepad desconectado sem `NaN`/trava; e na frente `@voaneves/brand` de `texto.html`: light/dark reais com tokens `--vn-*`, pré-renderizado sem JS, 0 violações `dtcg-contrast` e `axe-core` em `320px`/`390px`/`1440px`, Lighthouse >= 0.98/1.00, `@media print` editorial e 0 erros 404.
 3. **Onda 2**: Meta CSP + `Referrer-Policy` ativos sem violações no console, fontes auto-hospedadas, redução mensurável do `dist/` (chunks KTX2/Draco/flags/assets mortos), 0 alocações por frame nos loops quentes do `View`/`Player`/`Zones`/`Area`, módulos de superfície pausados no subaquático e `hacker` não bloqueando 100% das pinturas.
 4. **Onda 3**: ESLint + `jsconfig` passando no CI, suíte unitária e E2E cobrindo os fluxos críticos e polimento visual validado nos 3 viewports (`1440×900`, `390×844`, `844×390`).
