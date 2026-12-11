@@ -138,6 +138,8 @@ export class Game
 
     showContextLostOverlay()
     {
+        this.modals?.close?.()
+        this.menu?.close?.()
         const isPt = (this.i18n?.lang || document.documentElement.lang || 'pt-BR').startsWith('pt')
         this.renderRecoveryOverlay({
             className: 'js-context-lost-fallback',

@@ -11,7 +11,11 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true })
     .flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : [ join(dir, entry.name) ])
 
 const CHUNKS = [
-    { name: 'index (js)', pattern: /^index-.*\.js$/, maxKB: 255 },
+    { name: 'index (js)', pattern: /^index-.*\.js$/, maxKB: 5 },
+    { name: 'Game (js)', pattern: /^Game-.*\.js$/, maxKB: 250 },
+    { name: 'PassionParkArea (js)', pattern: /^PassionParkArea-.*\.js$/, maxKB: 25 },
+    { name: 'UnderwaterWorld (js)', pattern: /^UnderwaterWorld-.*\.js$/, maxKB: 18 },
+    { name: 'lang (js)', pattern: /^lang-.*\.js$/, maxKB: 18 },
     { name: 'index (css)', pattern: /^index-.*\.css$/, maxKB: 22 },
     { name: 'three.webgpu', pattern: /^three\.webgpu-.*\.js$/, maxKB: 220 },
     { name: 'three.core', pattern: /^three\.core-.*\.js$/, maxKB: 112 },

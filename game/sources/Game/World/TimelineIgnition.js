@@ -110,13 +110,12 @@ export class TimelineIgnition
             if(event.repeat || event.ctrlKey || event.metaKey || event.altKey || /^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
                 return
 
-            if(event.key === 'Escape')
+            if(performance.now() >= skippableAt)
             {
                 event.preventDefault()
                 event.stopImmediatePropagation()
+                skip()
             }
-
-            skip()
         }
         this.skipPointer = skip
         window.addEventListener('keydown', this.skipKey, true)
@@ -227,8 +226,6 @@ export class TimelineIgnition
         const { element } = this.overlay
         element.classList.remove('is-visible')
         document.documentElement.classList.remove('is-ignition')
-        if(this.game.loading?.done !== false)
-            this.game.domElement?.removeAttribute('inert')
         gsap.delayedCall(0.6, () => element.remove())
 
         // O céu volta à hora do jogo junto com a câmera
@@ -255,10 +252,18 @@ export class TimelineIgnition
         fireworks.calls.forEach(call => call.kill())
         gsap.delayedCall(3.5, () => fireworks.dispose())
 
-        this.game.inputs.filters.clear()
-        this.game.inputs.filters.add('wandering')
-        if(this.game.player.state === Player.STATE_LOCKED)
-            this.game.player.state = Player.STATE_DEFAULT
+        // Evitar que o mesmo gesto (pointerdown/keydown) clique um botao do HUD ou dispare acao logo no frame do pulo
+        requestAnimationFrame(() =>
+        {
+            if(this.active)
+                return
+            if(this.game.loading?.done !== false)
+                this.game.domElement?.removeAttribute('inert')
+            this.game.inputs.filters.clear()
+            this.game.inputs.filters.add('wandering')
+            if(this.game.player.state === Player.STATE_LOCKED)
+                this.game.player.state = Player.STATE_DEFAULT
+        })
 
         // Mergulho de volta ao rover
         const focus = this.game.view.focusPoint

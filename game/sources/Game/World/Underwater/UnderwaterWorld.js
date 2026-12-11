@@ -406,8 +406,32 @@ export class UnderwaterWorld
             ...CORAL_GARDEN
         ]
 
-        const stalkGeo = new THREE.CylinderGeometry(0.28, 0.42, 1.8, 7)
-        const capGeo = new THREE.DodecahedronGeometry(0.7, 0)
+        const sculptGeometry = (geometry, amp = 0.16, ySquash = 1, seed = 0) =>
+        {
+            const pos = geometry.attributes.position
+            for(let v = 0; v < pos.count; v++)
+            {
+                const x = pos.getX(v)
+                const y = pos.getY(v)
+                const z = pos.getZ(v)
+                const n = Math.sin(x * 2.1 + seed) * Math.cos(z * 1.9 - y * 1.4 + seed * 0.5)
+                const factor = 1 + n * amp
+                pos.setXYZ(v, x * factor, y * ySquash * (1 + n * amp * 0.6), z * factor)
+            }
+            pos.needsUpdate = true
+            geometry.computeVertexNormals()
+            return geometry
+        }
+
+        const rockGeos = [
+            sculptGeometry(new THREE.DodecahedronGeometry(1.85, 1), 0.18, 0.78, 0.4),
+            sculptGeometry(new THREE.DodecahedronGeometry(1.75, 1), 0.22, 0.72, 2.3),
+        ]
+        const brainGeo = sculptGeometry(new THREE.IcosahedronGeometry(1.05, 1), 0.14, 0.78, 1.1)
+        const fanGeo = new THREE.CylinderGeometry(0.92, 0.22, 0.08, 7, 1)
+        fanGeo.rotateX(Math.PI * 0.5)
+        const stalkGeo = new THREE.CylinderGeometry(0.24, 0.42, 1.85, 7)
+        const capGeo = sculptGeometry(new THREE.DodecahedronGeometry(0.68, 0), 0.14, 0.85, 0.9)
         const discGeo = new THREE.CylinderGeometry(1.35, 0.65, 0.28, 10)
 
         for(let i = 0; i < clusters.length; i++)
@@ -416,23 +440,38 @@ export class UnderwaterWorld
             const yBase = UnderwaterWorld.sampleSeabedHeight(cx, cz)
             const mat = coralMats[i % coralMats.length]
 
-            const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.85, 0), rockMat)
-            rock.scale.set(1.2, 0.82, 1.1)
-            rock.position.set(cx, yBase + 0.5, cz)
+            const rock = new THREE.Mesh(rockGeos[i % rockGeos.length], rockMat)
+            rock.scale.set(1.22, 0.88, 1.12)
+            rock.rotation.y = i * 1.37
+            rock.position.set(cx, yBase + 0.48, cz)
             rock.castShadow = true
             rock.receiveShadow = true
             this.group.add(rock)
 
-            // Colisor solido de cilindro cobrindo toda a altura do recife de coral
-            this.addSolidCylinder(cx, cz, 2.0, yBase - 1, yBase + 3.4)
+            const rockSupport = new THREE.Mesh(rockGeos[(i + 1) % rockGeos.length], rockMat)
+            const supportAng = i * 2.1
+            rockSupport.scale.set(0.55, 0.48, 0.52)
+            rockSupport.rotation.y = supportAng
+            rockSupport.position.set(cx + Math.cos(supportAng) * 1.35, yBase + 0.22, cz + Math.sin(supportAng) * 1.35)
+            rockSupport.receiveShadow = true
+            this.group.add(rockSupport)
+
+            // Colisor solido de cilindro cobrindo toda a altura do recife de coral e rocha de apoio
+            this.addSolidCylinder(cx, cz, 2.45, yBase - 1, yBase + 3.4)
 
             if(i % 3 === 0)
             {
-                // Coral-cerebro + galhos
-                const brain = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), mat)
-                brain.scale.set(1.1, 0.78, 1.0)
+                // Coral-cerebro + leques laterais
+                const brain = new THREE.Mesh(brainGeo, mat)
+                brain.scale.set(1.12, 0.92, 1.02)
+                brain.rotation.y = i * 0.9
                 brain.position.set(cx, yBase + 1.55, cz)
                 this.group.add(brain)
+
+                const fan = new THREE.Mesh(fanGeo, coralMats[(i + 2) % coralMats.length])
+                fan.position.set(cx - Math.sin(supportAng) * 1.15, yBase + 1.3, cz + Math.cos(supportAng) * 1.15)
+                fan.rotation.y = supportAng + 0.4
+                this.group.add(fan)
             }
             else if(i % 3 === 1)
             {
@@ -460,6 +499,7 @@ export class UnderwaterWorld
                     this.group.add(stalk)
 
                     const cap = new THREE.Mesh(capGeo, mat)
+                    cap.rotation.y = ang
                     cap.position.set(sx, sy + 1.9, sz)
                     this.group.add(cap)
                 }

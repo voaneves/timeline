@@ -1,5 +1,5 @@
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
-const BACKGROUND_EXEMPT = [ '.js-menu', '.js-modals', '.js-notifications' ]
+const BACKGROUND_EXEMPT = [ '.js-menu', '.js-modals', '.js-notifications', '.js-context-lost-fallback', '.js-fatal-fallback' ]
 
 /**
  * Returns visible, non-inert focusable descendants within a dialog/overlay container.
@@ -60,6 +60,14 @@ export function syncGameBackgroundInert(game)
             continue
 
         child.inert = anyOverlayActive
+    }
+
+    for(const hud of document.querySelectorAll('.park-arcade-hud, .park-result-card'))
+    {
+        if(anyOverlayActive)
+            hud.inert = true
+        else
+            hud.inert = !hud.classList.contains('is-active')
     }
 }
 

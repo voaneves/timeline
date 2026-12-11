@@ -4,7 +4,6 @@ import { LandingArea } from './LandingArea.js'
 import { ProjectsArea } from './ProjectsArea.js'
 import { CareerArea } from './CareerArea.js'
 import { SocialArea } from './SocialArea.js'
-import { PassionParkArea } from './PassionParkArea.js'
 import { AchievementsArea } from './AchievementsArea.js'
 import { TimeMachineArea } from './TimeMachineArea.js'
 
@@ -13,12 +12,14 @@ export class Areas
     constructor()
     {
         this.game = Game.getInstance()
+        this.circuit = null
+        this.circuitModel = null
+        this.circuitPromise = null
 
         const list = [
             [ 'achievements', AchievementsArea ],
             [ 'altar', AltarArea ],
             [ 'career', CareerArea ],
-            [ 'circuit', PassionParkArea ],
             [ 'landing', LandingArea ],
             [ 'projects', ProjectsArea ],
             [ 'social', SocialArea ],
@@ -29,12 +30,52 @@ export class Areas
         
         for(const child of model)
         {
+            if(child.name.startsWith('circuit'))
+            {
+                this.circuitModel = child
+                continue
+            }
+
             for(const [ name, AreaClass ] of list)
             {
                 if(child.name.startsWith(name))
                     this[name] = new AreaClass(child)
             }
         }
+    }
+
+    async ensureCircuit()
+    {
+        if(this.circuit || !this.circuitModel)
+            return this.circuit
+
+        if(!this.circuitPromise)
+        {
+            this.circuitPromise = import('./PassionParkArea.js').then(({ PassionParkArea }) =>
+            {
+                if(!this.circuit)
+                {
+                    const bodiesBefore = this.game.physics?.physicals?.length ?? 0
+                    this.circuit = new PassionParkArea(this.circuitModel)
+                    if(this.game.worldManager?.isUnderwater)
+                    {
+                        const lateBodies = (this.game.physics?.physicals ?? []).slice(bodiesBefore).map((p) => p.body)
+                        this.game.worldManager.registerLateSurfaceObjects(
+                            [ this.circuit.parkGroup, this.circuit.fxGroup ],
+                            lateBodies
+                        )
+                    }
+                }
+                return this.circuit
+            }).catch((error) =>
+            {
+                this.circuitPromise = null
+                throw error
+            })
+        }
+
+        return this.circuitPromise
+    }
 
         // // Test how many areas are visible
         // this.game.ticker.events.on('tick', () =>
@@ -67,5 +108,4 @@ export class Areas
 
         //     console.log(i)
         // }, 6)
-    }
 }

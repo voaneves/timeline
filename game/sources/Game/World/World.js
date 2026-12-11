@@ -23,6 +23,8 @@ import { ExplosiveCrates } from './ExplosiveCrates.js'
 import { RainLines } from './RainLines.js'
 import { Confetti } from './Confetti.js'
 import { Butterflies } from './Butterflies.js'
+import { Birds } from './Birds.js'
+import { BrakeDust } from './BrakeDust.js'
 import { Intro } from './Intro.js'
 import { PoleLights } from './PoleLights.js'
 import { Lanterns } from './Lanterns.js'
@@ -33,13 +35,14 @@ import { StuntPark } from './StuntPark.js'
 import { TimelineRoad } from './TimelineRoad.js'
 import { HeavenlySky } from './HeavenlySky.js'
 import { OceanPassage } from './OceanPassage.js'
-import { UnderwaterWorld } from './Underwater/UnderwaterWorld.js'
 
 export class World
 {
     constructor()
     {
         this.game = Game.getInstance()
+        this.underwaterWorld = null
+        this.underwaterWorldPromise = null
 
         this.step(0)
 
@@ -77,6 +80,8 @@ export class World
             this.cherryTrees = new Trees('Cherry Tree', this.game.resources.cherryTreesVisualModel.scene, this.game.resources.cherryTreesReferencesModel.scene.children, '#ff6f91', '#ffb3c6')
             this.flowers = new Flowers()
             this.butterflies = new Butterflies()
+            this.birds = new Birds()
+            this.brakeDust = new BrakeDust()
             this.bricks = new Bricks()
             this.fences = new Fences()
             this.benches = new Benches()
@@ -89,13 +94,38 @@ export class World
             this.timelineRoad = new TimelineRoad()
             this.heavenlySky = new HeavenlySky(this.areas.altar?.position)
             this.oceanPassage = new OceanPassage()
-            this.underwaterWorld = new UnderwaterWorld()
         }
         else if(step === 2)
         {
+            this.areas?.ensureCircuit?.()?.catch?.((error) =>
+            {
+                console.error('Failed to preload PassionParkArea:', error)
+            })
             if(!this.game.server.isStandalone)
                 this.whispers = new Whispers()
         }
+    }
+
+    async ensureUnderwaterWorld()
+    {
+        if(this.underwaterWorld)
+            return this.underwaterWorld
+
+        if(!this.underwaterWorldPromise)
+        {
+            this.underwaterWorldPromise = import('./Underwater/UnderwaterWorld.js').then(({ UnderwaterWorld }) =>
+            {
+                if(!this.underwaterWorld)
+                    this.underwaterWorld = new UnderwaterWorld()
+                return this.underwaterWorld
+            }).catch((error) =>
+            {
+                this.underwaterWorldPromise = null
+                throw error
+            })
+        }
+
+        return this.underwaterWorldPromise
     }
 
     setPhysicalFloor()

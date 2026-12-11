@@ -380,22 +380,41 @@ export class VisualVehicle
         this.submarineKit.group.add(leftEye, rightEye, smile)
         this.submarineKit.eyes = { leftEye, rightEye, smile }
 
-        // Torre de comando superior (sail), lemes de profundidade e periscopio
-        const sail = addSolid(new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 0.44), hullMat))
-        sail.position.set(0.10, 0.90, 0)
+        // Aneis estruturais de latao no casco e hidroplanos frontais
+        for(const rx of [ -0.52, 0.56 ])
+        {
+            const hullRib = addSolid(new THREE.Mesh(new THREE.TorusGeometry(0.695, 0.032, 8, 24), brassMat))
+            hullRib.rotation.y = Math.PI * 0.5
+            hullRib.position.set(rx, 0.10, 0)
+        }
+        const bowPlanes = addSolid(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.045, 1.62), trimMat))
+        bowPlanes.position.set(0.86, 0.02, 0)
 
-        const hatchRing = addSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 14), ivoryMat))
-        hatchRing.position.set(0.04, 1.18, 0)
+        // Torre de comando hidrodinamica (sail arredondado + colarinho + lemes + periscopio)
+        const sailCollar = addSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.08, 14), brassMat))
+        sailCollar.scale.set(1.78, 1, 0.75)
+        sailCollar.position.set(0.10, 0.78, 0)
 
-        const divePlanes = addSolid(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 1.38), trimMat))
-        divePlanes.position.set(0.16, 0.92, 0)
+        const sail = addSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 0.54, 14), hullMat))
+        sail.scale.set(1.75, 1, 0.72)
+        sail.position.set(0.10, 0.94, 0)
+
+        const sailFairing = addSolid(new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), hullMat))
+        sailFairing.scale.set(1.75, 0.42, 0.72)
+        sailFairing.position.set(0.10, 1.20, 0)
+
+        const hatchRing = addSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.08, 14), ivoryMat))
+        hatchRing.position.set(0.02, 1.28, 0)
+
+        const divePlanes = addSolid(new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.06, 1.38), trimMat))
+        divePlanes.position.set(0.16, 0.96, 0)
 
         const periscopeMast = addSolid(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.36, 10), brassMat))
-        periscopeMast.position.set(0.28, 1.32, 0)
+        periscopeMast.position.set(0.26, 1.40, 0)
         const periscopeHead = addSolid(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.09), brassMat))
-        periscopeHead.position.set(0.35, 1.48, 0)
+        periscopeHead.position.set(0.33, 1.56, 0)
         const periscopeLens = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.07), portGlowMat)
-        periscopeLens.position.set(0.45, 1.48, 0)
+        periscopeLens.position.set(0.43, 1.56, 0)
         this.submarineKit.group.add(periscopeLens)
 
         // Estabilizadores cruciformes de popa e helice central de latao (4 pas)

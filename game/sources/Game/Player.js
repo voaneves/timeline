@@ -527,6 +527,17 @@ export class Player
         if(this.game.worldManager?.transitioning)
             return
 
+        this.dieDelay?.kill()
+        this.dieDelay = null
+
+        const onInterrupt = () =>
+        {
+            this.isRespawning = false
+            this.respawnTimeout?.kill()
+            if(this.state === Player.STATE_LOCKED && !this.game.worldManager?.transitioning)
+                this.state = Player.STATE_DEFAULT
+        }
+
         if(respawnName && respawnName !== 'circuit')
         {
             const park = this.game.world?.areas?.circuit
@@ -555,7 +566,7 @@ export class Player
                 this.game.view.focusPoint.isTracking = true
                 this.state = Player.STATE_DEFAULT
                 this.game.overlay.hide()
-            })
+            }, { onInterrupt })
             return
         }
 
@@ -577,7 +588,7 @@ export class Player
             
             this.state = Player.STATE_DEFAULT
             this.game.overlay.hide()
-        })
+        }, { onInterrupt })
     }
 
     // Outro overlay pode engolir o callback do respawn: a marca não pode ficar presa
@@ -590,15 +601,29 @@ export class Player
 
     die()
     {
+        if(this.game.worldManager?.transitioning)
+            return
+
         this.state = Player.STATE_LOCKED
-        
-        gsap.delayedCall(2, () =>
+        this.dieDelay?.kill()
+
+        const scheduleRespawn = (delay = 2) =>
         {
-            this.respawn(null, () =>
+            this.dieDelay = gsap.delayedCall(delay, () =>
             {
-                this.state = Player.STATE_DEFAULT
+                if(this.game.worldManager?.transitioning)
+                {
+                    scheduleRespawn(0.5)
+                    return
+                }
+                this.dieDelay = null
+                this.respawn(null, () =>
+                {
+                    this.state = Player.STATE_DEFAULT
+                })
             })
-        })
+        }
+        scheduleRespawn(2)
     }
 
     honk()

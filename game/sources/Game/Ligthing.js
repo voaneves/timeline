@@ -46,8 +46,6 @@ export class Lighting
             this.shadowRadius = this.game.quality.level === 0 ? 3 : 2
             this.light.shadow.radius = this.shadowRadius
             this.light.shadow.mapSize.set(this.mapSize, this.mapSize)
-            this.light.shadow.map?.dispose()
-            this.light.shadow.map = null
             this.light.shadow.needsUpdate = true
         })
 

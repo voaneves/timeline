@@ -96,10 +96,9 @@ export class Rendering
 
     handleContextRestored()
     {
-        this.contextLost = false
-        this.consecutiveRenderErrors = 0
-        this.game.hideContextLostOverlay?.()
-        this.renderer?.setAnimationLoop((elapsedTime) => { this.game.ticker.update(elapsedTime) })
+        // Three.js WebGLBackend nao reconstroi buffers/VAOs/shaders apos perda de contexto:
+        // manter o card de recuperacao visivel para o visitante recarregar ou ir para ./texto.html
+        this.game.showContextLostOverlay?.({ reason: 'webglcontextrestored' })
     }
 
     setPostprocessing()

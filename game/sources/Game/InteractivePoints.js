@@ -567,20 +567,26 @@ export class InteractivePoints
         if(state === InteractivePoints.STATE_CONCEALED)
         {
             // Points not revealed yet => Force hidden and wait
-            if(!this.revealed)
+            if(!this.revealed || this.temporaryHidden)
             {
                 item.state = InteractivePoints.STATE_HIDDEN
                 item.showAfterReveal = true
+                if(this.temporaryHidden)
+                    item.recoveryState = state
             }
 
             // Points already revealed => Activate
             else
             {
                 item.state = state
-                item.intersect.active = false
+                const activeRealm = this.game.worldManager?.activeRealm ?? 'surface'
+                const isActiveRealm = item.realm === activeRealm
+                group.visible = isActiveRealm
+                item.intersect.active = isActiveRealm
                 diamond.visible = true
                 // key.visible = true
                 threshold.value = 0.25
+                this.needsTest = true
             }
         }
 
@@ -681,6 +687,7 @@ export class InteractivePoints
 
     recover()
     {
+        this.revealed = true
         this.temporaryHidden = false
 
         for(const item of this.items)
@@ -697,8 +704,8 @@ export class InteractivePoints
             const active = item.realm === realm
             if(item.group)
                 item.group.visible = active
-            if(!active && item.intersect)
-                item.intersect.active = false
+            if(item.intersect)
+                item.intersect.active = active && item.state !== InteractivePoints.STATE_HIDDEN
         }
         this.needsTest = true
     }

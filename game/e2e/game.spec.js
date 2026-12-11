@@ -156,3 +156,92 @@ test('falha de asset: exibe card de recuperacao com link para texto.html', async
     await expect(fallback.locator('a[href="./texto.html"]')).toBeVisible()
     expect(logs.some((line) => line.includes('areas/areas'))).toBe(true)
 })
+
+test('subaquatico sob demanda: mergulha pelo mapa e volta a superficie', async ({ page }) =>
+{
+    const problems = monitor(page)
+    const uwResponses = []
+    page.on('response', (res) =>
+    {
+        if(res.url().includes('UnderwaterWorld'))
+            uwResponses.push(res.url())
+    })
+
+    await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+    await page.goto('./')
+
+    await page.locator('.js-loading-start').click()
+    await expect(page.locator('.js-loading')).toHaveCount(0)
+    expect(uwResponses).toEqual([])
+
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+
+    await page.locator('.js-map-container .location.is-underwater-pin:visible').first().click()
+    await expect(mapModal).toBeHidden()
+    await expect(page.locator('html')).toHaveClass(/is-underwater/)
+    expect(uwResponses.length).toBeGreaterThan(0)
+    await expect(page.locator('.js-underwater-hud')).toBeVisible()
+
+    // Aguardar fim do fade antes de retornar à superfície
+    const surfaceBtn = page.locator('.js-surface-trigger')
+    await expect(surfaceBtn).toBeVisible()
+    await expect(async () =>
+    {
+        await surfaceBtn.click()
+        await expect(page.locator('html')).not.toHaveClass(/is-underwater/, { timeout: 8_000 })
+    }).toPass()
+
+    expect(problems).toEqual([])
+})
+
+test('mobile portrait 390x844 (G6): carrega, entra pelo convite e abre mapa/menu sem erros', async ({ browser }) =>
+{
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        locale: 'pt-BR',
+    })
+    const page = await context.newPage()
+    const problems = monitor(page)
+
+    try
+    {
+        await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+        await page.goto('./')
+
+        const start = page.locator('.js-loading-start')
+        await expect(start).toBeVisible()
+        await start.tap()
+        await expect(page.locator('.js-loading')).toHaveCount(0)
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        expect(overflow).toBeLessThanOrEqual(1)
+
+        const zoneBtn = page.locator('.js-zone-hud')
+        await expect(zoneBtn).toBeVisible()
+        await zoneBtn.tap()
+
+        const mapModal = page.locator('.js-modal[data-name="map"]')
+        await expect(mapModal).toBeVisible()
+        await mapModal.locator('.js-close').tap()
+        await expect(mapModal).toBeHidden()
+
+        const menuBtn = page.locator('.js-menu-trigger')
+        await expect(menuBtn).toBeVisible()
+        await menuBtn.tap()
+
+        const menu = page.locator('.js-menu')
+        await expect(menu).toBeVisible()
+        await menu.locator('.js-close').tap()
+        await expect(menu).toBeHidden()
+
+        expect(problems).toEqual([])
+    }
+    finally
+    {
+        await context.close()
+    }
+})

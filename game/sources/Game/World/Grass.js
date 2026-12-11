@@ -15,8 +15,8 @@ export class Grass
         this.game = Game.getInstance()
 
         this.isHighQuality = (this.game.quality?.level ?? 0) === 0
-        this.gridSide = this.isHighQuality ? 148 : 84
-        this.spacing = this.isHighQuality ? 0.28 : 0.44
+        this.gridSide = this.isHighQuality ? 132 : 84
+        this.spacing = this.isHighQuality ? 0.30 : 0.44
         this.halfRadius = this.gridSide * this.spacing * 0.5
 
         this.centerCell = uniform(vec2(0, 0))

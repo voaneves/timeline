@@ -79,6 +79,31 @@ export class PassionParkArea extends Area
         this.setGymArena()
         this.setupArcadeKeys()
         this.setAchievement()
+
+        // Somente parkGroup entra em hideable: fxGroup (aura de vitoria/seta) acompanha o veiculo pela ilha toda
+        this.objects.hideable.push(this.parkGroup)
+        if(this.frustum)
+        {
+            const baseTest = this.frustum.test
+            this.frustum.test = () =>
+            {
+                this.frustum.alwaysVisible = Boolean(this.active) || this.vehicleAuraTimer > 0 || this.spectacles.length > 0
+                baseTest()
+            }
+        }
+
+        if(this.game.worldManager?.isUnderwater)
+        {
+            for(const object3D of this.objects.hideable)
+                object3D.visible = false
+            this.fxGroup.visible = false
+            if(this.frustum)
+                this.frustum.isIn = false
+        }
+        else
+        {
+            this.frustum?.test()
+        }
     }
 
     alphaGlowMat(hex, opacity = 0.55, mult = 1.65)

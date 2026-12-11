@@ -173,6 +173,9 @@ export class ResourcesLoader
             // Each file
             for(const _file of _files)
             {
+                if(settled)
+                    break
+
                 // In cache
                 if(this.cache.has(_file[1]))
                 {
@@ -191,17 +194,32 @@ export class ResourcesLoader
                         error(_file, new Error(`Unknown loader type: ${_file[2]}`))
                         return
                     }
-                    loader.load(
-                        _file[1],
-                        resource => {
-                            if(settled)
-                                return
-                            save(_file, resource)
-                            progress(_file)
-                        },
-                        undefined,
-                        (err) => error(_file, err)
-                    )
+                    try
+                    {
+                        loader.load(
+                            _file[1],
+                            resource => {
+                                if(settled)
+                                    return
+                                try
+                                {
+                                    save(_file, resource)
+                                    progress(_file)
+                                }
+                                catch(err)
+                                {
+                                    error(_file, err)
+                                }
+                            },
+                            undefined,
+                            (err) => error(_file, err)
+                        )
+                    }
+                    catch(err)
+                    {
+                        error(_file, err)
+                        return
+                    }
                 }
             }
         })

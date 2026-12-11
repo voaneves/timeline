@@ -28,6 +28,7 @@ export class Menu
         this.openRaf1 = null
         this.openRaf2 = null
         this.transitionFallbackTimer = null
+        this.pendingCloseAction = null
         this.events = new Events()
 
         this.setTrigger()
@@ -101,6 +102,12 @@ export class Menu
             this.events.trigger('closed')
             this.current?.events.trigger('closed')
             this.opener = restoreOpenerFocus(this.opener, this.element)
+            if(typeof this.pendingCloseAction === 'function')
+            {
+                const action = this.pendingCloseAction
+                this.pendingCloseAction = null
+                action()
+            }
         }
     }
 
@@ -164,12 +171,7 @@ export class Menu
                     this.game.modals.open('contact')
                 else if(action === 'ignition')
                 {
-                    const onClosed = () =>
-                    {
-                        this.events.off('closed', onClosed)
-                        this.game.reveal.replayIgnition({ interactive: true })
-                    }
-                    this.events.on('closed', onClosed)
+                    this.pendingCloseAction = () => this.game.reveal.replayIgnition({ interactive: true })
                     this.close()
                 }
                 else if(action === 'career' || action === 'projects')
@@ -421,6 +423,8 @@ export class Menu
     {
         if(this.game.worldManager?.transitioning)
             return
+
+        this.pendingCloseAction = null
 
         let _name = name
 

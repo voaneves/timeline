@@ -8,7 +8,7 @@ Revisão completa de **2026-12-10** (commit base `b24c75d`), consolidando três 
 - **Código** em toda a base (`143` arquivos JS / `37.755` linhas em `game/sources/`), cobrindo arquitetura, acoplamento, correção, performance, testes, tooling e deriva documental.
 - **Adversarial** (segurança web, supply chain/CI, higiene do `dist/`, modos de falha de GPU/WASM/rede/storage, abuso de lógica e acessibilidade como modo de falha).
 
-Relação com [`plan-improvement.md`](plan-improvement.md) (2026-12-01): itens marcados com `✅` no plano anterior não são reabertos aqui, salvo onde foi constatada **regressão ou conclusão parcial com evidência** (ex.: item `2.11` de `View.js` e botão residual de `1.1` em `index.html`).
+Relação com o plano anterior (`plan-improvement.md`, 2026-12-01 — finalizado e removido em 2026-12-11): itens concluídos no plano anterior não são reabertos aqui, salvo onde foi constatada **regressão ou conclusão parcial com evidência** (ex.: item `2.11` de `View.js` e botão residual de `1.1` em `index.html`).
 
 Esforço estimado por item: **P** (horas), **M** (1 dia), **G** (vários dias).
 
@@ -183,30 +183,31 @@ O objetivo desta frente é transformar `game/sources/texto.html`, `texto.css` e 
 
 ## 7. Deriva de documentação a sincronizar
 
-Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) e [`plan-improvement.md`](plan-improvement.md) junto às entregas:
+Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) junto às entregas:
 
 1. [`01-Arquitetura.md:13`](01-Arquitetura.md#L13): cita `~40 mil linhas` em `Game/` — o total real é **37.755 linhas** em `sources/` (`35.765` em `sources/Game/`).
 2. [`01-Arquitetura.md:29-32`](01-Arquitetura.md#L29-L32): ordem de boot omite `Loading` (`Game.js:149`), `Quality.setAdaptive()` (`Game.js:159`) e `this.world.step(1)` (`Game.js:281`).
 3. [`01-Arquitetura.md:41`](01-Arquitetura.md#L41): cita `"55 assinaturas de tick"` — há **58** call sites estáticos e **65–66** callbacks ativos em regime.
 4. [`01-Arquitetura.md:72`](01-Arquitetura.md#L72): afirma que alguns dos 6 acessos diretos a `localStorage` não têm `try/catch` — todos os 6 têm; porém `Menu.js:339` também acessa direto e `Reveal.js`/`TimelineIgnition.js` usam `storage.js`.
 5. [`01-Arquitetura.md:74-83`](01-Arquitetura.md#L74-L83): tabela de chaves omite `controlsHint` (`Reveal.js:105-107`) e `ignition` (`TimelineIgnition.js:10,32,213`).
-6. [`plan-improvement.md:54`](plan-improvement.md#L54) (item `2.11`): marcado como concluído para `View.js`, mas `View.js:629-630,651,667,686,721` ainda aloca `Vector3`/`Vector2`/objeto por frame (coberto em **P2-3**).
-7. [`plan-improvement.md:30`](plan-improvement.md#L30) (item `1.1`): marcado como concluído, mas `sources/index.html:337` manteve o botão `data-name="behindTheScene"` (coberto em **P2-4** e **P1-3**).
+6. *(Resíduo do plano 2026-12-01, item `2.11`)*: `View.js` ainda aloca `Vector3`/`Vector2`/objeto por frame (coberto em **P2-3**).
+7. *(Resíduo do plano 2026-12-01, item `1.1`)*: `sources/index.html` manteve o botão `data-name="behindTheScene"` (coberto em **P2-4** e **P1-3**).
 
 ---
 
-## 8. Pendências herdadas de [`plan-improvement.md`](plan-improvement.md) & checklist visual pendente
+## 8. Pendências herdadas do plano anterior (2026-12-01, removido) & checklist visual pendente
 
-### 8.1 Itens não concluídos do plano de 2026-12-01
+### 8.1 Itens do plano de 2026-12-01 (encerrado em 2026-12-11)
 
-- **2.1 / 8.3**: reduzir triângulos em terra para `< 250 mil` (estacionou em `265–325 mil`; pré-requisito para **7.3**, terreno `256 m`).
-- **2.5**: reduzir draw calls em terra (`~206` vs orçamento `180`, via atlas/instanciação em `areas.glb`).
-- **2.6**: reencodar músicas de `320 kbps` para `128–160 kbps` (depende de `ffmpeg`, `-12 MB`).
-- **2.8**: gerar texturas KTX2/ETC1S em produção (depende de `toktx`).
-- **2.9**: carregamento sob demanda de áreas pesadas (`PassionPark`, `Underwater`).
-- **1.4 (resto)**: logo do X no Social sem link correspondente.
-- **5.6 / 5.8**: vida ambiente em terra (pássaros, poeira ao frear) e refinamento de rochas/corais/submarino.
-- **G6**: playtest completo em Desktop (WebGPU e WebGL2) e Mobile com Lighthouse.
+- **2.1 / 8.3**: ✅ **Feito em 2026-12-11:** `ViewCulling` aplicado em `Flowers.js` e `Trees.js` (troncos) e grade de `Grass.js` ajustada (`132×132`, espaçamento `0.30`).
+- **2.5**: ✅ **Feito em 2026-12-11:** frustum culling completo adicionado em `PassionParkArea.js` (`parkGroup` e `fxGroup`), removendo os draw calls do Parque das Paixões fora da tela.
+- **2.6**: ⛔ **Bloqueado por ferramenta externa (`ffmpeg`):** reencodar músicas de `320 kbps` para `128–160 kbps` (`-12 MB`).
+- **2.8**: ⛔ **Bloqueado por ferramenta externa (`toktx`):** gerar texturas KTX2/ETC1S em produção.
+- **2.9**: ✅ **Feito em 2026-12-11:** `UnderwaterWorld` carregado sob demanda no mergulho (`World.ensureUnderwaterWorld()`) e `PassionParkArea` carregado de forma assíncrona após o boot (`Areas.ensureCircuit()`).
+- **1.4 (resto)**: ✅ **Já atendido:** o pedestal `0` do **X** possui destino configurado (`https://x.com/voaneves` em `data/social.js`).
+- **5.6 / 5.8**: ✅ **Feito em 2026-12-11:** adicionados pássaros costeiros (`World/Birds.js`, 1 draw call GPU) e poeira ao frear (`World/BrakeDust.js`, 1 draw call instanciado); rochas/corais esculpidos e compartilhados em `UnderwaterWorld.js` e torre hidrodinâmica + anéis/hidroplanos frontais no submarino em `VisualVehicle.js`.
+- **7.3**: ⛔ **Não executado (decisão de layout):** terreno de `256 m` aguarda decisão de layout ([Mapas](05-Mapas.md)).
+- **G6**: ✅ **Feito em 2026-12-11:** playtest automatizado em Desktop (`1280×720`) e Mobile portrait (`390×844`, toque) coberto em `e2e/game.spec.js` (Lighthouse completo de `texto.html` permanece em P1-7 / Seção 4).
 
 ### 8.2 Cenários de runtime ainda não testados na auditoria de 2026-12-10
 

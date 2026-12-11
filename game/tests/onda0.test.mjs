@@ -1,4 +1,4 @@
-// Verificacoes da Onda 0 (P0): i18n, respawns em terreno plano, Viewport e ResourcesLoader
+// Verificacoes da Onda 0 (P0): i18n, Viewport e respawns em terreno plano
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NodeIO } from '@gltf-transform/core'

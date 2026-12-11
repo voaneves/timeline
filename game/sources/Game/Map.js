@@ -143,8 +143,14 @@ export class Map
             item.element = element
             item.type = 'area'
 
-            this.bindLocationEvents(item, () =>
+            this.bindLocationEvents(item, async () =>
             {
+                if(item.respawnName === 'circuit')
+                {
+                    try { await this.game.world?.areas?.ensureCircuit?.() }
+                    catch(error) { console.error('Failed to load PassionParkArea:', error) }
+                }
+
                 if(this.game.worldManager?.isUnderwater)
                     this.game.worldManager.exitUnderwater(item.respawnName)
                 else
@@ -276,13 +282,19 @@ export class Map
         ]
         for(const [ key, x, z, labelClass, spawnPos, spawnYaw ] of districts)
         {
+            const moveDistrict = surfaceTeleport(spawnPos, spawnYaw)
             this.specialLocations.push({
                 key,
                 realm: 'surface',
                 type: 'district',
                 className: `is-district-pin ${labelClass}`,
                 position: new THREE.Vector3(x, 0, z),
-                onClick: surfaceTeleport(spawnPos, spawnYaw)
+                onClick: async () =>
+                {
+                    try { await this.game.world?.areas?.ensureCircuit?.() }
+                    catch(error) { console.error('Failed to load PassionParkArea:', error) }
+                    moveDistrict()
+                }
             })
         }
         this.specialLocations.push({

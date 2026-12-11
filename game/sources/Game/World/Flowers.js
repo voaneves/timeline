@@ -4,6 +4,7 @@ import { attribute, color, float, Fn, instance, instancedBufferAttribute, instan
 import { remap, smoothstep } from '../utilities/maths.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { ViewCulling } from '../utilities/ViewCulling.js'
 import { alea } from 'seedrandom'
 
 const rng = new alea('flowers')
@@ -29,6 +30,11 @@ export class Flowers
         this.setGeometry()
         this.setMaterial()
         this.setInstancedMesh()
+
+        this.game.ticker.events.on('tick', () =>
+        {
+            this.update()
+        }, 10)
     }
 
 
@@ -151,7 +157,7 @@ export class Flowers
 
     setInstancedMesh()
     {
-        this.mesh = new THREE.Mesh(this.geometry, this.material)
+        this.mesh = new THREE.InstancedMesh(this.geometry, this.material, this.transformMatrices.length)
         // this.mesh.position.y = - 0.5
         this.mesh.castShadow = false // particulas pequenas: sombra quase invisivel e cara no shadow map
         this.mesh.receiveShadow = true
@@ -160,19 +166,52 @@ export class Flowers
         this.game.scene.add(this.mesh)
 
         this.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.mesh.count * 16), 16)
-        this.instanceMatrix.setUsage(THREE.StaticDrawUsage)
+        this.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 
         // this.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.mesh.count * 3), 16)
         // this.instanceMatrix.setUsage(THREE.StaticDrawUsage)
 
         this.instanceColorIndex = new THREE.InstancedBufferAttribute(new Float32Array(this.colorIndices), 1)
         this.instanceColorIndex.setUsage(THREE.StaticDrawUsage)
-        
+
+        const position = new THREE.Vector3()
+        this.bounds = []
         let i = 0
         for(const _transformMatrix of this.transformMatrices)
         {
             _transformMatrix.toArray(this.instanceMatrix.array, i * 16)
+            position.setFromMatrixPosition(_transformMatrix)
+            this.bounds.push({ x: position.x, y: position.y, z: position.z, radius: 1.6 })
             i++
         }
+
+        this.culling = new ViewCulling(this.game)
+    }
+
+    cull()
+    {
+        if(!this.culling.update())
+            return
+
+        let n = 0
+        const margin = 1.5 + ViewCulling.MOVE_STEP
+
+        for(let i = 0; i < this.bounds.length; i++)
+        {
+            const bound = this.bounds[i]
+            if(this.culling.isVisible(bound.x, bound.y, bound.z, bound.radius + margin))
+                this.transformMatrices[i].toArray(this.instanceMatrix.array, n++ * 16)
+        }
+
+        this.mesh.count = n
+        this.instanceMatrix.needsUpdate = true
+    }
+
+    update()
+    {
+        if(this.game.worldManager?.isUnderwater)
+            return
+
+        this.cull()
     }
 }

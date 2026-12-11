@@ -101,25 +101,74 @@ export class WorldManager
         return false
     }
 
-    abortTransition()
+    setTransitioning(active)
     {
-        this.transitioning = false
-        if(this.game.player.state === Player.STATE_LOCKED)
-            this.game.player.state = Player.STATE_DEFAULT
+        this.transitioning = active
+        document.documentElement.classList.toggle('is-transitioning', active)
     }
 
-    enterUnderwater()
+    registerLateSurfaceObjects(objects3D = [], bodies = [])
+    {
+        if(!this.isUnderwater)
+            return
+
+        for(const obj of objects3D)
+        {
+            if(!obj)
+                continue
+            this.savedSurfaceVisibility.push([ obj, obj.visible ])
+            obj.visible = false
+        }
+
+        for(const body of bodies)
+        {
+            if(!body)
+                continue
+            const wasEnabled = body.isEnabled()
+            this.savedSurfaceBodies.push([ body, wasEnabled ])
+            if(wasEnabled)
+                body.setEnabled(false)
+        }
+    }
+
+    abortTransition()
+    {
+        this.setTransitioning(false)
+        if(this.game.player.state === Player.STATE_LOCKED)
+            this.game.player.state = Player.STATE_DEFAULT
+        if(this.game.overlay?.progress?.value > 0 || this.game.overlay?.mesh?.visible)
+            this.game.overlay.hide()
+    }
+
+    async enterUnderwater()
     {
         if(this.isUnderwater || this.transitioning)
-            return
-        if(!this.game.world?.underwaterWorld)
             return
 
         this.game.modals?.close?.()
         this.game.menu?.close?.()
 
-        this.transitioning = true
+        this.setTransitioning(true)
         this.game.player.state = Player.STATE_LOCKED
+
+        let uw = null
+        try
+        {
+            uw = await this.game.world?.ensureUnderwaterWorld?.()
+        }
+        catch(error)
+        {
+            console.error('Failed to load underwater world:', error)
+            this.abortTransition()
+            return
+        }
+
+        if(!uw)
+        {
+            this.abortTransition()
+            return
+        }
+
         this.sounds.dive.play()
 
         // Encerrar minigame ou modo cinematografico ativo antes de entrar no subaquatico
@@ -206,7 +255,7 @@ export class WorldManager
 
             this.game.overlay.hide(() =>
             {
-                this.transitioning = false
+                this.setTransitioning(false)
             }, { onInterrupt: () => this.abortTransition() })
         }, { onInterrupt: () => this.abortTransition() })
     }
@@ -219,7 +268,7 @@ export class WorldManager
         this.game.modals?.close?.()
         this.game.menu?.close?.()
 
-        this.transitioning = true
+        this.setTransitioning(true)
         this.game.player.state = Player.STATE_LOCKED
         this.sounds.surface.play()
 
@@ -277,7 +326,7 @@ export class WorldManager
 
             this.game.overlay.hide(() =>
             {
-                this.transitioning = false
+                this.setTransitioning(false)
                 if(typeof onComplete === 'function')
                     onComplete()
             }, {

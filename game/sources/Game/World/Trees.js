@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { Foliage } from './Foliage.js'
+import { ViewCulling } from '../utilities/ViewCulling.js'
 import { color, uniform } from 'three/tsl'
 
 export class Trees
@@ -27,6 +28,11 @@ export class Trees
         this.setBodies()
         this.setLeaves()
         this.setPhysical()
+
+        this.game.ticker.events.on('tick', () =>
+        {
+            this.update()
+        }, 10)
     }
 
     setModelParts()
@@ -51,18 +57,54 @@ export class Trees
     {
         this.game.materials.updateObject(this.modelParts.body)
         this.bodies = new THREE.InstancedMesh(this.modelParts.body.geometry, this.modelParts.body.material, this.references.length)
-        this.bodies.instanceMatrix.setUsage(THREE.StaticDrawUsage)
+        this.bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
         this.bodies.castShadow = true
         this.bodies.receiveShadow = true
-        
+        this.bodies.frustumCulled = false
+
+        const position = new THREE.Vector3()
+        this.bodyMatrices = []
+        this.bodyBounds = []
+
         let i = 0
         for(const treeReference of this.references)
         {
             this.bodies.setMatrixAt(i, treeReference.matrix)
+            this.bodyMatrices.push(treeReference.matrix.clone())
+            position.setFromMatrixPosition(treeReference.matrix)
+            this.bodyBounds.push({ x: position.x, y: position.y + 2.5, z: position.z, radius: 4.5 })
             i++
         }
 
+        this.culling = new ViewCulling(this.game)
         this.game.scene.add(this.bodies)
+    }
+
+    cullBodies()
+    {
+        if(!this.culling.update())
+            return
+
+        let n = 0
+        const margin = 8 + ViewCulling.MOVE_STEP
+
+        for(let i = 0; i < this.bodyBounds.length; i++)
+        {
+            const bound = this.bodyBounds[i]
+            if(this.culling.isVisible(bound.x, bound.y, bound.z, bound.radius + margin))
+                this.bodyMatrices[i].toArray(this.bodies.instanceMatrix.array, n++ * 16)
+        }
+
+        this.bodies.count = n
+        this.bodies.instanceMatrix.needsUpdate = true
+    }
+
+    update()
+    {
+        if(this.game.worldManager?.isUnderwater)
+            return
+
+        this.cullBodies()
     }
 
     setLeaves()
