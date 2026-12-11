@@ -386,6 +386,20 @@ export class CareerArea extends Area
             green: uniform(color('#7ed957'))
         }
 
+        const signPainters = []
+        const fitFontSize = (ctx, text, targetPx, maxWidthPx) =>
+        {
+            let size = targetPx
+            while(size > 18)
+            {
+                ctx.font = `700 ${size}px Arial, Helvetica, sans-serif`
+                if(ctx.measureText(text).width <= maxWidthPx)
+                    break
+                size--
+            }
+            return size
+        }
+
         for(const group of lineGroups)
         {
             const line = {}
@@ -393,7 +407,61 @@ export class CareerArea extends Area
             line.size = parseFloat(line.group.userData.size)
             line.hasEnd = line.group.userData.hasEnd
             line.color = line.group.userData.color
-            line.texture = this.game.resources[`${line.group.userData.texture}Texture`]
+            const baseTexture = this.game.resources[`${line.group.userData.texture}Texture`]
+            const chapter = timelineChapters.find(ch => ch.stone === line.group.userData.texture)
+
+            if(chapter?.sign && baseTexture)
+            {
+                const canvas = document.createElement('canvas')
+                canvas.width = baseTexture.image?.width || 1024
+                canvas.height = baseTexture.image?.height || 240
+                const ctx = canvas.getContext('2d')
+                const canvasTex = new THREE.CanvasTexture(canvas)
+                canvasTex.flipY = false
+                canvasTex.minFilter = THREE.LinearFilter
+                canvasTex.magFilter = THREE.LinearFilter
+                canvasTex.generateMipmaps = false
+                canvasTex.wrapS = THREE.ClampToEdgeWrapping
+                canvasTex.wrapT = THREE.ClampToEdgeWrapping
+
+                const paintSign = () =>
+                {
+                    const [ line1 = '', line2 = '' ] = this.game.i18n.pick(chapter.sign)
+                    const W = canvas.width
+                    const H = canvas.height
+                    const maxWidth = W * 0.84
+                    const size1 = fitFontSize(ctx, line1, Math.round(H * 0.34), maxWidth)
+                    const size2 = fitFontSize(ctx, line2, Math.round(H * 0.21), maxWidth)
+                    const y1 = Math.round(H * 0.36)
+                    const y2 = Math.round(H * 0.74)
+                    const strokeWidth = Math.max(6, Math.round(H * 0.045))
+
+                    ctx.fillStyle = '#000000'
+                    ctx.fillRect(0, 0, W, H)
+                    ctx.textAlign = 'center'
+                    ctx.textBaseline = 'middle'
+                    ctx.lineJoin = 'round'
+
+                    for(const l of [ { text: line1, size: size1, y: y1 }, { text: line2, size: size2, y: y2 } ])
+                    {
+                        ctx.font = `700 ${l.size}px Arial, Helvetica, sans-serif`
+                        ctx.strokeStyle = '#00ff00'
+                        ctx.lineWidth = strokeWidth
+                        ctx.strokeText(l.text, W / 2, l.y)
+                        ctx.fillStyle = '#ff0000'
+                        ctx.fillText(l.text, W / 2, l.y)
+                    }
+                    canvasTex.needsUpdate = true
+                }
+
+                paintSign()
+                signPainters.push(paintSign)
+                line.texture = canvasTex
+            }
+            else
+            {
+                line.texture = baseTexture
+            }
 
             line.stone = line.group.children.find(child => child.name.startsWith('stone'))
             line.stone.position.y = 0
@@ -450,6 +518,15 @@ export class CareerArea extends Area
         for(const line of this.lines.items)
         {
             line.index = i++
+        }
+
+        if(signPainters.length)
+        {
+            this.game.i18n.events.on('change', () =>
+            {
+                for(const paint of signPainters)
+                    paint()
+            })
         }
 
         // Debug

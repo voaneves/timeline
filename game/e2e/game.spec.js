@@ -245,3 +245,73 @@ test('mobile portrait 390x844 (G6): carrega, entra pelo convite e abre mapa/menu
         await context.close()
     }
 })
+
+test('onda1: mapa sem colisoes de rotulos, pin Formacao/marco e troca de idioma para EN sem vazamentos', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+    await page.goto('./')
+
+    await page.locator('.js-loading-start').click()
+    await expect(page.locator('.js-loading')).toHaveCount(0)
+
+    const countLabelOverlaps = async () => page.evaluate(() =>
+    {
+        const boxes = [ ...document.querySelectorAll('.js-map-container .location') ]
+            .filter(el => el.style.display !== 'none')
+            .map(el =>
+            {
+                const r = el.querySelector('.name').getBoundingClientRect()
+                return { name: el.querySelector('.name').textContent.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom }
+            })
+        const hits = []
+        for(let i = 0; i < boxes.length; i++)
+        {
+            for(let j = i + 1; j < boxes.length; j++)
+            {
+                const a = boxes[i], b = boxes[j]
+                if(Math.min(a.r, b.r) > Math.max(a.l, b.l) && Math.min(a.b, b.b) > Math.max(a.t, b.t))
+                    hits.push(`${a.name} <> ${b.name}`)
+            }
+        }
+        return hits
+    })
+
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    await page.waitForTimeout(150)
+    expect(await countLabelOverlaps()).toEqual([])
+
+    // Legenda sincronizada inclui Capitulo e 2026 (Agora)
+    await expect(page.locator('.js-map-legend .is-chapter')).toBeVisible()
+    await expect(page.locator('.js-map-legend .is-now')).toBeVisible()
+
+    // Pin Formacao leva ao marco dedicado (HUD mostra FORMACAO, nao Ilha Costeira)
+    await page.locator('.js-map-container .location.is-chapter-pin:visible').click()
+    await expect(mapModal).toBeHidden()
+    await expect(page.locator('.js-zone-name')).toContainText(/Formação|Education/i)
+
+    // Trocar idioma para EN e validar aria-labels + badge do menu + mapa EN sem colisoes
+    await page.keyboard.press('Escape')
+    const menu = page.locator('.js-menu')
+    await expect(menu).toBeVisible()
+    await page.locator('.js-navigation-item[data-name="options"]').click()
+    await page.locator('.js-language-toggle').click()
+
+    await expect(page.locator('.js-menu-trigger')).toHaveAttribute('aria-label', 'Menu (Esc)')
+    await expect(page.locator('.js-map-trigger')).toHaveAttribute('aria-label', 'Map (M)')
+    await expect(page.locator('.js-audio-trigger')).toHaveAttribute('aria-label', 'Toggle audio (L)')
+    await expect(page.locator('.js-menu-cycle')).toHaveText(/DAY|DUSK|NIGHT|DAWN|ABYSS/)
+
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(page.locator('.js-zone-name')).toContainText('Education')
+
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    await page.waitForTimeout(150)
+    expect(await countLabelOverlaps()).toEqual([])
+
+    expect(problems).toEqual([])
+})

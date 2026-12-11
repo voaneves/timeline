@@ -174,7 +174,7 @@ export class Reveal
                 gsap.to(
                     this.distance,
                     {
-                        value: 3.5,
+                        value: 8.5,
                         ease: 'back.out(1.7)',
                         duration: 2 / speedMultiplier,
                         overwrite: true,

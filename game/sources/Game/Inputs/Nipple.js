@@ -164,7 +164,9 @@ export class Nipple
 
                     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), - this.position.y)
                     const intersect = new THREE.Vector3()
-                    this.raycaster.ray.intersectPlane(plane, intersect)
+                    const hit = this.raycaster.ray.intersectPlane(plane, intersect)
+                    if(!hit)
+                        return
 
                     // Distance
                     const distance = this.position.distanceTo(intersect)

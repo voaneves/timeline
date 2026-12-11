@@ -7,29 +7,33 @@ export class Events
 
     on(_name, _callback, _order = 1)
     {
-        // Create callbacks array if needed
-        if(!(this.callbacks[_name] instanceof Array))
-            this.callbacks[_name] = []
+        if(!this.callbacks[_name] || !(this.callbacks[_name] instanceof Map))
+            this.callbacks[_name] = new Map()
 
-        // Create order array if needed
-        if(!(this.callbacks[_name][_order] instanceof Array))
-            this.callbacks[_name][_order] = []
+        const order = Number.isFinite(_order) ? _order : 1
+        let list = this.callbacks[_name].get(order)
+        if(!list)
+        {
+            list = []
+            this.callbacks[_name].set(order, list)
+        }
 
-        // Save callback
-        this.callbacks[_name][_order].push(_callback)
+        list.push(_callback)
 
         return this
     }
 
     off(_name, _callback = null)
     {
+        const buckets = this.callbacks[_name]
+        if(!(buckets instanceof Map))
+            return this
+
         // Remove specific
         if(typeof _callback === 'function')
         {
-            for(const order in this.callbacks[_name])
+            for(const callbacks of buckets.values())
             {
-                // Find
-                const callbacks = this.callbacks[_name][order]
                 const index = callbacks.indexOf(_callback)
 
                 if(index !== -1)
@@ -40,8 +44,7 @@ export class Events
         // Remove all
         else
         {
-            if(this.callbacks[_name] instanceof Array)
-                delete this.callbacks[_name]
+            delete this.callbacks[_name]
         }
 
         return this
@@ -49,11 +52,18 @@ export class Events
 
     trigger(_name, _arguments = [])
     {
-        if(this.callbacks[_name] instanceof Array)
+        const buckets = this.callbacks[_name]
+        if(buckets instanceof Map)
         {
-            for(const order in this.callbacks[_name])
+            const orders = [ ...buckets.keys() ].sort((a, b) => a - b)
+            for(const order of orders)
             {
-                for(const _callbackFunction of this.callbacks[_name][order])
+                const list = buckets.get(order)
+                if(!list?.length)
+                    continue
+
+                // Copia para que off() durante trigger() nao pule o ouvinte seguinte
+                for(const _callbackFunction of [ ...list ])
                 {
                     _callbackFunction.apply(this, _arguments)
                 }

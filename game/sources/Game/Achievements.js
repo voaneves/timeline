@@ -74,7 +74,7 @@ export class Achievements
         this.storage.get = () =>
         {
             const data = storageGetJson('achievements', null)
-            return data && typeof data === 'object' ? data : {}
+            return data && typeof data === 'object' && !Array.isArray(data) ? data : {}
         }
     }
 
@@ -96,20 +96,20 @@ export class Achievements
         this.globalProgress.timeEnd = 0
 
         let localTimeStart = storageGet('achievementsTimeStart')
-        if(localTimeStart)
+        if(localTimeStart !== null)
         {
-            localTimeStart = parseFloat(localTimeStart)
+            localTimeStart = Number(localTimeStart)
 
-            if(!isNaN(localTimeStart))
+            if(Number.isFinite(localTimeStart) && localTimeStart >= 0)
                 this.globalProgress.timeStart = localTimeStart
         }
 
         let localTimeEnd = storageGet('achievementsTimeEnd')
-        if(localTimeEnd)
+        if(localTimeEnd !== null)
         {
-            localTimeEnd = parseFloat(localTimeEnd)
+            localTimeEnd = Number(localTimeEnd)
 
-            if(!isNaN(localTimeEnd))
+            if(Number.isFinite(localTimeEnd) && localTimeEnd >= 0)
                 this.globalProgress.timeEnd = localTimeEnd
         }
 
@@ -341,6 +341,8 @@ export class Achievements
             }
             else
             {
+                if(!Number.isFinite(_progress))
+                    return 0
                 if(_progress !== group.progress)
                     group.progress = _progress
             }
@@ -356,6 +358,8 @@ export class Achievements
         // Add progress method
         group.addProgress = (_progress = 1) =>
         {
+            if(!Number.isFinite(_progress))
+                return 0
             return group.setProgress(group.progress + _progress)
         }
 
@@ -632,8 +636,8 @@ export class Achievements
         if(this.game.tornado)
             this.game.tornado.achievementAchieved = false
 
-        if(this.game.world.rainLines)
-            this.game.world.rainLines.achievementAchieved = false
+        if(this.game.world.rain)
+            this.game.world.rain.achievementAchieved = false
 
         if(this.game.world.snow)
             this.game.world.snow.achievementAchieved = false

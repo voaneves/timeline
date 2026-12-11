@@ -5,12 +5,13 @@ import yearFacts from './data/yearFacts.js'
 import projects from './data/projects.js'
 import social from './data/social.js'
 import { DEFAULT_LANG, initialLang, LANG_STORAGE_KEY } from './Game/utilities/lang.js'
+import { storageSet } from './Game/utilities/storage.js'
 
 const root = document.querySelector('.js-content')
 let lang = initialLang()
 
 const t = (key) => dictionaries[lang]?.[key] ?? dictionaries[DEFAULT_LANG][key] ?? key
-const pick = (value) => typeof value === 'string' ? value : (value[lang] ?? value[DEFAULT_LANG])
+const pick = (value) => (value === null || typeof value !== 'object' || Array.isArray(value)) ? value : (value[lang] ?? value[DEFAULT_LANG])
 
 const element = (tag, text = '', attributes = {}) =>
 {
@@ -56,8 +57,7 @@ const render = () =>
     toggle.addEventListener('click', () =>
     {
         lang = lang === 'pt-BR' ? 'en' : 'pt-BR'
-        try { localStorage.setItem(LANG_STORAGE_KEY, lang) }
-        catch(e) {}
+        storageSet(LANG_STORAGE_KEY, lang)
         render()
         root.querySelector('button').focus()
     })
@@ -90,7 +90,17 @@ const render = () =>
     const projectItems = projects.map((project) =>
     {
         const node = element('span')
-        node.append(link(project.title, project.url), ` · ${[ project.attributes.at, ...project.attributes.role ].join(' · ')}`)
+        const rawParts = [ pick(project.attributes.at), ...pick(project.attributes.role) ]
+        const seen = new Set([ project.title.toLowerCase() ])
+        const parts = rawParts.filter((part) =>
+        {
+            const key = String(part).trim().toLowerCase()
+            if(!key || seen.has(key))
+                return false
+            seen.add(key)
+            return true
+        })
+        node.append(link(project.title, project.url), parts.length ? ` · ${parts.join(' · ')}` : '')
         return node
     })
 

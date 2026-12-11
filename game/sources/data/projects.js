@@ -33,7 +33,7 @@ export default [
         {
             role: [ 'HTML · CSS', 'JavaScript' ],
             at: 'EdTech Game',
-            with: [ 'Educação', 'Financeira' ]
+            with: { 'pt-BR': [ 'Educação', 'Financeira' ], en: [ 'Financial', 'Literacy' ] }
         },
         distinctions: [],
         images: [ 'meu-poupig-1', 'meu-poupig-2', 'meu-poupig-3' ]
@@ -46,7 +46,7 @@ export default [
         {
             role: [ 'Vanilla JS', 'PWA' ],
             at: 'Open Source',
-            with: [ '4 Jogos Clássicos', 'Zero Frameworks' ]
+            with: { 'pt-BR': [ '4 Jogos Clássicos', 'Zero Frameworks' ], en: [ '4 Classic Games', 'Zero Frameworks' ] }
         },
         distinctions: [],
         images: [ 'js-games-1', 'js-games-2', 'js-games-3' ]
@@ -58,8 +58,8 @@ export default [
         attributes:
         {
             role: [ 'Excel', 'VBA' ],
-            at: 'Dashboard BI',
-            with: [ 'CSV em 1 Clique' ]
+            at: { 'pt-BR': 'Dashboard BI', en: 'BI Dashboard' },
+            with: { 'pt-BR': [ 'CSV em 1 Clique' ], en: [ '1-Click CSV' ] }
         },
         distinctions: [],
         images: [ 'xbox-sales-1', 'xbox-sales-2' ]
@@ -72,7 +72,7 @@ export default [
         {
             role: [ 'Power BI', 'Data Analysis' ],
             at: 'Analytics',
-            with: [ 'Dataset Microsoft' ]
+            with: { 'pt-BR': [ 'Dataset Microsoft' ], en: [ 'Microsoft Dataset' ] }
         },
         distinctions: [],
         images: [ 'financial-sample-1', 'financial-sample-2' ]
@@ -85,20 +85,20 @@ export default [
         {
             role: [ 'Three.js · WebGPU', 'Rapier' ],
             at: 'Open Source',
-            with: [ 'Este jogo', 'Docs-as-code' ]
+            with: { 'pt-BR': [ 'Este jogo', 'Docs-as-code' ], en: [ 'This game', 'Docs-as-code' ] }
         },
         distinctions: [],
         images: [ 'timeline-3d-1', 'timeline-3d-2' ]
     },
     {
         title: 'GitHub',
-        titleSmall: [ 'código', 'aberto' ],
+        titleSmall: { 'pt-BR': [ 'código', 'aberto' ], en: [ 'open', 'source' ] },
         url: 'https://github.com/voaneves',
         attributes:
         {
-            role: [ 'Open Source', 'Portfólio' ],
-            at: 'GitHub',
-            with: [ 'Todos os', 'repositórios' ]
+            role: { 'pt-BR': [ 'Open Source', 'Portfólio' ], en: [ 'Open Source', 'Portfolio' ] },
+            at: { 'pt-BR': 'Repositórios', en: 'Repositories' },
+            with: { 'pt-BR': [ 'Todos os', 'repositórios' ], en: [ 'All', 'repositories' ] }
         },
         distinctions: [],
         images: [ 'github-1', 'github-2' ]

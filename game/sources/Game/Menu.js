@@ -362,14 +362,8 @@ export class Menu
         if(tel.liveSector) tel.liveSector.textContent = sectorName
         if(tel.sector) tel.sector.textContent = sectorName
 
-        let cycleText = this.game.hud?.el?.sectorCycle?.textContent
-        if(!cycleText)
-        {
-            if(isUw)
-                cycleText = `🌊 ${this.game.i18n.t('hud.cycle.abyss')}`
-            else
-                cycleText = `☀ ${this.game.i18n.t('hud.cycle.day')}`
-        }
+        const cycleText = this.game.hud?.getCycleLabel?.()
+            ?? (isUw ? `🌊 ${this.game.i18n.t('hud.cycle.abyss')}` : `☀ ${this.game.i18n.t('hud.cycle.day')}`)
         if(tel.cycle) tel.cycle.textContent = cycleText
 
         const pinKeys = AREA_IDS
@@ -387,14 +381,9 @@ export class Menu
         }
         else
         {
-            try
-            {
-                const raw = localStorage.getItem('vn_park_trophies_v1')
-                const list = raw ? JSON.parse(raw) : []
-                if(Array.isArray(list))
-                    trophyCount = list.length
-            }
-            catch(e) {}
+            const list = storageGetJson('vn_park_trophies_v1', [])
+            if(Array.isArray(list))
+                trophyCount = list.length
         }
         if(tel.trophies) tel.trophies.textContent = `${trophyCount} / 5`
         for(let i = 0; i < tel.trophyPips.length; i++)

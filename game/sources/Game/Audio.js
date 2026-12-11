@@ -17,6 +17,8 @@ export class Audio
         this.events = new Events()
         this._tempPos = new THREE.Vector3()
         this._fallbackSynthCtx = null
+        this.windowBlurred = false
+        this.pausedByBlur = false
 
         this.setMute()
 
@@ -58,18 +60,33 @@ export class Audio
             group.lastPlayedId = -1
             group.playRandomNext = (...parameters) =>
             {
-                const delta = 1 + Math.floor(Math.random() * (group.items.length - 2))
-                const id = (group.lastPlayedId + delta) % group.items.length
+                const len = group.items.length
+                if(len === 0)
+                    return
+
+                let id = 0
+                if(len === 2)
+                {
+                    id = (group.lastPlayedId + 1) % 2
+                }
+                else if(len >= 3)
+                {
+                    const delta = 1 + Math.floor(Math.random() * (len - 1))
+                    id = (Math.max(0, group.lastPlayedId) + delta) % len
+                }
 
                 const item = group.items[id]
-                item.play(...parameters)
+                item?.play(...parameters)
             }
             group.play = (...parameters) =>
             {
+                if(group.items.length === 0)
+                    return
+
                 const id = (group.lastPlayedId + 1) % group.items.length
 
                 const item = group.items[id]
-                item.play(...parameters)
+                item?.play(...parameters)
             }
             this.groups.set(groupName, group)
         }
@@ -103,6 +120,7 @@ export class Audio
         item.lastPlay = -Infinity
         item.onPlaying = options.onPlaying ?? null
         item.onPlay = options.onPlay ?? null
+        item.surfaceOnly = options.surfaceOnly ?? false
         // lazy: loop de ambiente que so baixa e toca quando fica audivel (ver update)
         item.lazy = options.lazy ?? false
         item.loaded = options.preload ?? !item.lazy
@@ -157,15 +175,15 @@ export class Audio
         this.playlist.songs = [
             {
                 path: 'sounds/musics/Sudo.mp3',
-                name: 'Brisa Costeira'
+                nameKey: 'audio.song.brisa'
             },
             {
                 path: 'sounds/musics/Boy.mp3',
-                name: 'Horizonte Solar'
+                nameKey: 'audio.song.horizonte'
             },
             {
                 path: 'sounds/musics/Baguira.mp3',
-                name: 'Maré Tranquila'
+                nameKey: 'audio.song.mare'
             },
         ]
         this.playlist.index = (Math.floor(Date.now() / 1000 / 60 / 3) % this.playlist.songs.length) // Different music every X minutes
@@ -183,6 +201,10 @@ export class Audio
                 loop: false,
                 preload: false,
                 volume: 0.2,
+                onload: () =>
+                {
+                    song.loaded = true
+                },
                 onend: () =>
                 {
                     this.playlist.next()
@@ -218,15 +240,17 @@ export class Audio
 
                 if(!this.playlist.current.loaded)
                 {
+                    this.playlist.current.loaded = true
                     this.playlist.current.sound.load()
                 }
 
                 this.playlist.current.sound.play()
 
                 // Notification
+                const songName = this.game.i18n.t(this.playlist.current.nameKey)
                 const html = /* html */`
                     <div class="top">
-                        <div class="title">${this.game.i18n.t('audio.nowPlaying')}<br /><span class="song-name">${this.playlist.current.name}</span></div>
+                        <div class="title">${this.game.i18n.t('audio.nowPlaying')}<br /><span class="song-name">${songName}</span></div>
                         <div class="music-note-icon"></div>
                     </div>
                 `
@@ -249,6 +273,7 @@ export class Audio
 
             if(!this.playlist.current.loaded)
             {
+                this.playlist.current.loaded = true
                 this.playlist.current.sound.load()
             }
 
@@ -306,7 +331,7 @@ export class Audio
             const tryPlay = () =>
             {
                 // Chance to trigger
-                if(!this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
+                if(!this.game.worldManager?.isUnderwater && !this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
                 {
                     const sound = tweets[Math.floor(Math.random() * tweets.length)]
                     sound.play()
@@ -338,7 +363,7 @@ export class Audio
             const tryPlay = () =>
             {
                 // Chance to trigger
-                if(this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
+                if(!this.game.worldManager?.isUnderwater && this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
                 {
                     sound.play()
                 }
@@ -367,7 +392,7 @@ export class Audio
 
             this.game.dayCycles.events.on('night', (inInterval) =>
             {
-                if(!inInterval)
+                if(!inInterval && !this.game.worldManager?.isUnderwater)
                     sound.play()
             })
         }
@@ -390,7 +415,7 @@ export class Audio
 
             this.game.dayCycles.events.on('deepNight', (inInterval) =>
             {
-                if(inInterval)
+                if(inInterval && !this.game.worldManager?.isUnderwater)
                     sound.play()
             })
         }
@@ -399,9 +424,10 @@ export class Audio
         {
             const sound = this.register({
                 group: 'crickets',
-                    path: 'sounds/crickets/Crickets.mp3',
+                path: 'sounds/crickets/Crickets.mp3',
                 autoplay: true,
                 loop: true,
+                surfaceOnly: true,
                 volume: this.game.dayCycles.intervalEvents.get('night').inInterval ? 0.65 : 0
             })
 
@@ -418,6 +444,7 @@ export class Audio
             lazy: true,
             autoplay: true,
             loop: true,
+            surfaceOnly: true,
             volume: 0,
             onPlaying: (item) =>
             {
@@ -436,6 +463,7 @@ export class Audio
             lazy: true,
             autoplay: true,
             loop: true,
+            surfaceOnly: true,
             volume: 0,
             onPlaying: (item) =>
             {
@@ -452,6 +480,7 @@ export class Audio
             lazy: true,
             autoplay: true,
             loop: true,
+            surfaceOnly: true,
             volume: 0,
             onPlaying: (item) =>
             {
@@ -466,6 +495,7 @@ export class Audio
             lazy: true,
             autoplay: true,
             loop: true,
+            surfaceOnly: true,
             volume: 0,
             onPlaying: (item) =>
             {
@@ -491,6 +521,7 @@ export class Audio
                     lazy: true,
                     autoplay: true,
                     loop: true,
+                    surfaceOnly: true,
                     volume: 0.8,
                     positions: positions,
                     distanceFade: 13,
@@ -505,6 +536,7 @@ export class Audio
             lazy: true,
             autoplay: true,
             loop: true,
+            surfaceOnly: true,
             volume: 1,
             positions: [],
             distanceFade: 13,
@@ -668,7 +700,8 @@ export class Audio
             if(!this.mute.active)
                 return
             
-            Howler.mute(false)
+            if(!this.windowBlurred)
+                Howler.mute(false)
             this.mute.active = false
             storageSet('soundToggle', '0')
             document.documentElement.classList.remove('is-audio-muted')
@@ -693,21 +726,29 @@ export class Audio
         // Tab focus / blur
         window.addEventListener('blur', () =>
         {
+            this.windowBlurred = true
             Howler.mute(true)
 
-            if(this.playlist?.current)
-                this.playlist.current.sound.pause()
+            const currentSound = this.playlist?.current?.sound
+            if(currentSound?.playing?.())
+            {
+                this.pausedByBlur = true
+                currentSound.pause()
+            }
         })
 
         window.addEventListener('focus', () =>
         {
+            this.windowBlurred = false
             if(!this.mute.active)
             {
                 Howler.mute(false)
 
-                if(this.playlist?.current)
-                    this.playlist.current.sound.play()
+                const currentSound = this.playlist?.current?.sound
+                if(currentSound && this.pausedByBlur && !this.playlist?.switching)
+                    currentSound.play()
             }
+            this.pausedByBlur = false
         })
 
     }
@@ -799,6 +840,9 @@ export class Audio
 
     isAudible(item)
     {
+        if(item.surfaceOnly && this.game.worldManager?.isUnderwater)
+            return false
+
         if(!item.positions)
             return item.volume > 0.01
 
@@ -807,6 +851,7 @@ export class Audio
 
     update()
     {
+        const isUnderwater = !!this.game.worldManager?.isUnderwater
         this.globalRate = this.game.time.scale / this.game.time.defaultScale
         this.groups.forEach((group) =>
         {
@@ -823,6 +868,16 @@ export class Audio
 
                 if(!item.howl.playing())
                     continue
+
+                if(item.surfaceOnly && isUnderwater)
+                {
+                    if(item._lastMuted !== true)
+                    {
+                        item._lastMuted = true
+                        item.howl.mute(true)
+                    }
+                    continue
+                }
 
                 // Positional and distance fade
                 let distanceFadeMultiplier = 1

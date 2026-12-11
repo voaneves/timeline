@@ -115,7 +115,7 @@ export class TimeMachineArea extends Area
         const material = new THREE.MeshBasicNodeMaterial()
         const screenOutputNode = Fn(() =>
         {
-            const baseUv = vec2(uv().x, uv().y)
+            const baseUv = vec2(uv().x.oneMinus(), uv().y)
             
             const textureColor = texture(screenTextures[collideIndex % screenTextures.length], baseUv)
 

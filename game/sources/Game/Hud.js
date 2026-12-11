@@ -1,6 +1,8 @@
 import { clamp } from 'three/src/math/MathUtils.js'
 import { AREA_IDS } from '../data/areas.js'
+import { FORMATION } from '../data/timelineRoad.js'
 import { Game } from './Game.js'
+import { storageGetJson } from './utilities/storage.js'
 
 const CARDINALS = [
     [ 0, 'N', true ],
@@ -126,6 +128,7 @@ export class Hud
 
         this.surfacePois = [
             { key: 'map.career', pos: getPos('career', { x: 0, z: 0 }), color: '#68e1fd' },
+            { key: 'map.formation', pos: { x: FORMATION.x, z: FORMATION.z }, color: '#2b6fd6' },
             { key: 'map.projects', pos: getPos('projects', { x: 0, z: 0 }), color: '#ff8a3d' },
             { key: 'map.social', pos: getPos('social', { x: 0, z: 0 }), color: '#f472b6' },
             { key: 'map.circuit', pos: getPos('circuit', { x: 35, z: 12 }), color: '#ffd166' },
@@ -173,7 +176,7 @@ export class Hud
         const refreshAll = () =>
         {
             this.cache = {}
-            this.refreshMeta()
+            this.updateSectorAndCycle()
         }
         this.game.i18n.events.on('change', refreshAll)
         this.game.achievements.events.on('areaDiscovered', refreshAll)
@@ -231,14 +234,9 @@ export class Hud
             }
             else
             {
-                try
-                {
-                    const raw = localStorage.getItem('vn_park_trophies_v1')
-                    const list = raw ? JSON.parse(raw) : []
-                    if(Array.isArray(list))
-                        count = list.length
-                }
-                catch(e) {}
+                const list = storageGetJson('vn_park_trophies_v1', [])
+                if(Array.isArray(list))
+                    count = list.length
             }
 
             if(count !== this.cache.trophyCount)
@@ -262,6 +260,22 @@ export class Hud
         }
     }
 
+    getCycleLabel()
+    {
+        const isUw = !!this.game.worldManager?.isUnderwater
+        if(isUw)
+            return `🌊 ${this.game.i18n.t('hud.cycle.abyss')}`
+
+        const p = this.game.dayCycles?.progress ?? 0
+        if(p >= 0.22 && p < 0.34)
+            return `🌇 ${this.game.i18n.t('hud.cycle.dusk')}`
+        if(p >= 0.34 && p < 0.72)
+            return `🌙 ${this.game.i18n.t('hud.cycle.night')}`
+        if(p >= 0.72 && p < 0.88)
+            return `🌅 ${this.game.i18n.t('hud.cycle.dawn')}`
+        return `☀ ${this.game.i18n.t('hud.cycle.day')}`
+    }
+
     updateSectorAndCycle()
     {
         const isUw = !!this.game.worldManager?.isUnderwater
@@ -269,23 +283,7 @@ export class Hud
         // Ciclo solar
         if(this.el.sectorCycle)
         {
-            let cycleLabel = ''
-            if(isUw)
-            {
-                cycleLabel = `🌊 ${this.game.i18n.t('hud.cycle.abyss')}`
-            }
-            else
-            {
-                const p = this.game.dayCycles?.progress ?? 0
-                if(p >= 0.22 && p < 0.34)
-                    cycleLabel = `🌇 ${this.game.i18n.t('hud.cycle.dusk')}`
-                else if(p >= 0.34 && p < 0.72)
-                    cycleLabel = `🌙 ${this.game.i18n.t('hud.cycle.night')}`
-                else if(p >= 0.72 && p < 0.88)
-                    cycleLabel = `🌅 ${this.game.i18n.t('hud.cycle.dawn')}`
-                else
-                    cycleLabel = `☀ ${this.game.i18n.t('hud.cycle.day')}`
-            }
+            const cycleLabel = this.getCycleLabel()
             if(cycleLabel !== this.cache.cycleLabel)
             {
                 this.el.sectorCycle.textContent = cycleLabel
@@ -320,6 +318,11 @@ export class Hud
             {
                 nextKey = 'map.underwater'
                 nextAccent = '#34cfc4'
+            }
+            else if(Math.hypot(pos.x - FORMATION.x, pos.z - FORMATION.z) < 12)
+            {
+                nextKey = 'map.formation'
+                nextAccent = '#2b6fd6'
             }
             else if(areas)
             {
@@ -571,7 +574,7 @@ export class Hud
         // Medidor vertical de profundidade subaquatica (sincronizado com UnderwaterWorld)
         if(isUw && this.el.depthVal && this.el.depthFill)
         {
-            const rawDepth = clamp(13 - player.position.y, 0.5, 16)
+            const rawDepth = clamp(13 - player.position.y, 0.5, 26)
             const depthVal = Math.max(0.5, Math.round(rawDepth * 2) / 2)
             const depthText = `-${depthVal.toFixed(1)}m`
             if(depthText !== this.cache.depthText)
@@ -579,7 +582,7 @@ export class Hud
                 this.el.depthVal.textContent = depthText
                 this.cache.depthText = depthText
             }
-            const pctStr = `${clamp((rawDepth / 14) * 100, 8, 100).toFixed(0)}%`
+            const pctStr = `${clamp((rawDepth / 25) * 100, 8, 100).toFixed(0)}%`
             if(pctStr !== this.cache.depthPct)
             {
                 this.el.depthFill.style.height = pctStr

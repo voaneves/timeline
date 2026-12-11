@@ -7,6 +7,7 @@ import { cameraPosition, color, float, Fn, min, mix, normalWorld, positionViewDi
 import { clamp } from 'three/src/math/MathUtils.js'
 import gsap from 'gsap'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
+import { storageGetJson, storageSet } from '../utilities/storage.js'
 
 export class VisualVehicle
 {
@@ -710,22 +711,18 @@ export class VisualVehicle
         }
 
         const unlocked = new Set()
-        try
+        const saved = storageGetJson('vn_park_trophies_v1', [])
+        if(Array.isArray(saved))
         {
-            const saved = JSON.parse(localStorage.getItem('vn_park_trophies_v1') || '[]')
-            if(Array.isArray(saved))
+            for(const id of saved)
             {
-                for(const id of saved)
+                if(items.has(id))
                 {
-                    if(items.has(id))
-                    {
-                        unlocked.add(id)
-                        items.get(id).visible = true
-                    }
+                    unlocked.add(id)
+                    items.get(id).visible = true
                 }
             }
         }
-        catch(e) {}
 
         this.cargoTrophies = { group, items, unlocked }
     }
@@ -738,11 +735,7 @@ export class VisualVehicle
         const isNew = !this.cargoTrophies.unlocked.has(id)
         this.cargoTrophies.unlocked.add(id)
         mesh.visible = true
-        try
-        {
-            localStorage.setItem('vn_park_trophies_v1', JSON.stringify([ ...this.cargoTrophies.unlocked ]))
-        }
-        catch(e) {}
+        storageSet('vn_park_trophies_v1', JSON.stringify([ ...this.cargoTrophies.unlocked ]))
         return isNew
     }
 
@@ -932,10 +925,10 @@ export class VisualVehicle
         this.parts.chassis.quaternion.copy(physicalVehicle.quaternion)
         
         // Wheels
-        this.wheels.steering += ((this.game.player.steering * physicalVehicle.steeringAmplitude) - this.wheels.steering) * this.game.ticker.deltaScaled * 16
-
-        const wheelsRotation = (physicalVehicle.forwardSpeed) / physicalVehicle.wheels.settings.radius * 0.006
         const dtWheel = Math.min(0.05, this.game.ticker.deltaScaled || 0.016)
+        this.wheels.steering += ((this.game.player.steering * physicalVehicle.steeringAmplitude) - this.wheels.steering) * (1 - Math.exp(-dtWheel * 16))
+
+        const wheelsRotation = (physicalVehicle.forwardSpeed * dtWheel) / physicalVehicle.wheels.settings.radius * 0.36
         const wheelBlend = 1 - Math.exp(-dtWheel * 18)
         const isJumpActive = !!this.game.player.jumpState?.active
 

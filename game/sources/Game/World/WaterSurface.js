@@ -270,18 +270,13 @@ export class WaterSurface
         /**
          * Blur Output
          */
-         const blurStrength = uniform(0.01)
+         const blurStrength = uniform(0.003)
 
          this.blurOutputNode = Fn(() =>
          {
-            // const blurOutput = boxBlur(viewportSharedTexture(screenUV), {
-			// 	size: 1.5,
-			// 	separation: 3
-			// }).rgb
-
             // Hash blur
-            const blurOutput = hashBlur(viewportSharedTexture(screenUV), 0.01, {
-                repeats: 25,
+            const blurOutput = hashBlur(viewportSharedTexture(screenUV), blurStrength, {
+                repeats: 16,
                 premultipliedAlpha: true
             })
 

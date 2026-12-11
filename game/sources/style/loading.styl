@@ -142,7 +142,7 @@ $loading-teal = #5eead4
         animation loadingArtOut 0.9s ease forwards, loadingDrift 32s ease-out 0.1s forwards
 
     .loading-scrim
-        background linear-gradient(0deg, rgba(11, 13, 20, 0.78) 0%, rgba(11, 13, 20, 0.35) 24%, rgba(11, 13, 20, 0) 42%)
+        background linear-gradient(180deg, rgba(11, 13, 20, 0.56) 0%, rgba(11, 13, 20, 0) 24%), linear-gradient(0deg, rgba(11, 13, 20, 0.78) 0%, rgba(11, 13, 20, 0.35) 24%, rgba(11, 13, 20, 0) 42%)
 
 .loading.is-complete
     background transparent !important // vence o fundo inline do primeiro paint
@@ -175,6 +175,28 @@ $loading-teal = #5eead4
 
     > :nth-child(4)
         animation-delay 0.2s
+
+.loading-ready-brand
+    margin-bottom auto
+    padding-top clamp(6px, 2vh, 18px)
+    pointer-events none
+    text-shadow 0 2px 18px rgba(4, 10, 20, 0.8)
+
+.loading-ready-eyebrow
+    margin 0 0 4px
+    font-weight 700
+    font-size 11px
+    letter-spacing 0.36em
+    text-transform uppercase
+    color $loading-warm
+
+.loading-ready-title
+    margin 0
+    font-weight 900
+    font-size clamp(22px, 3vw, 38px)
+    letter-spacing 0.14em
+    text-transform uppercase
+    color #ffffff
 
 .loading-start
     display inline-flex
@@ -359,6 +381,7 @@ $loading-teal = #5eead4
 
 // Tela baixa (celular deitado): so o convite e o link, para nao cobrir o carro
 @media (max-height: 520px)
+    .loading-ready .loading-ready-brand,
     .loading-ready .loading-controls,
     .loading-ready .loading-controls-touch
         display none !important

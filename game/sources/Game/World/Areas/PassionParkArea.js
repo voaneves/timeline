@@ -647,18 +647,19 @@ export class PassionParkArea extends Area
             p.active = true
             p.mesh.visible = true
         }
+        const t = (key, params) => this.game.i18n.t(key, params)
         this.startGameCommon({
             id: 'agro',
             icon: '🌾',
-            title: 'Colheita Turbo',
-            scoreLabel: 'PONTOS',
-            comboLabel: 'COMBO',
+            title: t('park.agro.title'),
+            scoreLabel: t('park.arcade.score').toUpperCase(),
+            comboLabel: t('park.arcade.combo'),
             center: new THREE.Vector3(24, 0, -16),
             timeLeft: 35,
             score: 0,
             podsRemaining: this.agro.pods.length,
             baleCount: 0,
-            hint: 'Pegue cápsulas douradas e empurre fardos para o Silo (+350)! Ouro: 2800'
+            hint: t('park.agro.hint')
         })
     }
 
@@ -856,12 +857,13 @@ export class PassionParkArea extends Area
         this.game.dayCycles?.override?.start({ progress: 0.86, fogNearRatio: 0.72, fogFarRatio: 1.25 }, 0.8)
         this.skyOverrideActive = true
 
+        const t = (key, params) => this.game.i18n.t(key, params)
         this.startGameCommon({
             id: 'tech',
             icon: '⚡',
-            title: 'Overclock do Cluster',
-            scoreLabel: 'ONDA',
-            comboLabel: 'COMBO',
+            title: t('park.tech.title'),
+            scoreLabel: t('park.arcade.wave'),
+            comboLabel: t('park.arcade.combo'),
             center: new THREE.Vector3(54, 0, -10),
             timeLeft: 28,
             score: 0,
@@ -872,7 +874,7 @@ export class PassionParkArea extends Area
             zapCooldown: 0,
             targetType: 'node',
             targetIdx: 0,
-            hint: 'Conecte o nó marcado pelo laser ciano! Desvie dos feixes vermelhos!'
+            hint: t('park.tech.hint')
         })
         this.pickNextTechTarget()
     }
@@ -1113,18 +1115,19 @@ export class PassionParkArea extends Area
         this.biz.rampArrow.visible = true
         for(const br of this.biz.bears) br.mesh.visible = true
 
+        const t = (key, params) => this.game.i18n.t(key, params)
         this.startGameCommon({
             id: 'business',
             icon: '📈',
-            title: 'Bull Market Rush',
-            scoreLabel: 'VALUATION',
-            comboLabel: 'MULT',
+            title: t('park.business.title'),
+            scoreLabel: t('park.arcade.valuation'),
+            comboLabel: t('park.arcade.mult'),
             center: new THREE.Vector3(56, 0, 22),
             timeLeft: 35,
             score: 0,
             unicornReady: true,
             bearCooldown: 0,
-            hint: 'Pegue IPOs, salte na Rampa SE até o Unicórnio (+$250M) e fuja dos anéis vermelhos!'
+            hint: t('park.business.hint')
         })
     }
 
@@ -1316,12 +1319,13 @@ export class PassionParkArea extends Area
 
     startMusicGame()
     {
+        const t = (key, params) => this.game.i18n.t(key, params)
         this.startGameCommon({
             id: 'music',
             icon: '🎹',
-            title: 'Show das Luzes',
-            scoreLabel: 'ROUND',
-            comboLabel: 'VIDAS',
+            title: t('park.music.title'),
+            scoreLabel: t('park.arcade.round'),
+            comboLabel: t('park.arcade.lives'),
             center: new THREE.Vector3(28, 0, 38),
             timeLeft: 20,
             score: 0,
@@ -1334,7 +1338,7 @@ export class PassionParkArea extends Area
             playIdx: 0,
             beatTimer: 0,
             beatStep: 0,
-            hint: 'Observe as luzes do palco e repita nos pads!'
+            hint: t('park.music.hint')
         })
         this.setupMusicRound(1)
     }
@@ -1546,12 +1550,13 @@ export class PassionParkArea extends Area
             this.gym.plateStages[i].forEach(m => { m.visible = i <= 1 })
         for(const l of this.gym.lamps) l.material = this.palette.warmBulb
 
+        const t = (key, params) => this.game.i18n.t(key, params)
         this.startGameCommon({
             id: 'gym',
             icon: '🏋️',
-            title: 'Desafio PR 220 kg',
-            scoreLabel: 'SÉRIE',
-            comboLabel: 'VIDAS',
+            title: t('park.gym.title'),
+            scoreLabel: t('park.arcade.set'),
+            comboLabel: t('park.arcade.lives'),
             center: new THREE.Vector3(16, 0, 12),
             timeLeft: 30,
             score: 0,
@@ -1566,7 +1571,7 @@ export class PassionParkArea extends Area
                 { kg: 160, speed: 1.55, gStart: 0.37, gEnd: 0.63, pStart: 0.46,  pEnd: 0.54,  plates: 2 },
                 { kg: 220, speed: 2.05, gStart: 0.41, gEnd: 0.59, pStart: 0.47,  pEnd: 0.53,  plates: 3 },
             ],
-            hint: 'Acerte a zona verde ou dourada com [E], [Espaço] ou clicando na barra!'
+            hint: t('park.gym.hint')
         })
         this.gymHitLockTimer = 0.4
     }
@@ -1580,13 +1585,14 @@ export class PassionParkArea extends Area
         const cfg = a.sets[a.setIdx]
         const p = a.needlePos
 
+        const t = (key, params) => this.game.i18n.t(key, params)
         if(p >= cfg.pStart && p <= cfg.pEnd)
         {
             a.score += 500
             a.perfects++
             this.gym.liftAnim = 1.0
             this.hud.playComboHit(5)
-            this.hud.showToast(`⚡ PERFECT ${cfg.kg} kg! +500`, 'gold', 1300)
+            this.hud.showToast(t('park.gym.perfect', { kg: cfg.kg }), 'gold', 1300)
 
             // Onda de choque lanca os kettlebells pelo ar!
             for(const l of this.gym.lamps) l.material = this.palette.goldGlow
@@ -1604,26 +1610,26 @@ export class PassionParkArea extends Area
             a.score += 300
             this.gym.liftAnim = 0.9
             this.hud.playComboHit(2)
-            this.hud.showToast(`💪 BOA! ${cfg.kg} kg! +300`, 'cyan', 1100)
+            this.hud.showToast(t('park.gym.good', { kg: cfg.kg }), 'cyan', 1100)
             a.setIdx++
         }
         else
         {
             a.lives--
             this.hud.playErrorBuzz()
-            this.hud.showToast(`✖ FORA DO RITMO! (${a.lives} vidas)`, 'danger', 1200)
+            this.hud.showToast(t('park.gym.miss', { lives: a.lives }), 'danger', 1200)
             if(a.lives <= 0)
             {
                 const medal = a.setIdx >= 2 ? 'bronze' : 'none'
                 this.finishGame({
                     id: 'gym',
-                    title: 'Desafio PR 220 kg',
+                    title: t('park.gym.title'),
                     score: a.score,
                     scoreText: `${a.score} pts`,
                     medal,
                     color: '#f59e0b',
                     fxPos: new THREE.Vector3(this.gym.cx, 1.5, this.gym.cz),
-                    summaryText: `Séries: ${a.setIdx}/3 · Perfeitos: ${a.perfects}`
+                    summaryText: t('park.gym.failSummary', { sets: a.setIdx, perfects: a.perfects })
                 })
                 return
             }
@@ -1635,13 +1641,13 @@ export class PassionParkArea extends Area
             this.game.explosions?.explode(new THREE.Vector3(this.gym.cx, 0.8, this.gym.cz), 8, 2.2, false, 99)
             this.finishGame({
                 id: 'gym',
-                title: 'Desafio PR 220 kg',
+                title: t('park.gym.title'),
                 score: a.score,
-                scoreText: `${a.score} pts · 220 kg PR!`,
+                scoreText: t('park.gym.prScore', { score: a.score }),
                 medal,
                 color: '#ef4444',
                 fxPos: new THREE.Vector3(this.gym.cx, 1.8, this.gym.cz),
-                summaryText: `Novo PR de 220 kg! Perfeitos: ${a.perfects}/3`
+                summaryText: t('park.gym.prSummary', { perfects: a.perfects })
             })
         }
         else
@@ -1794,7 +1800,7 @@ export class PassionParkArea extends Area
                         a.comboTimer = 4.5
                         this.hud.playComboHit(a.combo)
                         this.game.world?.confetti?.pop(p.pos.clone().setY(1.4))
-                        this.hud.showToast(`+${pts} · COMBO x${a.combo}!`, 'gold', 900)
+                        this.hud.showToast(this.game.i18n.t('park.agro.comboToast', { pts, combo: a.combo }), 'gold', 900)
                     }
                     else if(d < nearestDist)
                     {
@@ -1808,7 +1814,7 @@ export class PassionParkArea extends Area
                 {
                     a.podsRemaining = this.agro.pods.length
                     for(const p of this.agro.pods) { p.active = true; p.mesh.visible = true }
-                    this.hud.showToast('🌾 NOVA SAFRA!', 'cyan', 1000)
+                    this.hud.showToast(this.game.i18n.t('park.agro.newHarvest'), 'cyan', 1000)
                 }
 
                 // Fardos no Silo com bonus + respawn em 1.5s
@@ -1839,7 +1845,7 @@ export class PassionParkArea extends Area
                         a.comboTimer = 5.0
                         this.hud.playComboHit(5)
                         this.game.world?.confetti?.pop(new THREE.Vector3(24 - 3.4, 5.5, -16 - 2.6))
-                        this.hud.showToast(`🚜 FARDO NO SILO! +${pts}`, 'gold', 1250)
+                        this.hud.showToast(this.game.i18n.t('park.agro.baleToast', { pts }), 'gold', 1250)
                     }
                 }
 
@@ -1857,13 +1863,13 @@ export class PassionParkArea extends Area
                     const medal = a.score >= 2800 ? 'gold' : (a.score >= 1800 ? 'silver' : (a.score >= 900 ? 'bronze' : 'none'))
                     this.finishGame({
                         id: 'agro',
-                        title: 'Colheita Turbo',
+                        title: this.game.i18n.t('park.agro.title'),
                         score: a.score,
                         scoreText: `${a.score} pts`,
                         medal,
                         color: '#eab308',
                         fxPos: this.agro.zonePos.clone().setY(2.2),
-                        summaryText: `Fardos no Silo: ${a.baleCount} · Ouro ≥ 2800`
+                        summaryText: this.game.i18n.t('park.agro.summary', { count: a.baleCount })
                     })
                 }
             }
@@ -1925,7 +1931,7 @@ export class PassionParkArea extends Area
                             a.combo = 1
                             a.timeLeft = Math.max(0, a.timeLeft - 2.0)
                             this.hud.playErrorBuzz()
-                            this.hud.showToast('⚡ FIREWALL! -2s', 'danger', 1100)
+                            this.hud.showToast(this.game.i18n.t('park.tech.firewall'), 'danger', 1100)
                             const body = this.game.physicalVehicle?.chassis?.physical?.body
                             if(body)
                             {
@@ -1973,24 +1979,24 @@ export class PassionParkArea extends Area
                             this.tech.holoOrb.material = this.tech.onlineMat
                             this.finishGame({
                                 id: 'tech',
-                                title: 'Overclock do Cluster',
+                                title: this.game.i18n.t('park.tech.title'),
                                 score: a.score,
                                 scoreText: `${a.score} pts`,
                                 medal: 'gold',
                                 color: '#22d3ee',
                                 fxPos: this.tech.holoCenter.clone(),
-                                summaryText: `3/3 Ondas em Overclock! Bônus tempo aplicado`
+                                summaryText: this.game.i18n.t('park.tech.wonSummary')
                             })
                             return
                         }
                         a.wave++
                         a.waveStep = 0
                         a.timeLeft += 8
-                        this.hud.showToast(`🔥 ONDA ${a.wave}! +8s`, 'cyan', 1300)
+                        this.hud.showToast(this.game.i18n.t('park.tech.nextWave', { wave: a.wave }), 'cyan', 1300)
                     }
                     else
                     {
-                        this.hud.showToast(`+${pts} · NÓ CONECTADO!`, 'gold', 900)
+                        this.hud.showToast(this.game.i18n.t('park.tech.nodeConnected', { pts }), 'gold', 900)
                     }
                     this.pickNextTechTarget()
                 }
@@ -2009,13 +2015,13 @@ export class PassionParkArea extends Area
                     const medal = a.wave >= 3 ? 'silver' : (a.wave >= 2 || a.score >= 1000 ? 'bronze' : 'none')
                     this.finishGame({
                         id: 'tech',
-                        title: 'Overclock do Cluster',
+                        title: this.game.i18n.t('park.tech.title'),
                         score: a.score,
                         scoreText: `${a.score} pts`,
                         medal,
                         color: '#22d3ee',
                         fxPos: this.tech.holoCenter.clone(),
-                        summaryText: `Chegou à Onda ${a.wave}/3`
+                        summaryText: this.game.i18n.t('park.tech.waveSummary', { wave: a.wave })
                     })
                 }
             }
@@ -2073,7 +2079,7 @@ export class PassionParkArea extends Area
                         a.combo = 1
                         a.score = Math.max(0, Math.round(a.score * 0.9))
                         this.hud.playErrorBuzz()
-                        this.hud.showToast('🐻 BEAR MARKET! -10%', 'danger', 1100)
+                        this.hud.showToast(this.game.i18n.t('park.business.bear'), 'danger', 1100)
                     }
                 }
 
@@ -2091,7 +2097,7 @@ export class PassionParkArea extends Area
                         a.comboTimer = 5.0
                         this.hud.playFanfare('silver')
                         this.game.world?.confetti?.pop(this.biz.unicornPos.clone())
-                        this.hud.showToast('🦄 UNICÓRNIO AÉREO! +$250M!', 'cyan', 1600)
+                        this.hud.showToast(this.game.i18n.t('park.business.unicorn'), 'cyan', 1600)
                     }
                     else
                     {
@@ -2116,7 +2122,7 @@ export class PassionParkArea extends Area
                         a.combo = Math.min(4, a.combo + 1)
                         a.comboTimer = 4.2
                         this.hud.playComboHit(a.combo)
-                        this.hud.showToast(`+$${pts}M IPO!`, 'gold', 900)
+                        this.hud.showToast(this.game.i18n.t('park.business.ipo', { pts }), 'gold', 900)
                     }
                     else if(!arrowTarget)
                     {
@@ -2145,7 +2151,7 @@ export class PassionParkArea extends Area
                         a.comboTimer = 4.5
                         this.hud.playComboHit(5)
                         this.game.world?.confetti?.pop(dOrb.pos.clone())
-                        this.hud.showToast(`💎 +$${pts}M!`, 'cyan', 1100)
+                        this.hud.showToast(this.game.i18n.t('park.business.diamond', { pts }), 'cyan', 1100)
                     }
                 }
 
@@ -2171,13 +2177,13 @@ export class PassionParkArea extends Area
                     const medal = a.score >= 1000 ? 'gold' : (a.score >= 650 ? 'silver' : (a.score >= 300 ? 'bronze' : 'none'))
                     this.finishGame({
                         id: 'business',
-                        title: 'Bull Market Rush',
+                        title: this.game.i18n.t('park.business.title'),
                         score: a.score,
                         scoreText: `$${a.score}M`,
                         medal,
                         color: '#facc15',
                         fxPos: new THREE.Vector3(56, 2.4, 22),
-                        summaryText: a.score >= 1000 ? 'Meta de $1B atingida!' : `Meta Ouro: $1000M`
+                        summaryText: this.game.i18n.t(a.score >= 1000 ? 'park.business.goalMet' : 'park.business.goalTarget')
                     })
                 }
             }
@@ -2247,7 +2253,7 @@ export class PassionParkArea extends Area
                         {
                             a.subPhase = 'play'
                             a.playIdx = 0
-                            this.hud.showToast('🎵 SUA VEZ! REPITA NOS PADS!', 'cyan', 1200)
+                            this.hud.showToast(this.game.i18n.t('park.music.yourTurn'), 'cyan', 1200)
                         }
                     }
                 }
@@ -2264,8 +2270,8 @@ export class PassionParkArea extends Area
                     comboText: `${'❤️'.repeat(Math.max(0, a.lives))}`,
                     comboHot: a.lives === 3,
                     hint: a.subPhase === 'watch'
-                        ? `Memorize a melodia (${a.watchIdx}/${a.sequence.length})...`
-                        : `Nota ${a.playIdx + 1}/${a.sequence.length} nos pads coloridos!`
+                        ? this.game.i18n.t('park.music.watchHint', { step: a.watchIdx, total: a.sequence.length })
+                        : this.game.i18n.t('park.music.playHint', { step: a.playIdx + 1, total: a.sequence.length })
                 })
 
                 if(a.subPhase === 'play' && a.timeLeft <= 0)
@@ -2273,13 +2279,13 @@ export class PassionParkArea extends Area
                     const medal = a.round >= 3 ? 'silver' : (a.round >= 2 ? 'bronze' : 'none')
                     this.finishGame({
                         id: 'music',
-                        title: 'Show das Luzes',
+                        title: this.game.i18n.t('park.music.title'),
                         score: a.score,
                         scoreText: `${a.score} pts`,
                         medal,
                         color: '#38bdf8',
                         fxPos: new THREE.Vector3(28, 2.2, 38),
-                        summaryText: `Tempo esgotado no Round ${a.round}/3`
+                        summaryText: this.game.i18n.t('park.music.timeoutSummary', { round: a.round })
                     })
                 }
             }
@@ -2314,20 +2320,20 @@ export class PassionParkArea extends Area
                                     this.finaleTimer = 7.5
                                     this.finishGame({
                                         id: 'music',
-                                        title: 'Show das Luzes',
+                                        title: this.game.i18n.t('park.music.title'),
                                         score: a.score,
-                                        scoreText: `${a.score} pts · SHOW COMPLETO!`,
+                                        scoreText: this.game.i18n.t('park.music.fullScore', { score: a.score }),
                                         medal: 'gold',
                                         color: '#34cfc4',
                                         fxPos: p.pos.clone().setY(2.2),
-                                        summaryText: `3/3 Rounds dominados ao vivo!`
+                                        summaryText: this.game.i18n.t('park.music.fullSummary')
                                     })
                                     break
                                 }
                                 else
                                 {
                                     this.hud.playComboHit(a.round + 2)
-                                    this.hud.showToast(`🎶 ROUND ${a.round} COMPLETO!`, 'gold', 1300)
+                                    this.hud.showToast(this.game.i18n.t('park.music.roundComplete', { round: a.round }), 'gold', 1300)
                                     this.setupMusicRound(a.round + 1)
                                 }
                             }
@@ -2341,19 +2347,19 @@ export class PassionParkArea extends Area
                                 const medal = a.round >= 3 ? 'silver' : (a.round >= 2 ? 'bronze' : 'none')
                                 this.finishGame({
                                     id: 'music',
-                                    title: 'Show das Luzes',
+                                    title: this.game.i18n.t('park.music.title'),
                                     score: a.score,
                                     scoreText: `${a.score} pts`,
                                     medal,
                                     color: '#38bdf8',
                                     fxPos: p.pos.clone().setY(2.0),
-                                    summaryText: `Encerrou no Round ${a.round}/3`
+                                    summaryText: this.game.i18n.t('park.music.endSummary', { round: a.round })
                                 })
                                 break
                             }
                             else
                             {
-                                this.hud.showToast(`✖ ERROU! Rever sequência (${a.lives} vidas)`, 'danger', 1300)
+                                this.hud.showToast(this.game.i18n.t('park.music.miss', { lives: a.lives }), 'danger', 1300)
                                 a.subPhase = 'watch'
                                 a.watchIdx = 0
                                 a.watchTimer = 0.65
@@ -2430,7 +2436,7 @@ export class PassionParkArea extends Area
                     cfg.pStart,
                     cfg.pEnd,
                     a.needlePos,
-                    `Série ${a.setIdx + 1}/3 · ${cfg.kg} kg — Aperte [E] ou [Espaço]!`
+                    this.game.i18n.t('park.gym.gaugeCaption', { set: a.setIdx + 1, kg: cfg.kg })
                 )
                 this.hud.updateHud({
                     timeText: `${Math.ceil(a.timeLeft)}s`,
@@ -2446,13 +2452,13 @@ export class PassionParkArea extends Area
                     const medal = a.setIdx >= 2 ? 'bronze' : 'none'
                     this.finishGame({
                         id: 'gym',
-                        title: 'Desafio PR 220 kg',
+                        title: this.game.i18n.t('park.gym.title'),
                         score: a.score,
                         scoreText: `${a.score} pts`,
                         medal,
                         color: '#ef4444',
                         fxPos: new THREE.Vector3(this.gym.cx, 1.5, this.gym.cz),
-                        summaryText: `Tempo esgotado na Série ${a.setIdx + 1}/3`
+                        summaryText: this.game.i18n.t('park.gym.timeoutSummary', { set: a.setIdx + 1 })
                     })
                 }
             }

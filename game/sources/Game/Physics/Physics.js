@@ -298,10 +298,14 @@ export class Physics
             // Retrieve colliders
             const collider1 = this.world.getCollider(event.collider1())
             const collider2 = this.world.getCollider(event.collider2())
+            if(!collider1 || !collider2)
+                return
 
             // Retrieve bodies
             const body1 = collider1.parent()
             const body2 = collider2.parent()
+            if(!body1 || !body2)
+                return
 
             // Retrieve callbacks
             const callback1 = body1.userData?.object?.physical?.onCollision
@@ -312,7 +316,13 @@ export class Physics
             {
                 const mass1 = body1.mass()
                 const mass2 = body2.mass()
-                const force = event.maxForceMagnitude() / (mass1 + mass2)
+                const totalMass = mass1 + mass2
+                if(!Number.isFinite(totalMass) || totalMass <= 0)
+                    return
+
+                const force = event.maxForceMagnitude() / totalMass
+                if(!Number.isFinite(force))
+                    return
                 
                 const position1 = body1.translation()
                 const position2 = body2.translation()

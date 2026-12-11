@@ -123,6 +123,7 @@ export class Foliage
                 toVehicle.mulAssign(vec2(screenSize.x.div(screenSize.y), 1))
                 const distanceToVehicle = toVehicle.length()
                 const distanceFade = smoothstep(this.material.seeThroughEdgeMin, this.material.seeThroughEdgeMax, distanceToVehicle)
+                const ditherFade = distanceFade.mul(distanceFade)
 
                 // Só some o que está na frente do carro: copa atrás dele não o esconde
                 const depth = positionWorld.sub(this.material.seeThroughEye).length()
@@ -131,7 +132,7 @@ export class Foliage
                 // A folha mantem a forma; a transparencia e um dither fino de tela
                 // (subir o limiar da SDF deixava blocos quadrados do tamanho dos texels)
                 const dither = bayer16(screenCoordinate).r.add(0.002)
-                alpha.assign(foliageAlpha().mul(step(dither, distanceFade.max(behind))))
+                alpha.assign(foliageAlpha().mul(step(dither, ditherFade.max(behind))))
             }
             else
             {
@@ -255,7 +256,7 @@ export class Foliage
         this.material.seeThroughEye.value.copy(this.game.view.camera.position)
         this.material.seeThroughDepth.value = this.game.view.camera.position.distanceTo(this.game.physicalVehicle.position)
 
-        this.material.seeThroughEdgeMin.value = 3 / this.game.view.spherical.radius.current * this.seeThroughMultiplier
-        this.material.seeThroughEdgeMax.value = 15 / this.game.view.spherical.radius.current * this.seeThroughMultiplier
+        this.material.seeThroughEdgeMin.value = 2.4 / this.game.view.spherical.radius.current * this.seeThroughMultiplier
+        this.material.seeThroughEdgeMax.value = 9.0 / this.game.view.spherical.radius.current * this.seeThroughMultiplier
     }
 }

@@ -108,15 +108,31 @@ export class Pointer
             this.upcoming.y = y
         }, { passive: true })
 
-        this.element.addEventListener('touchend', (_event) =>
+        const onTouchEnd = (_event) =>
         {
-            _event.preventDefault()
+            if(_event.cancelable)
+                _event.preventDefault()
+
+            if(_event.type === 'touchcancel')
+            {
+                this.upcomingTouches = []
+                this.upcomingDown = false
+                this.pinch.baseDistance = 0
+                this.pinch.distance = 0
+                this.pinch.distanceDelta = 0
+                this.pinch.ratio = 1
+                this.pinch.ratioDelta = 0
+                return
+            }
 
             this.upcomingTouches = [ ..._event.touches ]
 
             if(this.upcomingTouches.length === 0 || this.upcomingTouches.length === 1)
                 this.upcomingDown = false
-        })
+        }
+
+        this.element.addEventListener('touchend', onTouchEnd)
+        this.element.addEventListener('touchcancel', onTouchEnd)
 
         this.element.addEventListener('contextmenu', (_event) =>
         {
@@ -143,7 +159,7 @@ export class Pointer
                 {
                     const dX = this.upcomingTouches[i].clientX - this.upcomingTouches[j].clientX
                     const dY = this.upcomingTouches[i].clientY - this.upcomingTouches[j].clientY
-                    const distance = Math.sqrt(dX * dX, dY * dY)
+                    const distance = Math.hypot(dX, dY)
 
                     if(distance > maxDistance)
                         maxDistance = distance
@@ -159,13 +175,22 @@ export class Pointer
                 this.pinch.baseDistance = this.pinch.distance
             }
         
-            const pinchRatio = this.pinch.distance / this.pinch.baseDistance
-
-            if(pinchRatio !== this.pinch.ratio)
+            if(this.pinch.baseDistance > 1)
             {
-                this.pinch.ratioDelta = pinchRatio - this.pinch.ratio
-                this.pinch.ratio = pinchRatio
-                this.events.trigger('pinch')
+                const pinchRatio = this.pinch.distance / this.pinch.baseDistance
+
+                if(pinchRatio !== this.pinch.ratio)
+                {
+                    this.pinch.ratioDelta = pinchRatio - this.pinch.ratio
+                    this.pinch.ratio = pinchRatio
+                    this.events.trigger('pinch')
+                }
+            }
+            else
+            {
+                this.pinch.ratio = 1
+                this.pinch.ratioDelta = 0
+                this.pinch.distanceDelta = 0
             }
         }
         else

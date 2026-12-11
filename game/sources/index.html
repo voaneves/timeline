@@ -62,11 +62,15 @@
 
         <!-- Pronto: o jogo aparece por tras; clicar em qualquer lugar comeca -->
         <div class="js-loading-ready loading-ready" hidden>
+            <div class="loading-ready-brand">
+                <p class="loading-ready-eyebrow" data-i18n="loading.eyebrow">Um portfólio jogável</p>
+                <p class="loading-ready-title">Victor Neves</p>
+            </div>
             <button class="js-loading-start loading-start" type="button">
                 <span class="loading-start-icon" aria-hidden="true"></span>
                 <span class="js-loading-start-label" data-i18n="loading.clickToExplore">Clique para jogar</span>
             </button>
-            <ul class="js-loading-controls loading-controls" aria-label="Controles">
+            <ul class="js-loading-controls loading-controls" data-i18n-aria="loading.ctrl.aria" aria-label="Controles">
                 <li class="loading-control"><span class="loading-keys loading-keys-wasd" aria-hidden="true"><kbd class="k-w">W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="sr-only">W A S D</span><span data-i18n="loading.ctrl.drive">Dirigir</span></li>
                 <li class="loading-control"><kbd>Shift</kbd><span data-i18n="loading.ctrl.turbo">Turbo</span></li>
                 <li class="loading-control"><kbd data-i18n="loading.key.space">Espaço</kbd><span data-i18n="loading.ctrl.suspension">Suspensão</span></li>
@@ -120,7 +124,7 @@
         </div>
 
         <!-- Menu trigger -->
-        <button class="js-menu-trigger menu-trigger" aria-label="Menu (Esc)">
+        <button class="js-menu-trigger menu-trigger" data-i18n-aria="hud.menuTip" aria-label="Menu (Esc)">
             <span class="trigger-tip" data-i18n="hud.menuTip">Menu (Esc)</span>
             <div class="button-inner">
                 <div class="icon-container">
@@ -135,7 +139,7 @@
         </button>
 
         <!-- Map trigger -->
-        <button class="js-map-trigger map-trigger" aria-label="Mapa (M)">
+        <button class="js-map-trigger map-trigger" data-i18n-aria="hud.mapTip" aria-label="Mapa (M)">
             <span class="trigger-tip" data-i18n="hud.mapTip">Mapa (M)</span>
             <div class="button-inner">
                 <div class="icon-container">
@@ -146,7 +150,7 @@
         </button>
 
         <!-- Audio quick trigger -->
-        <button class="js-audio-trigger audio-trigger" aria-label="Alternar som (L)">
+        <button class="js-audio-trigger audio-trigger" data-i18n-aria="hud.audioTip" aria-label="Alternar som (L)">
             <span class="trigger-tip" data-i18n="hud.audioTip">Alternar som (L)</span>
             <div class="button-inner">
                 <div class="icon-container">
@@ -168,13 +172,13 @@
         </button>
 
         <!-- Touch underwater vertical controls (only visible in touch + underwater) -->
-        <div class="js-uw-touch-vertical uw-touch-vertical" aria-label="Controle de profundidade">
-            <button type="button" class="js-uw-ascend uw-vbtn" aria-label="Subir">&#9650;</button>
-            <button type="button" class="js-uw-descend uw-vbtn" aria-label="Descer">&#9660;</button>
+        <div class="js-uw-touch-vertical uw-touch-vertical" data-i18n-aria="a11y.depthControls" aria-label="Controle de profundidade">
+            <button type="button" class="js-uw-ascend uw-vbtn" data-i18n-aria="a11y.ascend" aria-label="Subir">&#9650;</button>
+            <button type="button" class="js-uw-descend uw-vbtn" data-i18n-aria="a11y.descend" aria-label="Descer">&#9660;</button>
         </div>
 
         <!-- Surface AAA Sector Telemetry Panel -->
-        <button type="button" class="js-zone-hud zone-hud aaa-sector" aria-label="Abrir Mapa">
+        <button type="button" class="js-zone-hud zone-hud aaa-sector" data-i18n-aria="home.cta.map" aria-label="Abrir Mapa">
             <span class="sector-bar"></span>
             <div class="sector-body">
                 <div class="sector-top">
@@ -289,12 +293,12 @@
                         </div>
 
                         <div class="menu-nav-wrap">
-                            <button type="button" class="js-menu-prev nav-kb-hint" aria-label="Anterior">Q</button>
+                            <button type="button" class="js-menu-prev nav-kb-hint" data-i18n-aria="cinematic.prev" aria-label="Anterior">Q</button>
 
                             <nav class="js-navigation navigation">
 
                                 <!-- Intro -->
-                                <button class="js-navigation-item item" data-name="home" aria-label="Início">
+                                <button class="js-navigation-item item" data-name="home" data-i18n-aria="menu.tab.home" aria-label="Início">
                                     <span class="icon-container">
                                         <img src="ui/home.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -302,7 +306,7 @@
                                 </button>
 
                                 <!-- Options -->
-                                <button class="js-navigation-item item" data-name="options" aria-label="Opções">
+                                <button class="js-navigation-item item" data-name="options" data-i18n-aria="menu.tab.options" aria-label="Opções">
                                     <span class="icon-container">
                                         <img src="ui/gear.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -310,7 +314,7 @@
                                 </button>
 
                                 <!-- Controls -->
-                                <button class="js-navigation-item item" data-name="controls" aria-label="Controles">
+                                <button class="js-navigation-item item" data-name="controls" data-i18n-aria="menu.tab.controls" aria-label="Controles">
                                     <span class="icon-container">
                                         <img src="ui/controls/gamepad.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -318,7 +322,7 @@
                                 </button>
 
                                 <!-- Achievements -->
-                                <button class="js-navigation-item item" data-name="achievements" aria-label="Conquistas">
+                                <button class="js-navigation-item item" data-name="achievements" data-i18n-aria="menu.tab.achievements" aria-label="Conquistas">
                                     <span class="icon-container">
                                         <img src="ui/medal.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -326,7 +330,7 @@
                                 </button>
 
                                 <!-- Whispers -->
-                                <button class="js-navigation-item item" data-name="whispers" aria-label="Sussurros">
+                                <button class="js-navigation-item item" data-name="whispers" data-i18n-aria="menu.tab.whispers" aria-label="Sussurros">
                                     <span class="icon-container">
                                         <img src="ui/whispers/whisper-fill.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -334,7 +338,7 @@
                                 </button>
 
                                 <!-- Behind the scene -->
-                                <button class="js-navigation-item item" data-name="behindTheScene" aria-label="Bastidores">
+                                <button class="js-navigation-item item" data-name="behindTheScene" data-i18n-aria="menu.tab.behindTheScene" aria-label="Bastidores">
                                     <span class="icon-container">
                                         <img src="ui/question.svg" width="24" height="24" loading="lazy" alt="">
                                     </span>
@@ -343,7 +347,7 @@
 
                             </nav>
 
-                            <button type="button" class="js-menu-next nav-kb-hint" aria-label="Próximo">E</button>
+                            <button type="button" class="js-menu-next nav-kb-hint" data-i18n-aria="cinematic.next" aria-label="Próximo">E</button>
                         </div>
 
                         <button class="js-close close" data-i18n-aria="menu.close" aria-label="Voltar">
@@ -637,7 +641,7 @@
                                                             <td data-i18n="controls.mk.jump">Jump</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><span class="key">ENTER</span></td>
+                                                            <td><span class="key">E</span> <span data-i18n="common.or">ou</span> <span class="key">ENTER</span></td>
                                                             <td data-i18n="controls.mk.interact">Interact</td>
                                                         </tr>
                                                         <tr>
@@ -1005,6 +1009,43 @@
                 </div>
             </div>
 
+            <!-- Formation (Education Landmark) -->
+            <div class="js-modal modal contact formation" data-name="formation" data-i18n-aria="formation.title" aria-label="Formação &amp; Certificações">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close" data-i18n-aria="a11y.close" aria-label="Fechar">
+                            <img class="icon is-default" src="ui/close.svg" width="24" height="24" loading="lazy" alt="">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="title js-main-focus" tabindex="-1" data-i18n="formation.title">Formação &amp; Certificações</div>
+                        <p class="formation-lead" data-i18n="formation.lead">Base em engenharia, experiência internacional e ciência de dados aplicadas à tecnologia.</p>
+
+                        <div class="formation-grid">
+                            <article class="formation-card">
+                                <span class="formation-period" data-i18n="formation.unicamp.period">2012 – 2018 · Campinas/SP</span>
+                                <h3 class="formation-name" data-i18n="formation.unicamp.title">UNICAMP · Engenharia de Alimentos</h3>
+                                <p class="formation-desc" data-i18n="formation.unicamp.desc">Graduação em engenharia com iniciação científica em nanotubos de TiO₂, Empresa Jr. MTE e projetos sociais.</p>
+                            </article>
+                            <article class="formation-card">
+                                <span class="formation-period" data-i18n="formation.krones.period">2018 · Neutraubling, Alemanha</span>
+                                <h3 class="formation-name" data-i18n="formation.krones.title">KRONES AG · Engenharia Industrial</h3>
+                                <p class="formation-desc" data-i18n="formation.krones.desc">Estágio internacional em manufatura avançada, linhas automatizadas e otimização de processos industriais.</p>
+                            </article>
+                            <article class="formation-card">
+                                <span class="formation-period" data-i18n="formation.ibm.period">2021 · Certificação Profissional</span>
+                                <h3 class="formation-name" data-i18n="formation.ibm.title">IBM Data Science Specialization</h3>
+                                <p class="formation-desc" data-i18n="formation.ibm.desc">Machine Learning, SQL, Python, modelagem estatística e pipelines de analytics ponta a ponta.</p>
+                            </article>
+                        </div>
+
+                        <div class="formation-actions">
+                            <button type="button" class="button is-primary js-formation-go-career" data-i18n="formation.cta.career">Explorar Linha do Tempo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Map -->
             <div class="js-modal modal map" data-name="map" data-i18n-aria="a11y.map" aria-label="Mapa">
 
@@ -1024,9 +1065,11 @@
                         <div class="js-map-legend map-legend">
                             <span class="legend-item is-unvisited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.unvisited">Explorar</span></span>
                             <span class="legend-item is-visited is-surface-only"><i class="dot"></i><span data-i18n="map.legend.visited">Visitado</span></span>
+                            <span class="legend-item is-chapter is-surface-only"><i class="dot"></i><span data-i18n="map.legend.chapter">Capítulo</span></span>
                             <span class="legend-item is-stunt is-surface-only"><i class="dot"></i><span data-i18n="map.legend.stunts">Acrobacias</span></span>
                             <span class="legend-item is-district is-surface-only"><i class="dot"></i><span data-i18n="map.legend.district">Distrito</span></span>
                             <span class="legend-item is-timeline is-surface-only"><i class="dot"></i><span data-i18n="map.legend.timeline">Linha do tempo</span></span>
+                            <span class="legend-item is-now is-surface-only"><i class="dot"></i><span data-i18n="map.legend.now">2026 (Agora)</span></span>
                             <span class="legend-item is-underwater is-surface-only"><i class="dot"></i><span data-i18n="map.legend.underwater">Subaquático</span></span>
                             <span class="legend-item is-capsule is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.capsule">Cápsula</span></span>
                             <span class="legend-item is-beacon is-underwater-only"><i class="dot"></i><span data-i18n="map.legend.beacon">Retorno</span></span>

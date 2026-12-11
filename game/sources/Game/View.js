@@ -637,7 +637,7 @@ export class View
         
         // Focus point
         const targetFocusY = this.game.worldManager?.isUnderwater
-            ? clamp((this.game.player?.position?.y ?? 0) * 0.85, 0, 10.5)
+            ? clamp((this.game.player?.position?.y ?? 0) * 0.88, -14, 10.5)
             : 0
         this.focusPoint.position.y = lerp(this.focusPoint.position.y, targetFocusY, Math.min(1, this.game.ticker.delta * 6))
 
@@ -663,7 +663,7 @@ export class View
 
         }
 
-        const easing = remap(this.focusPoint.easing, 0, 1, 1, this.game.ticker.delta * 10)
+        const easing = Math.min(1, remap(this.focusPoint.easing, 0, 1, 1, this.game.ticker.delta * 10))
         
         const newSmoothFocusPoint = this.focusPoint.smoothedPosition.clone().lerp(this.focusPoint.position, easing)
 
@@ -685,7 +685,8 @@ export class View
         // }
 
         const smoothFocusPointDelta = newSmoothFocusPoint.clone().sub(this.focusPoint.smoothedPosition)
-        const focusPointSpeed = Math.hypot(smoothFocusPointDelta.x, smoothFocusPointDelta.z) / this.game.ticker.delta
+        const dt = this.game.ticker.delta
+        const focusPointSpeed = dt > 1e-6 ? Math.hypot(smoothFocusPointDelta.x, smoothFocusPointDelta.z) / dt : 0
         this.focusPoint.smoothedPosition.copy(newSmoothFocusPoint)
 
         if(this.focusPoint.helper.visible)
@@ -707,7 +708,7 @@ export class View
             if(this.focusPoint.isTracking && this.game.quality.level === 0)
                 this.zoom.ratio += this.zoom.speedAmplitude * zoomSpeedRatio
 
-            this.zoom.smoothedRatio = lerp(this.zoom.smoothedRatio, this.zoom.ratio, this.game.ticker.delta * 10)
+            this.zoom.smoothedRatio = lerp(this.zoom.smoothedRatio, this.zoom.ratio, Math.min(1, this.game.ticker.delta * 10))
         }
 
         // Radius

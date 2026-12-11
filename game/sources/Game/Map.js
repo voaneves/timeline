@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 import { FORMATION, sampleRing } from '../data/timelineRoad.js'
 import { seabedHeight } from '../data/underwaterLayout.js'
+import { storageGetJson } from './utilities/storage.js'
 
 export class Map
 {
@@ -46,6 +47,22 @@ export class Map
         this.modal.events.on('close', () =>
         {
             this.clearHighlighted()
+        })
+
+        this.game.i18n.events.on('change', () =>
+        {
+            if(!this.initiated)
+                return
+
+            this.updateProgress()
+            if(this.modal.isOpen && !this._layoutRaf)
+            {
+                this._layoutRaf = requestAnimationFrame(() =>
+                {
+                    this._layoutRaf = null
+                    this.layoutLabels()
+                })
+            }
         })
 
         this.game.viewport.events.on('change', () =>
@@ -110,7 +127,7 @@ export class Map
             { key: 'map.achievements', respawnName: 'achievements', offset: { x: 0, y: -0.01 } },
             { key: 'map.altar', respawnName: 'altar', offset: { x: 0, y: -0.02 } },
             { key: 'map.career', respawnName: 'career', offset: { x: 0, y: -0.03 } },
-            { key: 'map.circuit', respawnName: 'circuit', offset: { x: -0.02, y: -0.02 } },
+            { key: 'map.circuit', respawnName: 'circuit', offset: { x: -0.02, y: -0.02 }, labelClass: 'is-label-left' },
             { key: 'map.landing', respawnName: 'landing', offset: { x: 0.02, y: 0 } },
             { key: 'map.projects', respawnName: 'projects', offset: { x: 0, y: -0.01 }, labelClass: 'is-label-below' },
             { key: 'map.social', respawnName: 'social', offset: { x: 0, y: -0.02 } },
@@ -182,7 +199,7 @@ export class Map
                 key: 'map.stunts',
                 realm: 'surface',
                 type: 'stunt',
-                className: 'is-stunt-pin is-label-below',
+                className: 'is-stunt-pin',
                 position: new THREE.Vector3(44, 0, 14),
                 onClick: surfaceTeleport(new THREE.Vector3(24.5, 2.2, 10), 0)
             },
@@ -274,9 +291,9 @@ export class Map
             surfaceTeleport(target.position, target.yaw)()
         }
         const districts = [
-            [ 'map.district.agro', 24, -16, 'is-label-right', new THREE.Vector3(23.0, 2.2, -10.2), Math.PI * 0.5 ],
+            [ 'map.district.agro', 24, -16, 'is-label-left', new THREE.Vector3(23.0, 2.2, -10.2), Math.PI * 0.5 ],
             [ 'map.district.tech', 54, -10, '', new THREE.Vector3(54.0, 2.2, -4.0), Math.PI * 0.5 ],
-            [ 'map.district.business', 56, 22, '', new THREE.Vector3(51.2, 2.2, 28.5), 0.95 ],
+            [ 'map.district.business', 56, 22, 'is-label-below', new THREE.Vector3(51.2, 2.2, 28.5), 0.95 ],
             [ 'map.district.music', 28, 38, 'is-label-below', new THREE.Vector3(28.0, 2.2, 46.2), Math.PI * 0.5 ],
             [ 'map.district.gym', 16, 12, 'is-label-below', new THREE.Vector3(16.8, 2.2, 18.2), Math.PI * 0.5 ],
         ]
@@ -297,19 +314,22 @@ export class Map
                 }
             })
         }
-        this.specialLocations.push({
+        const formationApproach = new THREE.Vector3(-50.5, 2.2, 34.5)
+        const formationYaw = Math.atan2(-(28.8 - formationApproach.z), -51.2 - formationApproach.x)
+        this.formationPin = {
             key: 'map.formation',
             realm: 'surface',
             type: 'chapter',
             className: 'is-chapter-pin is-label-below',
             position: new THREE.Vector3(FORMATION.x, 0, FORMATION.z),
-            onClick: teleport(FORMATION.x, FORMATION.z)
-        })
+            onClick: surfaceTeleport(formationApproach, formationYaw)
+        }
+        this.specialLocations.push(this.formationPin)
         this.specialLocations.push({
             key: 'map.testTrack',
             realm: 'surface',
             type: 'stunt',
-            className: 'is-stunt-pin is-label-right',
+            className: 'is-stunt-pin is-label-below',
             position: new THREE.Vector3(39, 0, -13),
             onClick: surfaceTeleport(new THREE.Vector3(39, 2.2, 5), Math.PI * 0.5)
         })
@@ -381,8 +401,6 @@ export class Map
         this.game.i18n.events.on('change', () =>
         {
             syncText()
-            if(this.initiated && this.modal.isOpen)
-                requestAnimationFrame(() => this.layoutLabels())
         })
 
         const trigger = () =>
@@ -514,7 +532,7 @@ export class Map
                 item,
                 el,
                 nc,
-                isRight: el.classList.contains('is-label-right'),
+                isSide: el.classList.contains('is-label-right') || el.classList.contains('is-label-left'),
                 isBelow: (el.classList.contains('is-label-below') || el.classList.contains('is-auto-below')) && !el.classList.contains('is-auto-above'),
                 pinX: elRect.left - containerRect.left + elRect.width * 0.5,
                 pinY: elRect.top - containerRect.top + elRect.height * 0.5,
@@ -552,7 +570,7 @@ export class Map
 
         const flipVertical = (box) =>
         {
-            if(box.isRight)
+            if(box.isSide)
                 return false
 
             const nextBelow = !box.isBelow
@@ -587,7 +605,7 @@ export class Map
         const boxes = visibleItems.map(measureBox)
         for(const box of boxes)
         {
-            if(!box.isRight)
+            if(!box.isSide)
             {
                 const topClipped = !box.isBelow && (box.top - box.hoverPadY < safeTop)
                 const botClipped = box.isBelow && (box.top + box.h + box.hoverPadY > safeBottom)
@@ -599,8 +617,8 @@ export class Map
 
         // Pass 2: collision resolution between visible labels
         boxes.sort((a, b) => (a.pinY - b.pinY) || (a.pinX - b.pinX))
-        const gapX = 4
-        const gapY = 3
+        const gapX = 6
+        const gapY = 5
 
         const getOverlap = (a, b) =>
         {
@@ -631,7 +649,7 @@ export class Map
             return total
         }
 
-        for(let pass = 0; pass < 6; pass++)
+        for(let pass = 0; pass < 12; pass++)
         {
             for(let i = 0; i < boxes.length; i++)
             {
@@ -645,7 +663,7 @@ export class Map
 
                     const tryFlip = (target) =>
                     {
-                        if(target.isRight)
+                        if(target.isSide)
                             return false
                         const prevTotal = totalOverlapArea(target)
                         const snapshot = {
@@ -782,14 +800,9 @@ export class Map
         }
         else
         {
-            try
-            {
-                const raw = localStorage.getItem('vn_park_trophies_v1')
-                const list = raw ? JSON.parse(raw) : []
-                if(Array.isArray(list))
-                    parkCount = list.length
-            }
-            catch(e) {}
+            const list = storageGetJson('vn_park_trophies_v1', [])
+            if(Array.isArray(list))
+                parkCount = list.length
         }
 
         const areasText = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
@@ -800,6 +813,9 @@ export class Map
 
         for(const item of this.locations.items)
             item.element.classList.toggle('is-visited', visited.has(item.respawnName))
+
+        if(this.formationPin?.element)
+            this.formationPin.element.classList.toggle('is-visited', !!this.game.world?.formationLandmark?.visited)
 
         this.game.hud?.refreshMeta?.()
     }

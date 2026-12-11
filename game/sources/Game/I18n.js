@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu'
 import { Events } from './Events.js'
 import dictionaries from '../data/i18n.js'
 import { initialLang } from './utilities/lang.js'
+import { storageSet } from './utilities/storage.js'
 
 export class I18n
 {
@@ -30,7 +31,7 @@ export class I18n
     // Picks the current language from a { 'pt-BR': '...', en: '...' } object
     pick(object)
     {
-        if(typeof object === 'string')
+        if(object === null || typeof object !== 'object' || Array.isArray(object))
             return object
 
         return object[this.lang] ?? object[I18n.DEFAULT]
@@ -64,8 +65,7 @@ export class I18n
 
         this.lang = lang
 
-        try { localStorage.setItem(I18n.STORAGE_KEY, lang) }
-        catch(e) {}
+        storageSet(I18n.STORAGE_KEY, lang)
 
         this.apply()
         this.events.trigger('change', [ this.lang ])

@@ -181,10 +181,10 @@ export class Gamepad
 
                     if(map.action === 'axesToCircle')
                     {
-                        joystick.x = gamepad.axes[map.indexes[0]]
+                        joystick.x = gamepad.axes[map.indexes[0]] ?? 0
                         joystick.safeX = remapClamp(Math.abs(joystick.x), joystickDeadZone, 1, 0, 1) * Math.sign(joystick.x)
 
-                        joystick.y = gamepad.axes[map.indexes[1]]
+                        joystick.y = gamepad.axes[map.indexes[1]] ?? 0
                         joystick.safeY = remapClamp(Math.abs(joystick.y), joystickDeadZone, 1, 0, 1) * Math.sign(joystick.y)
 
                         joystick.angle = Math.atan2(joystick.y, joystick.x)
@@ -238,19 +238,68 @@ export class Gamepad
         }
     }
 
+    resetAllInputs()
+    {
+        for(const buttonName in this.buttons)
+        {
+            const savedButton = this.buttons[ buttonName ]
+            const oldValue = savedButton.value
+            const oldPressed = savedButton.pressed
+
+            savedButton.value = 0
+            savedButton.pressed = false
+
+            if(oldPressed)
+                this.events.trigger('up', [ savedButton ])
+
+            if(oldValue !== 0)
+                this.events.trigger('change', [ savedButton ])
+        }
+
+        for(const joystickName in this.joysticks)
+        {
+            const savedJoystick = this.joysticks[ joystickName ]
+            savedJoystick.x = 0
+            savedJoystick.y = 0
+            savedJoystick.safeX = 0
+            savedJoystick.safeY = 0
+            savedJoystick.angle = 0
+            savedJoystick.radius = 0
+            savedJoystick.safeRadius = 0
+            savedJoystick.active = false
+        }
+    }
+
     update()
     {
         // Get the last non-null gamepad from navigator.getGamepads
-        let gamepad = null
-        for(const _gamepad of navigator.getGamepads())
+        let gamepads = null
+        try
         {
-            if(_gamepad !== null)
-                gamepad = _gamepad
+            gamepads = navigator.getGamepads?.()
+        }
+        catch(error)
+        {
+            this.resetAllInputs()
+            return
+        }
+
+        let gamepad = null
+        if(gamepads)
+        {
+            for(const _gamepad of gamepads)
+            {
+                if(_gamepad !== null)
+                    gamepad = _gamepad
+            }
         }
 
         // Didn't find gamepad
         if(gamepad === null)
+        {
+            this.resetAllInputs()
             return
+        }
 
         // Parse gamepad data
         const gamepadData = this.mappings.parseGamepad(gamepad)

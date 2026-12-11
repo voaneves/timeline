@@ -126,3 +126,70 @@
 
                     .is-mode-gamepad.is-gamepad-xbox &
                         display block
+
+.modal.formation
+    .js-main-focus:focus:not(:focus-visible)
+        outline none
+
+    .content
+        max-width min(760px, 92vw)
+
+        @media only screen and (max-width 520px)
+            max-width calc(100vw - 24px)
+
+    .formation-lead
+        margin -0.6rem auto 1.25rem
+        max-width 54ch
+        text-align center
+        color rgba(226, 245, 255, 0.86)
+        font-size 1.05rem
+        line-height 1.5
+
+    .formation-grid
+        display grid
+        grid-template-columns repeat(3, minmax(0, 1fr))
+        gap 14px
+        margin-bottom 1.5rem
+
+        @media only screen and (max-width 740px)
+            grid-template-columns 1fr
+
+    .formation-card
+        padding 14px 16px
+        border-radius 10px
+        background rgba(8, 28, 50, 0.72)
+        border 1px solid rgba(104, 225, 253, 0.35)
+
+    .formation-period
+        display block
+        margin-bottom 4px
+        color #8beeff
+        font-size 0.85rem
+        font-weight 700
+        letter-spacing 0.04em
+        text-transform uppercase
+
+    .formation-name
+        margin 0 0 6px
+        color #ffffff
+        font-size 1.15rem
+        font-weight 800
+
+    .formation-desc
+        margin 0
+        color rgba(226, 245, 255, 0.82)
+        font-size 0.92rem
+        line-height 1.45
+
+    .formation-actions
+        display flex
+        justify-content center
+
+        .button.is-primary
+            background linear-gradient(135deg, #22b8b0, #0f6e8c)
+            border-color rgba(139, 238, 255, 0.85)
+            color #ffffff
+
+            html:not(.is-mode-touch) &:hover
+                background linear-gradient(135deg, #2cd6cd, #1485a8)
+                border-color #ffffff

@@ -33,6 +33,7 @@ import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
 import { StuntPark } from './StuntPark.js'
 import { TimelineRoad } from './TimelineRoad.js'
+import { FormationLandmark } from './FormationLandmark.js'
 import { HeavenlySky } from './HeavenlySky.js'
 import { OceanPassage } from './OceanPassage.js'
 
@@ -92,6 +93,7 @@ export class World
             this.areas = new Areas()
             this.stuntPark = new StuntPark()
             this.timelineRoad = new TimelineRoad()
+            this.formationLandmark = new FormationLandmark()
             this.heavenlySky = new HeavenlySky(this.areas.altar?.position)
             this.oceanPassage = new OceanPassage()
         }

@@ -1,3 +1,5 @@
+import { storageGet } from './storage.js'
+
 // Idioma da primeira visita e preferencia salva, usado pelo jogo e pela versao em texto
 export const LANGS = [ 'pt-BR', 'en' ]
 export const DEFAULT_LANG = 'pt-BR'
@@ -21,13 +23,9 @@ export function detectLang()
 
 export function initialLang()
 {
-    try
-    {
-        const stored = localStorage.getItem(LANG_STORAGE_KEY)
-        if(LANGS.includes(stored))
-            return stored
-    }
-    catch(e) {}
+    const stored = storageGet(LANG_STORAGE_KEY)
+    if(LANGS.includes(stored))
+        return stored
 
     return detectLang()
 }

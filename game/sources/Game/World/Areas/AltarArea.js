@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { alea } from 'seedrandom'
 import { Area } from './Area.js'
 import { Player } from '../../Player.js'
+import { storageGet, storageSet } from '../../utilities/storage.js'
 
 export class AltarArea extends Area
 {
@@ -41,10 +42,8 @@ export class AltarArea extends Area
         // Standalone => local persistence
         if(this.game.server.isStandalone)
         {
-            let stored = 0
-            try { stored = parseInt(localStorage.getItem(AltarArea.STORAGE_KEY), 10) } catch(error) {}
-            if(!Number.isFinite(stored) || stored < 0)
-                stored = 0
+            const parsed = parseInt(storageGet(AltarArea.STORAGE_KEY, '0'), 10)
+            const stored = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
 
             this.updateText(stored)
             this.progressUniform.value = (stored % 5) / 5
@@ -461,8 +460,7 @@ export class AltarArea extends Area
         this.updateText(value)
         this.progressUniform.value = (value % 5) / 5
 
-        try { localStorage.setItem(AltarArea.STORAGE_KEY, String(value)) }
-        catch(error) {}
+        storageSet(AltarArea.STORAGE_KEY, value)
 
         // Celestial breeze every 5 visits
         if(value % 5 === 0)

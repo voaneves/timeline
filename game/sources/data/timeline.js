@@ -12,6 +12,10 @@ export default [
         lane: 'a',
         period: '1994 – 2011',
         accent: '#3b9eff',
+        sign: {
+            'pt-BR': [ 'ORIGENS · ARAGUAÍNA/TO', '1994–2011 · Ponto Interativo' ],
+            en: [ 'ORIGINS · ARAGUAÍNA/TO', '1994–2011 · First Blog' ],
+        },
         title: {
             'pt-BR': 'Origens · Araguaína/TO',
             en: 'Origins · Araguaína, Brazil',
@@ -41,6 +45,10 @@ export default [
         lane: 'b',
         period: '2012 – 2018',
         accent: '#ff8a3d',
+        sign: {
+            'pt-BR': [ 'UNICAMP', '2012–2018 · ONGs · IC' ],
+            en: [ 'UNICAMP', '2012–2018 · NGOs · Research' ],
+        },
         title: {
             'pt-BR': 'UNICAMP · Engenharia & Pesquisa',
             en: 'UNICAMP · Engineering & Research',
@@ -70,6 +78,10 @@ export default [
         lane: 'a',
         period: '2017 – 2019',
         accent: '#34cfc4',
+        sign: {
+            'pt-BR': [ 'COCA-COLA FEMSA & KRONES', '2017–2019 · Alemanha · Trainee' ],
+            en: [ 'COCA-COLA FEMSA & KRONES', '2017–2019 · Germany · Trainee' ],
+        },
         title: {
             'pt-BR': 'Indústria · Coca-Cola FEMSA & KRONES/AG',
             en: 'Industry · Coca-Cola FEMSA & KRONES/AG',
@@ -99,6 +111,10 @@ export default [
         lane: 'b',
         period: '2019 – 2021',
         accent: '#7ed957',
+        sign: {
+            'pt-BR': [ 'DAMÁSIO & DADOS', '2019–2021 · IBM Data Science' ],
+            en: [ 'DAMÁSIO & DATA', '2019–2021 · IBM Data Science' ],
+        },
         title: {
             'pt-BR': 'Dados & Analytics · Damásio & IBM',
             en: 'Data & Analytics · Damásio & IBM',
@@ -128,6 +144,10 @@ export default [
         lane: 'a',
         period: '2022 – 2024',
         accent: '#3b9eff',
+        sign: {
+            'pt-BR': [ 'APPS, WEB & SEBRAE', '2022–2024 · ALI · Casamento' ],
+            en: [ 'APPS, WEB & SEBRAE', '2022–2024 · Innovation · Apps' ],
+        },
         title: {
             'pt-BR': 'Apps, Web & SEBRAE',
             en: 'Apps, Web & SEBRAE',
@@ -157,6 +177,10 @@ export default [
         lane: 'c',
         period: { 'pt-BR': '2022 – hoje', en: '2022 – today' },
         accent: '#ffd166',
+        sign: {
+            'pt-BR': [ 'TRANSFORMAÇÃO DIGITAL', '2022–HOJE · Open Source' ],
+            en: [ 'DIGITAL TRANSFORMATION', '2022–TODAY · Open Source' ],
+        },
         title: {
             'pt-BR': 'Transformação Digital · GitOps & Open Source',
             en: 'Digital Transformation · GitOps & Open Source',

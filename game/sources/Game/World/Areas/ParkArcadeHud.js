@@ -1,3 +1,5 @@
+import { storageGetJson, storageSet } from '../../utilities/storage.js'
+
 const STORAGE_KEY = 'vn_park_records_v1'
 const MEDAL_RANK = { none: 0, bronze: 1, silver: 2, gold: 3 }
 const MEDAL_ICON = { none: '🎯', bronze: '🥉', silver: '🥈', gold: '🏆' }
@@ -21,34 +23,30 @@ export class ParkArcadeHud
 
     loadRecords()
     {
-        try
-        {
-            const raw = localStorage.getItem(STORAGE_KEY)
-            return raw ? JSON.parse(raw) : {}
-        }
-        catch(e)
-        {
-            return {}
-        }
+        const parsed = storageGetJson(STORAGE_KEY, null)
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
     }
 
     getRecord(id)
     {
-        return this.records[id] || { bestScore: 0, medal: 'none' }
+        const rec = this.records[id]
+        if(!rec || typeof rec !== 'object')
+            return { bestScore: 0, medal: 'none' }
+
+        const bestScore = Number.isFinite(rec.bestScore) && rec.bestScore >= 0 ? rec.bestScore : 0
+        const medal = Object.hasOwn(MEDAL_RANK, rec.medal) ? rec.medal : 'none'
+        return { bestScore, medal }
     }
 
     saveRecord(id, score, medal)
     {
+        const safeScore = Number.isFinite(score) && score >= 0 ? score : 0
         const prev = this.getRecord(id)
-        const isNewBest = score > prev.bestScore
-        const bestScore = Math.max(prev.bestScore, score)
+        const isNewBest = safeScore > prev.bestScore
+        const bestScore = Math.max(prev.bestScore, safeScore)
         const bestMedal = (MEDAL_RANK[medal] || 0) >= (MEDAL_RANK[prev.medal] || 0) ? medal : prev.medal
         this.records[id] = { bestScore, medal: bestMedal }
-        try
-        {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.records))
-        }
-        catch(e) {}
+        storageSet(STORAGE_KEY, JSON.stringify(this.records))
         return { isNewBest, bestScore, bestMedal }
     }
 
@@ -197,7 +195,7 @@ export class ParkArcadeHud
         this.el.exitBtn.textContent = `${this.t('park.arcade.exit')} (Esc)`
         this.el.lblTime.textContent = timeLabel || this.t('park.arcade.time')
         this.el.lblScore.textContent = scoreLabel || this.t('park.arcade.score')
-        this.el.lblCombo.textContent = comboLabel || 'COMBO'
+        this.el.lblCombo.textContent = comboLabel || this.t('park.arcade.combo')
         this.el.lblBest.textContent = this.t('park.arcade.best')
         this.el.best.textContent = rec.bestScore > 0
             ? `${MEDAL_ICON[rec.medal] || ''} ${rec.bestScore}`

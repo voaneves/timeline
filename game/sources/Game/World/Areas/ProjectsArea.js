@@ -54,6 +54,11 @@ export class ProjectsArea extends Area
         this.setAnvil()
         this.setAchievement()
 
+        this.game.i18n.events.on('change', () =>
+        {
+            this.redrawLocalizedTexts()
+        })
+
         this.changeProject(0, ProjectsArea.DIRECTION_NEXT, false, true)
 
         // Debug
@@ -786,7 +791,7 @@ export class ProjectsArea extends Area
                         item.group.visible = true
                         gsap.to(item.group.scale, { x: 1, y: 1, z: 1, duration: 1, delay: 0.2 * i, ease: 'back.out(2)', overwrite: true })
 
-                        item.textCanvas.updateText(attribute)
+                        item.textCanvas.updateText(this.game.i18n.pick(attribute))
 
                         item.group.position.y = - i * 0.75
                         
@@ -919,8 +924,8 @@ export class ProjectsArea extends Area
                 gsap.to(this.adjacents.previous.inner.rotation, { z: 0, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
                 gsap.to(this.adjacents.next.inner.rotation, { z: 0, duration: 1, delay: 0.4, ease: 'back.out(2)', overwrite: true })
 
-                this.adjacents.previous.textCanvas.updateText(this.navigation.previous.titleSmall)
-                this.adjacents.next.textCanvas.updateText(this.navigation.next.titleSmall)
+                this.adjacents.previous.textCanvas.updateText(this.game.i18n.pick(this.navigation.previous.titleSmall))
+                this.adjacents.next.textCanvas.updateText(this.game.i18n.pick(this.navigation.next.titleSmall))
             })
         }
     }
@@ -959,7 +964,7 @@ export class ProjectsArea extends Area
 
                 gsap.to(this.title.inner.rotation, { x: Math.PI * 2 * rotationDirection, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
 
-                this.title.textCanvas.updateText(this.navigation.current.title)
+                this.title.textCanvas.updateText(this.game.i18n.pick(this.navigation.current.title))
             } })
         }
     }
@@ -1517,6 +1522,24 @@ export class ProjectsArea extends Area
         this.changeProject(this.navigation.index + 1, ProjectsArea.DIRECTION_NEXT)
 
         this.blackBoard.active = false
+    }
+
+    redrawLocalizedTexts()
+    {
+        if(!this.navigation?.current)
+            return
+
+        this.title?.textCanvas?.updateText(this.game.i18n.pick(this.navigation.current.title))
+        this.adjacents?.previous?.textCanvas?.updateText(this.game.i18n.pick(this.navigation.previous.titleSmall))
+        this.adjacents?.next?.textCanvas?.updateText(this.game.i18n.pick(this.navigation.next.titleSmall))
+
+        for(const name of this.attributes?.names || [])
+        {
+            const item = this.attributes.items[name]
+            const attribute = this.navigation.current.attributes?.[name]
+            if(item?.textCanvas && attribute)
+                item.textCanvas.updateText(this.game.i18n.pick(attribute))
+        }
     }
 
     changeProject(index = 0, direction = ProjectsArea.DIRECTION_NEXT, firstImage = false, silent = false)

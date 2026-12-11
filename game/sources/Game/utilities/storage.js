@@ -1,10 +1,22 @@
 const memoryFallback = new Map()
 
+const getLocalStorage = () =>
+{
+    try
+    {
+        if(typeof window !== 'undefined' && window.localStorage)
+            return window.localStorage
+    }
+    catch(e) {}
+    return null
+}
+
 export function storageGet(key, fallback = null)
 {
     try
     {
-        const val = window.localStorage.getItem(key)
+        const storage = getLocalStorage()
+        const val = storage ? storage.getItem(key) : null
         if(val !== null)
             return val
     }
@@ -19,7 +31,7 @@ export function storageSet(key, value)
     memoryFallback.set(key, str)
     try
     {
-        window.localStorage.setItem(key, str)
+        getLocalStorage()?.setItem(key, str)
     }
     catch(e) {}
 }
@@ -29,7 +41,7 @@ export function storageRemove(key)
     memoryFallback.delete(key)
     try
     {
-        window.localStorage.removeItem(key)
+        getLocalStorage()?.removeItem(key)
     }
     catch(e) {}
 }

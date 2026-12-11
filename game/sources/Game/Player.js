@@ -24,6 +24,8 @@ export class Player
         this.jumpState = { active: false, timer: 0, cooldown: 0, duration: 0.16 }
         this.wasJumpActionActive = false
         this.honkBounce = { index: -1, timer: 0 }
+        this.waterStuckTime = 0
+        this.lastWaterHintTime = -Infinity
 
         const respawn = this.game.respawns.getDefault()
 
@@ -152,11 +154,9 @@ export class Player
 
                     const volume = brakeEffect * 0.4
                     const delta = volume - item.volume
+                    const rate = delta > 0 ? 20 : 5
 
-                    if(delta > 0)
-                        item.volume += delta * this.game.ticker.deltaScaled * 20
-                    else
-                        item.volume += delta * this.game.ticker.deltaScaled * 5
+                    item.volume += delta * (1 - Math.exp(-this.game.ticker.deltaScaled * rate))
                     
                     item.rate = 0.8
                 }
@@ -179,10 +179,10 @@ export class Player
                     const delta = volume - item.volume
                     const easing = delta > 0 ? 10 : 2.5
                     
-                    item.volume += delta * this.game.ticker.deltaScaled * easing
+                    item.volume += delta * (1 - Math.exp(-this.game.ticker.deltaScaled * easing))
 
                     const rate = remapClamp(accelerating * boosting, 0, 1, 0.6, 1.1)
-                    item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
+                    item.rate += (rate - item.rate) * (1 - Math.exp(-this.game.ticker.deltaScaled * 5))
                 }
             })
 
@@ -199,10 +199,10 @@ export class Player
                     const delta = volume - item.volume
                     const easing = delta > 0 ? 10 : 2.5
                     
-                    item.volume += delta * this.game.ticker.deltaScaled * easing
+                    item.volume += delta * (1 - Math.exp(-this.game.ticker.deltaScaled * easing))
 
                     const rate = remapClamp(speedEffect, 0, 1, 1, 2)
-                    item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
+                    item.rate += (rate - item.rate) * (1 - Math.exp(-this.game.ticker.deltaScaled * 5))
                 }
             })
         }
@@ -221,10 +221,10 @@ export class Player
                 const delta = volume - item.volume
                 const easing = delta > 0 ? 10 : 1
                 
-                item.volume += delta * this.game.ticker.deltaScaled * easing
+                item.volume += delta * (1 - Math.exp(-this.game.ticker.deltaScaled * easing))
 
                 const rate = 0.95 + Math.abs(this.game.player.accelerating) * 2
-                item.rate += (rate - item.rate) * this.game.ticker.deltaScaled * 5
+                item.rate += (rate - item.rate) * (1 - Math.exp(-this.game.ticker.deltaScaled * 5))
             }
         })
     }
@@ -321,11 +321,13 @@ export class Player
             this.honkBounce.timer = 0
             this.suspensions.fill('low')
             this.distanceDriven?.flush?.()
+            this.timePlayed?.flush?.()
         })
 
         window.addEventListener('pagehide', () =>
         {
             this.distanceDriven?.flush?.()
+            this.timePlayed?.flush?.()
         })
     }
 
@@ -375,7 +377,8 @@ export class Player
         this.distanceDriven = {}
 
         const localDistanceDriven = storageGet('distanceDriven')
-        this.distanceDriven.value = localDistanceDriven ? parseInt(localDistanceDriven) : 0
+        const parsedDistance = localDistanceDriven !== null ? Number(localDistanceDriven) : 0
+        this.distanceDriven.value = Number.isFinite(parsedDistance) && parsedDistance >= 0 ? parsedDistance : 0
         this.distanceDriven.floored = Math.floor(this.distanceDriven.value)
         this.distanceDriven.lastSaved = this.distanceDriven.floored
         this.distanceDriven.flush = () =>
@@ -511,15 +514,29 @@ export class Player
     setTimePlayed()
     {
         const localTimePlayed = storageGet('timePlayed')
+        const parsedTime = localTimePlayed !== null ? Number(localTimePlayed) : 0
         this.timePlayed = {}
-        this.timePlayed.all = localTimePlayed ? parseFloat(localTimePlayed) : 0
+        this.timePlayed.all = Number.isFinite(parsedTime) && parsedTime >= 0 ? parsedTime : 0
         this.timePlayed.session = 0
         this.timePlayed.achieved = false
+        this.timePlayed.lastSaved = Math.floor(this.timePlayed.all)
+        this.timePlayed.flush = () =>
+        {
+            if(!Number.isFinite(this.timePlayed.all))
+                return
+            const rounded = Math.floor(this.timePlayed.all)
+            if(rounded !== this.timePlayed.lastSaved)
+            {
+                storageSet('timePlayed', rounded)
+                this.timePlayed.lastSaved = rounded
+            }
+        }
 
         setInterval(() =>
         {
-            storageSet('timePlayed', this.timePlayed.all)
-        }, 1000)
+            if(!document.hidden)
+                this.timePlayed.flush()
+        }, 20000)
     }
 
     respawn(respawnName = null, callback = null)
@@ -792,10 +809,51 @@ export class Player
             this.game.achievements.setProgress('fullDay', 1)
         }
 
-        // Sea achievement
+        // Sea achievement & surface containment + stuck hint
         const distanceToCenter = this.position2.length()
         if(distanceToCenter > 120)
             this.game.achievements.setProgress('sea', 1)
+
+        if(!this.game.worldManager?.isUnderwater && this.state === Player.STATE_DEFAULT && !this.isRespawning)
+        {
+            const dtWater = Math.min(0.05, this.game.ticker.delta || 0.016)
+            if(this.position.y < this.game.water.surfaceElevation - 0.15)
+            {
+                this.waterStuckTime += dtWater
+                if(this.waterStuckTime >= 3.0 && this.game.ticker.elapsed - this.lastWaterHintTime > 20)
+                {
+                    this.lastWaterHintTime = this.game.ticker.elapsed
+                    this.game.notifications?.show(
+                        /* html */`<div class="top"><div class="title">${this.game.i18n.t('water.stuckHint')}</div></div>`,
+                        'hint',
+                        4,
+                        null,
+                        'water-stuck-hint'
+                    )
+                }
+            }
+            else
+            {
+                this.waterStuckTime = 0
+            }
+
+            if(distanceToCenter > 140)
+            {
+                this.waterStuckTime = 0
+                this.game.notifications?.show(
+                    /* html */`<div class="top"><div class="title">${this.game.i18n.t('water.oceanLimit')}</div></div>`,
+                    'hint',
+                    3.5,
+                    null,
+                    'ocean-limit'
+                )
+                this.respawn()
+            }
+        }
+        else
+        {
+            this.waterStuckTime = 0
+        }
 
         // Go high achievements
         if(!this.game.worldManager?.isUnderwater)
