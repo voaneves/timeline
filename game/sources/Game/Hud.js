@@ -164,6 +164,8 @@ export class Hud
             this.el.sectorRoot.addEventListener('click', (event) =>
             {
                 event.preventDefault()
+                if(event.detail > 0)
+                    this.el.sectorRoot.blur()
                 this.game.modals.open('map')
             })
         }

@@ -157,6 +157,19 @@ export class Map
             })
         }
 
+        const surfaceTeleport = (position, yaw) => () =>
+        {
+            const move = () =>
+            {
+                this.game.physicalVehicle.moveTo(position, yaw)
+                this.game.view.focusPoint.isTracking = true
+            }
+            if(this.game.worldManager?.isUnderwater)
+                this.game.worldManager.exitUnderwater(null, move)
+            else
+                move()
+        }
+
         // Pins especiais de transicao entre reinos, arena acrobatica e capsulas subaquaticas
         this.specialLocations = [
             {
@@ -165,13 +178,7 @@ export class Map
                 type: 'stunt',
                 className: 'is-stunt-pin is-label-below',
                 position: new THREE.Vector3(44, 0, 14),
-                onClick: () =>
-                {
-                    if(this.game.worldManager?.isUnderwater)
-                        this.game.worldManager.exitUnderwater()
-                    this.game.physicalVehicle.moveTo(new THREE.Vector3(24.5, 2.2, 10), 0)
-                    this.game.view.focusPoint.isTracking = true
-                }
+                onClick: surfaceTeleport(new THREE.Vector3(24.5, 2.2, 10), 0)
             },
             {
                 key: 'map.underwater',
@@ -257,20 +264,17 @@ export class Map
         }
         const teleport = (x, z) => () =>
         {
-            if(this.game.worldManager?.isUnderwater)
-                this.game.worldManager.exitUnderwater()
             const target = onRing(x, z)
-            this.game.physicalVehicle.moveTo(target.position, target.yaw)
-            this.game.view.focusPoint.isTracking = true
+            surfaceTeleport(target.position, target.yaw)()
         }
         const districts = [
-            [ 'map.district.agro', 24, -16, 'is-label-right' ],
-            [ 'map.district.tech', 54, -10, '' ],
-            [ 'map.district.business', 56, 22, '' ],
-            [ 'map.district.music', 28, 38, 'is-label-below' ],
-            [ 'map.district.gym', 16, 12, 'is-label-below' ],
+            [ 'map.district.agro', 24, -16, 'is-label-right', new THREE.Vector3(23.0, 2.2, -10.2), Math.PI * 0.5 ],
+            [ 'map.district.tech', 54, -10, '', new THREE.Vector3(54.0, 2.2, -4.0), Math.PI * 0.5 ],
+            [ 'map.district.business', 56, 22, '', new THREE.Vector3(51.2, 2.2, 28.5), 0.95 ],
+            [ 'map.district.music', 28, 38, 'is-label-below', new THREE.Vector3(28.0, 2.2, 46.2), Math.PI * 0.5 ],
+            [ 'map.district.gym', 16, 12, 'is-label-below', new THREE.Vector3(16.8, 2.2, 18.2), Math.PI * 0.5 ],
         ]
-        for(const [ key, x, z, labelClass ] of districts)
+        for(const [ key, x, z, labelClass, spawnPos, spawnYaw ] of districts)
         {
             this.specialLocations.push({
                 key,
@@ -278,7 +282,7 @@ export class Map
                 type: 'district',
                 className: `is-district-pin ${labelClass}`,
                 position: new THREE.Vector3(x, 0, z),
-                onClick: teleport(x, z)
+                onClick: surfaceTeleport(spawnPos, spawnYaw)
             })
         }
         this.specialLocations.push({
@@ -295,13 +299,7 @@ export class Map
             type: 'stunt',
             className: 'is-stunt-pin is-label-right',
             position: new THREE.Vector3(39, 0, -13),
-            onClick: () =>
-            {
-                if(this.game.worldManager?.isUnderwater)
-                    this.game.worldManager.exitUnderwater()
-                this.game.physicalVehicle.moveTo(new THREE.Vector3(39, 2.2, 5), Math.PI * 0.5)
-                this.game.view.focusPoint.isTracking = true
-            }
+            onClick: surfaceTeleport(new THREE.Vector3(39, 2.2, 5), Math.PI * 0.5)
         })
 
         // Subaquático: Jardim de Corais (sul, raso) e Abismo das Ruínas (norte, o ponto mais fundo)
@@ -377,9 +375,11 @@ export class Map
 
         const trigger = () =>
         {
+            if(this.game.worldManager?.transitioning)
+                return
             this.clearHighlighted()
-            onActivate()
             this.game.modals.close()
+            onActivate()
         }
 
         element.addEventListener('click', trigger)
@@ -831,11 +831,11 @@ export class Map
         
         element.addEventListener('click', (event) =>
         {
+            if(event.detail > 0)
+                element.blur()
+            if(this.game.worldManager?.transitioning)
+                return
             this.game.modals.open('map')
-        })
-        element.addEventListener('keydown', (event) =>
-        {
-            event.preventDefault()
         })
 
         const cinMapBtn = this.game.domElement.querySelector('.js-cin-map')
@@ -844,6 +844,10 @@ export class Map
             cinMapBtn.addEventListener('click', (event) =>
             {
                 event.preventDefault()
+                if(event.detail > 0)
+                    cinMapBtn.blur()
+                if(this.game.worldManager?.transitioning)
+                    return
                 this.game.modals.open('map')
             })
         }
@@ -859,6 +863,8 @@ export class Map
         {
             if(action.active)
             {
+                if(this.game.worldManager?.transitioning)
+                    return
                 if(!this.modal.isOpen)
                     this.game.modals.open('map')
                 else

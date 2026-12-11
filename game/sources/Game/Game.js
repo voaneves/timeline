@@ -70,19 +70,16 @@ export class Game
         this.init().catch((error) => this.handleFatalError(error))
     }
 
-    handleFatalError(error)
+    renderRecoveryOverlay({ className, title, message, showExternalLinks = false })
     {
-        console.error('Fatal initialization error:', error)
-        // A tela de carregamento (z-index 1000, irmã de .game) cobriria o card de erro
-        document.querySelector('.js-loading')?.remove()
         this.domElement?.removeAttribute('inert')
         const host = this.domElement || document.querySelector('.game') || document.body
-        if(!host || host.querySelector('.js-fatal-fallback'))
+        if(!host || host.querySelector(`.${className}`))
             return
 
         const isPt = (this.i18n?.lang || document.documentElement.lang || 'pt-BR').startsWith('pt')
         const card = document.createElement('div')
-        card.className = 'js-fatal-fallback'
+        card.className = className
         card.setAttribute('role', 'alert')
         card.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#0c2a48,#05101d);color:#eef9ff;font-family:Nunito,system-ui,sans-serif;'
 
@@ -91,18 +88,11 @@ export class Game
 
         const h1 = document.createElement('h1')
         h1.style.cssText = 'margin:0 0 10px;font-size:22px;font-weight:900;color:#ffffff;'
-        h1.textContent = isPt ? 'Não foi possível iniciar o cenário 3D' : 'Unable to start the 3D experience'
+        h1.textContent = title
 
         const p = document.createElement('p')
         p.style.cssText = 'margin:0 0 18px;font-size:14px;line-height:1.5;color:#cbd5e1;'
-        const noGraphics = !navigator.gpu && !document.createElement('canvas').getContext('webgl2')
-        p.textContent = noGraphics
-            ? (isPt
-                ? 'Este navegador não oferece WebGPU nem WebGL 2. Use uma versão recente do Chrome, Edge, Firefox ou Safari, ou leia o conteúdo em texto.'
-                : 'This browser supports neither WebGPU nor WebGL 2. Use a recent Chrome, Edge, Firefox or Safari, or read the content as text.')
-            : isPt
-            ? 'Seu navegador pode estar com aceleração de hardware/WebGPU desativada ou restrição de rede ao carregar os assets.'
-            : 'Your browser may have hardware acceleration/WebGPU disabled or a network restriction loading assets.'
+        p.textContent = message
 
         const actions = document.createElement('div')
         actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;'
@@ -113,30 +103,81 @@ export class Game
         reloadBtn.style.cssText = 'padding:9px 16px;border-radius:8px;border:0;background:#34cfc4;color:#061424;font-weight:800;cursor:pointer;'
         reloadBtn.addEventListener('click', () => location.reload())
 
-        const siteLink = document.createElement('a')
-        siteLink.href = 'https://voaneves.com/#contato'
-        siteLink.target = '_blank'
-        siteLink.rel = 'noopener noreferrer'
-        siteLink.textContent = isPt ? 'Contato direto' : 'Direct contact'
-        siteLink.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
-
-        const ghLink = document.createElement('a')
-        ghLink.href = 'https://github.com/voaneves/timeline'
-        ghLink.target = '_blank'
-        ghLink.rel = 'noopener noreferrer'
-        ghLink.textContent = 'GitHub'
-        ghLink.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
-
+        const linkStyle = 'padding:9px 16px;border-radius:8px;border:1px solid rgba(104,225,253,0.35);color:#eef9ff;text-decoration:none;font-weight:700;'
         // Saida para quem nao consegue abrir o 3D: mesmo conteudo em texto
         const textLink = document.createElement('a')
         textLink.href = './texto.html'
         textLink.textContent = isPt ? 'Ler em texto' : 'Read as text'
-        textLink.style.cssText = ghLink.style.cssText
+        textLink.style.cssText = linkStyle
 
-        actions.append(reloadBtn, textLink, siteLink, ghLink)
+        actions.append(reloadBtn, textLink)
+
+        if(showExternalLinks)
+        {
+            const siteLink = document.createElement('a')
+            siteLink.href = 'https://voaneves.com/#contato'
+            siteLink.target = '_blank'
+            siteLink.rel = 'noopener noreferrer'
+            siteLink.textContent = isPt ? 'Contato direto' : 'Direct contact'
+            siteLink.style.cssText = linkStyle
+
+            const ghLink = document.createElement('a')
+            ghLink.href = 'https://github.com/voaneves/timeline'
+            ghLink.target = '_blank'
+            ghLink.rel = 'noopener noreferrer'
+            ghLink.textContent = 'GitHub'
+            ghLink.style.cssText = linkStyle
+
+            actions.append(siteLink, ghLink)
+        }
+
         box.append(h1, p, actions)
         card.append(box)
         host.append(card)
+    }
+
+    showContextLostOverlay()
+    {
+        const isPt = (this.i18n?.lang || document.documentElement.lang || 'pt-BR').startsWith('pt')
+        this.renderRecoveryOverlay({
+            className: 'js-context-lost-fallback',
+            title: isPt ? 'Contexto gráfico interrompido' : 'Graphics context interrupted',
+            message: isPt
+                ? 'A GPU ou a aba do navegador suspendeu a renderização 3D. Você pode recarregar a experiência ou ler todo o portfólio na versão em texto.'
+                : 'The GPU or browser tab suspended 3D rendering. You can reload the experience or read the full portfolio in the text version.',
+            showExternalLinks: false
+        })
+    }
+
+    hideContextLostOverlay()
+    {
+        document.querySelector('.js-context-lost-fallback')?.remove()
+    }
+
+    handleFatalError(error)
+    {
+        console.error('Fatal initialization error:', error)
+        this.rendering?.renderer?.setAnimationLoop(null)
+        this.loading?.hide(true)
+        // A tela de carregamento (z-index 1000, irmã de .game) cobriria o card de erro
+        document.querySelector('.js-loading')?.remove()
+
+        const isPt = (this.i18n?.lang || document.documentElement.lang || 'pt-BR').startsWith('pt')
+        const noGraphics = !navigator.gpu && !document.createElement('canvas').getContext('webgl2')
+        const message = noGraphics
+            ? (isPt
+                ? 'Este navegador não oferece WebGPU nem WebGL 2. Use uma versão recente do Chrome, Edge, Firefox ou Safari, ou leia o conteúdo em texto.'
+                : 'This browser supports neither WebGPU nor WebGL 2. Use a recent Chrome, Edge, Firefox or Safari, or read the content as text.')
+            : (isPt
+                ? 'Seu navegador pode estar com aceleração de hardware/WebGPU desativada ou restrição de rede ao carregar os assets.'
+                : 'Your browser may have hardware acceleration/WebGPU disabled or a network restriction loading assets.')
+
+        this.renderRecoveryOverlay({
+            className: 'js-fatal-fallback',
+            title: isPt ? 'Não foi possível iniciar o cenário 3D' : 'Unable to start the 3D experience',
+            message,
+            showExternalLinks: true
+        })
     }
 
     async init()
@@ -186,7 +227,7 @@ export class Game
             [ 'soundTexture',               `intro/sound.${compressedTextureExtension}${cb}`,               compressedTextureFormat, (resource) => { resource.minFilter = THREE.LinearFilter; resource.magFilter = THREE.LinearFilter; resource.generateMipmaps = false; resource.repeat.x = 0.5; } ],
             [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
 
-        ])
+        ], null, { onStall: () => this.loading?.showSlowNetworkHint() })
         this.loading.setProgress(0.12)
         this.options = new Options()
         this.respawns = new Respawns(import.meta.env.VITE_PLAYER_SPAWN || 'landing')
@@ -257,7 +298,8 @@ export class Game
             {
                 this.world.intro.updateProgress(1 - toLoad / total)
                 this.loading.setMainProgress(total ? 1 - toLoad / total : 1)
-            }
+            },
+            { onStall: () => this.loading?.showSlowNetworkHint() }
         )
 
         const [ newResources, RAPIER ] = await Promise.all([ resourcesPromise, rapierPromise ])

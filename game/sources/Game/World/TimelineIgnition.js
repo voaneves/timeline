@@ -110,10 +110,16 @@ export class TimelineIgnition
             if(event.repeat || event.ctrlKey || event.metaKey || event.altKey || /^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
                 return
 
+            if(event.key === 'Escape')
+            {
+                event.preventDefault()
+                event.stopImmediatePropagation()
+            }
+
             skip()
         }
         this.skipPointer = skip
-        window.addEventListener('keydown', this.skipKey)
+        window.addEventListener('keydown', this.skipKey, true)
         window.addEventListener('pointerdown', this.skipPointer)
 
         // Botão que começou o jogo ainda apertado não conta: só um aperto novo
@@ -199,6 +205,7 @@ export class TimelineIgnition
         element.querySelector('.skip').textContent = this.game.i18n.t('ignition.skip')
         document.body.append(element)
         document.documentElement.classList.add('is-ignition')
+        this.game.domElement?.setAttribute('inert', '')
 
         this.overlay = { element, year: element.querySelector('.year'), fact: element.querySelector('.fact') }
         requestAnimationFrame(() => element.classList.add('is-visible'))
@@ -213,13 +220,15 @@ export class TimelineIgnition
         storageSet(STORAGE_KEY, 1)
 
         this.timeline.kill()
-        window.removeEventListener('keydown', this.skipKey)
+        window.removeEventListener('keydown', this.skipKey, true)
         window.removeEventListener('pointerdown', this.skipPointer)
         this.game.ticker.events.off('tick', this.pollGamepad)
 
         const { element } = this.overlay
         element.classList.remove('is-visible')
         document.documentElement.classList.remove('is-ignition')
+        if(this.game.loading?.done !== false)
+            this.game.domElement?.removeAttribute('inert')
         gsap.delayedCall(0.6, () => element.remove())
 
         // O céu volta à hora do jogo junto com a câmera

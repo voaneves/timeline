@@ -8,6 +8,8 @@ export class Overlay
     constructor()
     {
         this.game = Game.getInstance()
+        this.activeTween = null
+        this.activeOnInterrupt = null
 
         this.setSounds()
 
@@ -111,29 +113,69 @@ export class Overlay
         })
     }
 
-    show(callback)
+    interruptActive()
     {
+        if(this.activeTween)
+        {
+            this.activeTween.kill()
+            this.activeTween = null
+        }
+
+        if(typeof this.activeOnInterrupt === 'function')
+        {
+            const onInterrupt = this.activeOnInterrupt
+            this.activeOnInterrupt = null
+            onInterrupt()
+        }
+        else
+        {
+            this.activeOnInterrupt = null
+        }
+    }
+
+    show(callback, { onInterrupt } = {})
+    {
+        this.interruptActive()
         this.inverted.value = 0
         this.mesh.visible = true
         this.sounds.show.play()
-        gsap.to(this.progress, { value: 1, ease: 'power1.inOut', overwrite: true, duration: 2, onComplete: () =>
-        {
-            if(typeof callback === 'function')
-                callback()
-        } })
+        this.activeOnInterrupt = typeof onInterrupt === 'function' ? onInterrupt : null
+        this.activeTween = gsap.to(this.progress, {
+            value: 1,
+            ease: 'power1.inOut',
+            overwrite: true,
+            duration: 2,
+            onComplete: () =>
+            {
+                this.activeTween = null
+                this.activeOnInterrupt = null
+                if(typeof callback === 'function')
+                    callback()
+            }
+        })
     }
 
-    hide(callback)
+    hide(callback, { onInterrupt } = {})
     {
+        this.interruptActive()
         this.inverted.value = 1
         this.sounds.hide.play()
-        gsap.to(this.progress, { value: 0, ease: 'power1.inOut', overwrite: true, duration: 4, onComplete: () =>
-        {
-            this.mesh.visible = false
+        this.activeOnInterrupt = typeof onInterrupt === 'function' ? onInterrupt : null
+        this.activeTween = gsap.to(this.progress, {
+            value: 0,
+            ease: 'power1.inOut',
+            overwrite: true,
+            duration: 4,
+            onComplete: () =>
+            {
+                this.activeTween = null
+                this.activeOnInterrupt = null
+                this.mesh.visible = false
 
-            if(typeof callback === 'function')
-                callback()
-        } })
+                if(typeof callback === 'function')
+                    callback()
+            }
+        })
     }
 
     moveOnTop()

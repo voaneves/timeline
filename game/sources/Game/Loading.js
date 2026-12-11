@@ -135,7 +135,17 @@ export class Loading
         }, 450)
     }
 
-    hide()
+    showSlowNetworkHint()
+    {
+        if(!this.element || this.done)
+            return
+
+        this.element.classList.add('is-slow')
+        if(this.stageElement)
+            this.stageElement.textContent = this.game.i18n.t('loading.slowHint')
+    }
+
+    hide(immediate = false)
     {
         if(!this.element || this.done)
             return
@@ -145,6 +155,11 @@ export class Loading
         window.clearInterval(this.clock)
         window.clearInterval(this.tipTimer)
         this.gameElement?.removeAttribute('inert')
+        if(immediate)
+        {
+            this.element.remove()
+            return
+        }
         this.element.classList.add('is-leaving')
         window.setTimeout(() => this.element.remove(), 1100)
     }

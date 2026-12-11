@@ -27,7 +27,7 @@ export class Respawns
                 name: name,
                 position: new THREE.Vector3(
                     child.position.x,
-                    4,
+                    2.2,
                     child.position.z
                 ),
                 rotation: child.rotation.y

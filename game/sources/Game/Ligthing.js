@@ -40,6 +40,17 @@ export class Lighting
         this.updateShadow()
         this.setHelpers()
 
+        this.game.quality.events.on('change', () =>
+        {
+            this.mapSize = this.game.quality.level === 0 ? 2048 : 512
+            this.shadowRadius = this.game.quality.level === 0 ? 3 : 2
+            this.light.shadow.radius = this.shadowRadius
+            this.light.shadow.mapSize.set(this.mapSize, this.mapSize)
+            this.light.shadow.map?.dispose()
+            this.light.shadow.map = null
+            this.light.shadow.needsUpdate = true
+        })
+
         this.game.ticker.events.on('tick', () =>
         {
             this.update()
@@ -47,8 +58,9 @@ export class Lighting
 
         this.game.viewport.events.on('throttleChange', () =>
         {
-            this.spherical.radius = this.game.view.optimalArea.radius
+            this.spherical.radius = this.game.view.optimalArea.radius + this.near
             this.shadowAmplitude = this.game.view.optimalArea.radius
+            this.depth = this.game.view.optimalArea.radius * 2
             this.updateShadow()
         }, 3)
 
@@ -161,12 +173,6 @@ export class Lighting
 
         this.light.shadow.camera.updateProjectionMatrix()
         this.light.shadow.mapSize.set(this.mapSize, this.mapSize)
-
-        this.game.quality.events.on('change', () =>
-        {
-            this.mapSize = this.game.quality.level === 0 ? 2048 : 512
-            this.light.shadow.mapSize.set(this.mapSize, this.mapSize)
-        })
     }
 
     updateCoordinates()

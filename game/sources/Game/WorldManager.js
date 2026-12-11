@@ -42,6 +42,8 @@ export class WorldManager
             surfaceBtn.addEventListener('click', (event) =>
             {
                 event.preventDefault()
+                if(event.detail > 0)
+                    surfaceBtn.blur()
                 if(this.isUnderwater)
                     this.exitUnderwater()
             })
@@ -99,12 +101,22 @@ export class WorldManager
         return false
     }
 
+    abortTransition()
+    {
+        this.transitioning = false
+        if(this.game.player.state === Player.STATE_LOCKED)
+            this.game.player.state = Player.STATE_DEFAULT
+    }
+
     enterUnderwater()
     {
         if(this.isUnderwater || this.transitioning)
             return
         if(!this.game.world?.underwaterWorld)
             return
+
+        this.game.modals?.close?.()
+        this.game.menu?.close?.()
 
         this.transitioning = true
         this.game.player.state = Player.STATE_LOCKED
@@ -195,14 +207,17 @@ export class WorldManager
             this.game.overlay.hide(() =>
             {
                 this.transitioning = false
-            })
-        })
+            }, { onInterrupt: () => this.abortTransition() })
+        }, { onInterrupt: () => this.abortTransition() })
     }
 
-    exitUnderwater(targetRespawnName = null)
+    exitUnderwater(targetRespawnName = null, onComplete = null)
     {
         if(!this.isUnderwater || this.transitioning)
             return
+
+        this.game.modals?.close?.()
+        this.game.menu?.close?.()
 
         this.transitioning = true
         this.game.player.state = Player.STATE_LOCKED
@@ -263,7 +278,16 @@ export class WorldManager
             this.game.overlay.hide(() =>
             {
                 this.transitioning = false
+                if(typeof onComplete === 'function')
+                    onComplete()
+            }, {
+                onInterrupt: () =>
+                {
+                    this.abortTransition()
+                    if(typeof onComplete === 'function')
+                        onComplete()
+                }
             })
-        })
+        }, { onInterrupt: () => this.abortTransition() })
     }
 }

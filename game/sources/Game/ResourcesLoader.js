@@ -57,23 +57,95 @@ export class ResourcesLoader
         return loader
     }
 
-    load(_files, _progressCallback = null)
+    load(_files, _progressCallback = null, _options = {})
     {
         return new Promise((resolve, reject) =>
         {
+            if(!Array.isArray(_files) || _files.length === 0)
+            {
+                if(typeof _progressCallback === 'function')
+                    _progressCallback(0, 0)
+                resolve({})
+                return
+            }
+
+            const { stallTimeoutMs = 25000, batchTimeoutMs = 90000, onStall = null } = _options
             let toLoad = _files.length
             const loadedResources = {}
+            const pending = new Set(_files.map((_file) => _file[1]))
+            let settled = false
+            let stallTimer = null
+            let batchTimer = null
+
+            const cleanup = () =>
+            {
+                if(stallTimer)
+                {
+                    clearTimeout(stallTimer)
+                    stallTimer = null
+                }
+                if(batchTimer)
+                {
+                    clearTimeout(batchTimer)
+                    batchTimer = null
+                }
+            }
+
+            const fail = (err) =>
+            {
+                if(settled)
+                    return
+                settled = true
+                cleanup()
+                reject(err)
+            }
+
+            const armStallTimer = () =>
+            {
+                if(stallTimer)
+                    clearTimeout(stallTimer)
+                if(stallTimeoutMs > 0 && typeof onStall === 'function')
+                {
+                    stallTimer = setTimeout(() =>
+                    {
+                        if(!settled && pending.size > 0)
+                            onStall([...pending])
+                    }, stallTimeoutMs)
+                }
+            }
+
+            if(batchTimeoutMs > 0)
+            {
+                batchTimer = setTimeout(() =>
+                {
+                    fail(new Error(`Resource loading timed out (${[...pending].join(', ')})`))
+                }, batchTimeoutMs)
+            }
+            armStallTimer()
 
             // Progress
-            const progress = () =>
+            const progress = (_file) =>
             {
+                if(settled)
+                    return
+
+                if(_file)
+                    pending.delete(_file[1])
                 toLoad--
 
                 if(typeof _progressCallback === 'function')
                     _progressCallback(toLoad, _files.length)
-                
+
                 if(toLoad === 0)
+                {
+                    settled = true
+                    cleanup()
                     resolve(loadedResources)
+                }
+                else
+                {
+                    armStallTimer()
+                }
             }
 
             // Save
@@ -91,10 +163,11 @@ export class ResourcesLoader
             }
 
             // Error
-            const error = (_file) =>
+            const error = (_file, cause) =>
             {
-                console.log(`Resources > Couldn't load file ${_file[1]}`)
-                reject(_file[1])
+                const filePath = _file?.[1] ?? String(_file)
+                console.error(`Resources > Couldn't load file ${filePath}`, cause)
+                fail(new Error(`Failed to load resource: ${filePath}`, { cause }))
             }
 
             // Each file
@@ -106,21 +179,28 @@ export class ResourcesLoader
                     // Save cached file directly in resources object
                     loadedResources[_file[0]] = this.cache.get(_file[1])
 
-                    progress()
+                    progress(_file)
                 }
 
                 // Not in cache
                 else
                 {
                     const loader = this.getLoader(_file[2])
+                    if(!loader)
+                    {
+                        error(_file, new Error(`Unknown loader type: ${_file[2]}`))
+                        return
+                    }
                     loader.load(
                         _file[1],
                         resource => {
+                            if(settled)
+                                return
                             save(_file, resource)
-                            progress()
+                            progress(_file)
                         },
                         undefined,
-                        error
+                        (err) => error(_file, err)
                     )
                 }
             }

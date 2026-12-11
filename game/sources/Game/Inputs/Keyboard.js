@@ -28,6 +28,9 @@ export default class Keyboard
             if(document.activeElement?.matches?.('input, textarea, [contenteditable]') && _event.code !== 'Escape')
                 return
 
+            if(_event.repeat && _event.code === 'Escape')
+                return
+
             if(!this.pressed.includes(_event.code))
                 this.pressed.push(_event.code)
             if(!this.pressed.includes(_event.key))

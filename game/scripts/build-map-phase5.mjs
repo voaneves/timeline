@@ -251,14 +251,14 @@ const RESPAWN_TARGETS = {
     respawnControls:     { x: -46.0, y: 0.5,  z:   4.0, yaw: 0 },
     respawnBonfire:      { x: -40.2, y: 0.5,  z:  13.5, yaw: -2.2 },
     respawnCareer:       { x: -45.6, y: 0.5,  z: -13.5, yaw: Math.PI * 0.5 },
-    respawnSocial:       { x: -47.2, y: 0.5,  z: -56.6, yaw: 0.55 },
+    respawnSocial:       { x: -47.0, y: 0.5,  z: -54.2, yaw: Math.PI * 0.5 },
     respawnProjects:     { x: -72.0, y: 1.11, z: -11.8, yaw: 1.16 },
     respawnLab:          { x: -63.3, y: 0.5,  z: -46.9, yaw: 2.75 },
-    respawnAltar:        { x: -12.0, y: 0.5,  z: -56.0, yaw: Math.PI * 0.5 },
-    respawnAchievements: { x:  13.4, y: 0.61, z: -51.6, yaw: 1.70 },
+    respawnAltar:        { x: -12.0, y: 0.5,  z: -59.5, yaw: Math.PI * 0.5 },
+    respawnAchievements: { x:  13.4, y: 0.5,  z: -53.2, yaw: Math.PI * 0.5 },
     respawnTimeMachine:  { x:  52.0, y: 0.5,  z: -45.3, yaw: 0.87 },
-    respawnBridge:       { x:  -2.0, y: 0.5,  z:   8.0, yaw: Math.PI * 0.5 },
-    respawnCircuit:      { x:   9.5, y: 0.5,  z:   8.0, yaw: 0 },
+    respawnBridge:       { x: -10.5, y: 0.5,  z:   8.0, yaw: 0 },
+    respawnCircuit:      { x:  10.8, y: 0.5,  z:   4.5, yaw: 0 },
 }
 
 const PARK_ARENAS = [

@@ -32,10 +32,15 @@ export class Floor
 
     setVisual()
     {
-        this.size = Math.round(this.game.view.optimalArea.radius * 2) + 1
-        this.halfSize = this.size * 0.5
         this.cellSize = 1.5
-        this.subdivisions = this.size / this.cellSize
+        const updateGridMetrics = () =>
+        {
+            const rawSize = Math.round(this.game.view.optimalArea.radius * 2) + 1
+            this.size = Math.max(16, Math.min(260, Number.isFinite(rawSize) ? rawSize : 120))
+            this.halfSize = this.size * 0.5
+            this.subdivisions = Math.max(8, Math.round(this.size / this.cellSize))
+        }
+        updateGridMetrics()
 
         // Geometry
         let geometry = new THREE.PlaneGeometry(this.size, this.size, this.subdivisions, this.subdivisions)
@@ -95,9 +100,7 @@ export class Floor
         // Resize
         this.game.viewport.events.on('throttleChange', () =>
         {
-            this.size = Math.round(this.game.view.optimalArea.radius * 2) + 1
-            this.halfSize = this.size * 0.5
-            this.subdivisions = this.size
+            updateGridMetrics()
             
             geometry.dispose()
             

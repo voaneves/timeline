@@ -9,6 +9,9 @@ export class Rendering
     constructor()
     {
         this.game = Game.getInstance()
+        this.contextLost = false
+        this.consecutiveRenderErrors = 0
+        this.maxRenderErrors = 5
 
         if(this.game.debug.active)
         {
@@ -65,10 +68,38 @@ export class Rendering
         }
 
         // Make the renderer control the ticker
+        this.renderer.onDeviceLost = (info) => this.handleContextLost(info)
+        this.renderer.domElement.addEventListener('webglcontextlost', (event) =>
+        {
+            event.preventDefault()
+            this.handleContextLost({ reason: 'webglcontextlost', message: 'WebGL context lost' })
+        })
+        this.renderer.domElement.addEventListener('webglcontextrestored', () =>
+        {
+            this.handleContextRestored()
+        })
         this.renderer.setAnimationLoop((elapsedTime) => { this.game.ticker.update(elapsedTime) })
 
         return this.renderer
             .init()
+    }
+
+    handleContextLost(info = {})
+    {
+        if(this.contextLost)
+            return
+        this.contextLost = true
+        console.error('GPU device/context lost:', info)
+        this.renderer?.setAnimationLoop(null)
+        this.game.showContextLostOverlay?.(info)
+    }
+
+    handleContextRestored()
+    {
+        this.contextLost = false
+        this.consecutiveRenderErrors = 0
+        this.game.hideContextLostOverlay?.()
+        this.renderer?.setAnimationLoop((elapsedTime) => { this.game.ticker.update(elapsedTime) })
     }
 
     setPostprocessing()
@@ -237,18 +268,34 @@ export class Rendering
         this.game.ticker.events.on('tick', step, 997)
     }
 
-    async render()
+    render()
     {
-        // this.renderer.render(this.game.scene, this.game.view.camera)
-        this.postProcessing.render()
+        if(this.contextLost || !this.postProcessing)
+            return
 
-        if(this.stats)
-            this.stats.update()
-
-        if(this.game.monitoring?.stats)
+        try
         {
-            this.game.rendering.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER)
-            this.game.monitoring.stats.update()
+            // this.renderer.render(this.game.scene, this.game.view.camera)
+            this.postProcessing.render()
+            this.consecutiveRenderErrors = 0
+
+            if(this.stats)
+                this.stats.update()
+
+            if(this.game.monitoring?.stats)
+            {
+                this.game.rendering.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER)
+                this.game.monitoring.stats.update()
+            }
+        }
+        catch(error)
+        {
+            this.consecutiveRenderErrors++
+            if(this.consecutiveRenderErrors === 1 || this.consecutiveRenderErrors >= this.maxRenderErrors)
+                console.error('Render loop error:', error)
+
+            if(this.consecutiveRenderErrors >= this.maxRenderErrors)
+                this.handleContextLost({ reason: 'render-error', message: error?.message || String(error) })
         }
     }
 }

@@ -48,3 +48,111 @@ test('primeira visita: a abertura toca e uma tecla a pula', async ({ page }) =>
     await expect(page.locator('html')).not.toHaveClass(/is-ignition/)
     expect(problems).toEqual([])
 })
+
+test('acessibilidade: foco preso nos overlays, sem escape para HUD oculto, e pilha de Escape', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+    await page.goto('./')
+
+    const start = page.locator('.js-loading-start')
+    await expect(start).toBeVisible()
+
+    for(let i = 0; i < 4; i++)
+    {
+        await page.keyboard.press('Tab')
+        const escaped = await page.evaluate(() =>
+        {
+            const el = document.activeElement
+            return !el || (!el.closest('.js-loading') && el !== document.body)
+        })
+        expect(escaped).toBe(false)
+    }
+
+    await start.click()
+    await expect(page.locator('.js-loading')).toHaveCount(0)
+
+    const menu = page.locator('.js-menu')
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeVisible()
+
+    for(let i = 0; i < 5; i++)
+    {
+        await page.keyboard.press('Tab')
+        const insideMenu = await page.evaluate(() => Boolean(document.activeElement?.closest('.js-menu')))
+        expect(insideMenu).toBe(true)
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+
+    for(let i = 0; i < 4; i++)
+    {
+        await page.keyboard.press('Tab')
+        const insideMap = await page.evaluate(() => Boolean(document.activeElement?.closest('.js-modal[data-name="map"]')))
+        expect(insideMap).toBe(true)
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(mapModal).toBeHidden()
+    await expect(menu).toBeHidden()
+    expect(problems).toEqual([])
+})
+
+test('robustez: resize extremo, rever abertura pelo menu e teleporte para distritos', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+    await page.goto('./')
+
+    await page.locator('.js-loading-start').click()
+    await expect(page.locator('.js-loading')).toHaveCount(0)
+
+    await page.setViewportSize({ width: 20, height: 900 })
+    await page.waitForTimeout(500)
+    await page.setViewportSize({ width: 1440, height: 1 })
+    await page.waitForTimeout(500)
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.waitForTimeout(500)
+
+    const menu = page.locator('.js-menu')
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeVisible()
+
+    await page.locator('[data-home-action="ignition"]').click()
+    await expect(menu).toBeHidden()
+
+    const ignition = page.locator('.timeline-ignition')
+    await expect(ignition).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(ignition).toHaveCount(0)
+    await expect(menu).toBeHidden()
+
+    // Abrir mapa, teleportar para um distrito e acionar R
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    await page.locator('.js-map-container .location.is-district-pin').first().click()
+    await expect(mapModal).toBeHidden()
+    await page.keyboard.press('KeyR')
+    await page.waitForTimeout(500)
+
+    expect(problems).toEqual([])
+})
+
+test('falha de asset: exibe card de recuperacao com link para texto.html', async ({ page }) =>
+{
+    const logs = []
+    page.on('console', (msg) => logs.push(msg.text()))
+    await page.route('**/areas/areas*.glb*', (route) => route.fulfill({ status: 404, body: 'Not Found' }))
+
+    await page.goto('./')
+    const fallback = page.locator('.js-fatal-fallback')
+    await expect(fallback).toBeVisible()
+    await expect(fallback.locator('a[href="./texto.html"]')).toBeVisible()
+    expect(logs.some((line) => line.includes('areas/areas'))).toBe(true)
+})

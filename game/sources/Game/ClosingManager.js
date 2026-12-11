@@ -15,39 +15,50 @@ export class ClosingManager
             { name: 'pause', categories: [ 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Gamepad.start' ] }
         ])
         
-        // Close input => Go through everything that can be closed
+        // Close input => Go through everything that can be closed (top-most layer only)
         this.game.inputs.events.on('close', (action) =>
         {
-            if(action.active)
-            {
-                // Whispers flag select => Close
-                if(this.game.world.whispers?.menu.inputFlag.isOpen)
-                    this.game.world.whispers.menu.inputFlag.close()
+            if(!action.active)
+                return
 
-                // Circuit flag select => Close
-                else if(this.game.world.areas?.circuit?.menu?.inputFlag?.isOpen)
-                    this.game.world.areas.circuit.menu.inputFlag.close()
-                
-                // Modal open => Close
-                else if(this.game.modals.state === Modals.OPEN)
-                    this.game.modals.close()
-                
-                // Menu open => Close
-                else if(this.game.menu.state === Menu.OPEN || (this.game.inputs.mode !== Inputs.MODE_GAMEPAD && this.game.menu.state === Menu.OPENING))
-                    this.game.menu.close()
+            if(this.game.reveal?.ignition?.active)
+                return
 
-                // Parque das Paixoes minigame ativo => Encerrar sem abrir menu
-                else if(this.game.world.areas?.circuit?.active)
-                    this.game.world.areas.circuit.stopActiveGame(true)
+            // Whispers flag select => Close
+            if(this.game.world.whispers?.menu.inputFlag.isOpen)
+                this.game.world.whispers.menu.inputFlag.close()
 
-                // Projects => Close
-                else if(this.game.world.areas?.projects && (this.game.world.areas?.projects.state === ProjectsArea.STATE_OPEN || this.game.world.areas?.projects.state === ProjectsArea.STATE_OPENING))
-                    this.game.world.areas.projects.close()
+            // Circuit flag select => Close
+            else if(this.game.world.areas?.circuit?.menu?.inputFlag?.isOpen)
+                this.game.world.areas.circuit.menu.inputFlag.close()
+            
+            // Modal open or opening => Close
+            else if(this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING)
+                this.game.modals.close()
+            
+            // Menu open or opening => Close
+            else if(this.game.menu.state === Menu.OPEN || this.game.menu.state === Menu.OPENING)
+                this.game.menu.close()
 
-                // Nothing opened and used the keyboard Escape key => Open default modal
-                else if(action.activeKeys.has('Keyboard.Escape'))
-                    this.game.menu.open()
-            }
+            // Parque das Paixoes result card => Close
+            else if(this.game.world.areas?.circuit?.hud?.isResultVisible?.())
+                this.game.world.areas.circuit.hud.hideResult()
+
+            // Parque das Paixoes minigame ativo => Encerrar sem abrir menu
+            else if(this.game.world.areas?.circuit?.active)
+                this.game.world.areas.circuit.stopActiveGame(true)
+
+            // Projects => Close
+            else if(this.game.world.areas?.projects && (this.game.world.areas?.projects.state === ProjectsArea.STATE_OPEN || this.game.world.areas?.projects.state === ProjectsArea.STATE_OPENING))
+                this.game.world.areas.projects.close()
+
+            // Nothing opened and used the keyboard Escape key => Open default menu
+            else if(
+                action.activeKeys.has('Keyboard.Escape') &&
+                !this.game.worldManager?.transitioning &&
+                this.game.loading?.done !== false
+            )
+                this.game.menu.open()
         })
 
         // Pause input => Close menu or open menu  intro
@@ -90,12 +101,12 @@ export class ClosingManager
                 this.game.modals.close()
         })
 
-        // On modal close => Go to wandering or racing (only if neither menu nor modal is active)
+        // On modal close => Go to wandering or racing (only if neither menu, modal, transition, nor ignition is active)
         const modalMenuCloseCallback = () =>
         {
             const modalActive = this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING
             const menuActive = this.game.menu.state === Menu.OPEN || this.game.menu.state === Menu.OPENING
-            if(modalActive || menuActive)
+            if(modalActive || menuActive || this.game.worldManager?.transitioning || this.game.reveal?.ignition?.active)
                 return
 
             this.game.inputs.filters.clear()

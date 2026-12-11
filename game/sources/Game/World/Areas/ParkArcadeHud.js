@@ -57,6 +57,7 @@ export class ParkArcadeHud
         // HUD lateral superior esquerdo
         this.root = document.createElement('div')
         this.root.className = 'park-arcade-hud'
+        this.root.inert = true
         this.root.innerHTML = /* html */`
             <div class="park-hud-top">
                 <div class="park-hud-title-wrap">
@@ -140,6 +141,7 @@ export class ParkArcadeHud
         // Card de resultado final
         this.resultEl = document.createElement('div')
         this.resultEl.className = 'park-result-card'
+        this.resultEl.inert = true
         this.resultEl.innerHTML = /* html */`
             <div class="park-res-medal"></div>
             <div class="park-res-body">
@@ -202,6 +204,7 @@ export class ParkArcadeHud
             : '--'
         this.el.hint.textContent = hint || ''
         this.setTimingGauge(false)
+        this.root.inert = false
         this.root.classList.add('is-active')
         document.documentElement.classList.add('is-park-arcade')
     }
@@ -209,6 +212,7 @@ export class ParkArcadeHud
     hideHud()
     {
         this.root.classList.remove('is-active')
+        this.root.inert = true
         document.documentElement.classList.remove('is-park-arcade')
         this.setTimingGauge(false)
         this.showCountdown(null)
@@ -294,6 +298,7 @@ export class ParkArcadeHud
         this.resEl.meta.textContent = summaryText || `${this.t('park.arcade.best')}: ${bestScore}`
         this.resEl.replayBtn.textContent = this.t('park.arcade.replay')
         this.resEl.closeBtn.textContent = this.t('park.arcade.close')
+        this.resultEl.inert = false
         this.resultEl.classList.add('is-active')
 
         this.resultTimer = setTimeout(() =>
@@ -302,10 +307,16 @@ export class ParkArcadeHud
         }, 7000)
     }
 
+    isResultVisible()
+    {
+        return this.resultEl.classList.contains('is-active')
+    }
+
     hideResult()
     {
         clearTimeout(this.resultTimer)
         this.resultEl.classList.remove('is-active')
+        this.resultEl.inert = true
     }
 
     // Audio procedural leve via Audio centralizado

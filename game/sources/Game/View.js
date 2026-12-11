@@ -27,7 +27,7 @@ export class View
         this.position = new THREE.Vector3()
         this.delta = new THREE.Vector3()
         this.idealRatio = idealRatio
-        this.ratioOverflow = Math.max(1, this.idealRatio / this.game.viewport.ratio) - 1
+        this.ratioOverflow = Math.min(3, Math.max(1, this.idealRatio / this.game.viewport.ratio) - 1)
 
         if(this.game.debug.active)
         {
@@ -259,7 +259,8 @@ export class View
             this.optimalArea.basePosition = centerA.clone().lerp(centerB, 0.5)
 
             // Radius
-            this.optimalArea.radius = this.optimalArea.basePosition.distanceTo(this.optimalArea.farPosition)
+            const rawRadius = this.optimalArea.basePosition.distanceTo(this.optimalArea.farPosition)
+            this.optimalArea.radius = Number.isFinite(rawRadius) && rawRadius > 0 ? clamp(rawRadius, 8, 130) : 40
 
             // Distances
             this.optimalArea.raycaster.setFromCamera(new THREE.Vector2(0, -1), this.defaultCamera)
@@ -566,7 +567,7 @@ export class View
 
     resize()
     {
-        this.ratioOverflow = Math.max(1, this.idealRatio / this.game.viewport.ratio) - 1
+        this.ratioOverflow = Math.min(3, Math.max(1, this.idealRatio / this.game.viewport.ratio) - 1)
 
         this.camera.aspect = this.game.viewport.width / this.game.viewport.height
         this.camera.updateProjectionMatrix()
@@ -604,7 +605,7 @@ export class View
                         const mapMovement = new THREE.Vector2(this.game.inputs.pointer.delta.x, this.game.inputs.pointer.delta.y)                    
                         mapMovement.rotateAround(new THREE.Vector2(), -this.spherical.theta)
 
-                        const smallestSide = Math.min(this.game.viewport.width, this.game.viewport.height)
+                        const smallestSide = Math.max(1, Math.min(this.game.viewport.width, this.game.viewport.height))
                         mapMovement.multiplyScalar(10 / smallestSide)
                         
                         this.focusPoint.position.x -= mapMovement.x * 2

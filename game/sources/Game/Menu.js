@@ -1,10 +1,10 @@
-import gsap from 'gsap'
 import { Events } from './Events.js'
 import { AREA_IDS } from '../data/areas.js'
 import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
 import { storageGetJson } from './utilities/storage.js'
+import { restoreOpenerFocus, syncGameBackgroundInert, trapTabNavigation } from './utilities/overlayA11y.js'
 
 export class Menu
 {
@@ -18,9 +18,16 @@ export class Menu
         this.game = Game.getInstance()
         this.state = Menu.CLOSED
         this.element = document.querySelector('.js-menu')
+        this.element.setAttribute('role', 'dialog')
+        this.element.setAttribute('aria-modal', 'true')
+        this.element.inert = true
         this.current = null
         // this.pending = null
         this.default = null
+        this.opener = null
+        this.openRaf1 = null
+        this.openRaf2 = null
+        this.transitionFallbackTimer = null
         this.events = new Events()
 
         this.setTrigger()
@@ -28,6 +35,7 @@ export class Menu
         this.setHomeActions()
         this.setClose()
         this.setItems()
+        this.setFocusTrap()
         this.setGamepad()
         this.setTelemetry()
         
@@ -40,8 +48,44 @@ export class Menu
         })
     }
 
+    cancelOpenRafs()
+    {
+        if(this.openRaf1 !== null)
+        {
+            cancelAnimationFrame(this.openRaf1)
+            this.openRaf1 = null
+        }
+        if(this.openRaf2 !== null)
+        {
+            cancelAnimationFrame(this.openRaf2)
+            this.openRaf2 = null
+        }
+    }
+
+    clearTransitionFallback()
+    {
+        if(this.transitionFallbackTimer !== null)
+        {
+            clearTimeout(this.transitionFallbackTimer)
+            this.transitionFallbackTimer = null
+        }
+    }
+
+    setFocusTrap()
+    {
+        addEventListener('keydown', (event) =>
+        {
+            if(event.key !== 'Tab' || (this.state !== Menu.OPEN && this.state !== Menu.OPENING))
+                return
+
+            trapTabNavigation(event, this.element)
+        })
+    }
+
     onTransitionEnded()
     {
+        this.clearTransitionFallback()
+
         if(this.state === Menu.OPENING)
         {
             this.state = Menu.OPEN
@@ -51,10 +95,12 @@ export class Menu
         else if(this.state === Menu.CLOSING)
         {
             this.state = Menu.CLOSED
-            this.events.trigger('closed')
-            this.current.events.trigger('closed')
-            
             this.element.classList.remove('is-displayed')
+            this.element.inert = true
+            syncGameBackgroundInert(this.game)
+            this.events.trigger('closed')
+            this.current?.events.trigger('closed')
+            this.opener = restoreOpenerFocus(this.opener, this.element)
         }
     }
 
@@ -65,12 +111,10 @@ export class Menu
         element.addEventListener('click', (event) =>
         {
             event.preventDefault()
+            if(event.detail > 0)
+                element.blur()
 
             this.open()
-        })
-        element.addEventListener('keydown', (event) =>
-        {
-            event.preventDefault()
         })
     }
 
@@ -83,11 +127,9 @@ export class Menu
         element.addEventListener('click', (event) =>
         {
             event.preventDefault()
+            if(event.detail > 0)
+                element.blur()
             this.game.audio.mute.toggle()
-        })
-        element.addEventListener('keydown', (event) =>
-        {
-            event.preventDefault()
         })
     }
 
@@ -122,8 +164,13 @@ export class Menu
                     this.game.modals.open('contact')
                 else if(action === 'ignition')
                 {
+                    const onClosed = () =>
+                    {
+                        this.events.off('closed', onClosed)
+                        this.game.reveal.replayIgnition({ interactive: true })
+                    }
+                    this.events.on('closed', onClosed)
                     this.close()
-                    gsap.delayedCall(0.8, () => this.game.reveal.replayIgnition({ retries: 1 }))
                 }
                 else if(action === 'career' || action === 'projects')
                     teleportTo(action)
@@ -169,6 +216,10 @@ export class Menu
             item.name = item.navigationElement.dataset.name
             item.previewElement = previewElements.find(element => element.classList.contains(`${item.name}-preview`))
             item.contentElement = contentElements.find(element => element.classList.contains(`${item.name}-content`))
+            if(item.previewElement)
+                item.previewElement.inert = true
+            if(item.contentElement)
+                item.contentElement.inert = true
             item.mainFocus = item.contentElement.querySelector('.js-main-focus')
             item.isOpen = false
             item.events = new Events()
@@ -368,6 +419,9 @@ export class Menu
 
     open(name = null)
     {
+        if(this.game.worldManager?.transitioning)
+            return
+
         let _name = name
 
         if(_name === null)
@@ -390,6 +444,9 @@ export class Menu
             item === this.current
         )
             return
+
+        if((this.state === Menu.CLOSED || this.state === Menu.CLOSING) && !this.element.contains(document.activeElement))
+            this.opener = document.activeElement?.matches(':focus-visible') ? document.activeElement : null
         
         // Sound
         const sound = this.game.audio.groups.get('click')
@@ -402,6 +459,8 @@ export class Menu
             this.current.navigationElement.classList.remove('is-active')
             this.current.previewElement.classList.remove('is-visible')
             this.current.contentElement.classList.remove('is-visible')
+            this.current.previewElement.inert = true
+            this.current.contentElement.inert = true
             
             this.current.isOpen = false
         }
@@ -410,41 +469,66 @@ export class Menu
         item.navigationElement.classList.add('is-active')
         item.previewElement.classList.add('is-visible')
         item.contentElement.classList.add('is-visible')
+        item.previewElement.inert = false
+        item.contentElement.inert = false
         
         item.isOpen = true
         
         this.current = item
 
-        if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
+        const focusCurrentItem = () =>
         {
-            requestAnimationFrame(() =>
+            if(item.mainFocus && this.game.inputs.mode !== Inputs.MODE_TOUCH)
             {
-                item.mainFocus.focus()
-            })
+                item.mainFocus.focus({ preventScroll: true })
+            }
+            else if(!this.element.contains(document.activeElement))
+            {
+                const fallbackTarget = item.navigationElement ?? this.element.querySelector('.js-close')
+                fallbackTarget?.focus({ preventScroll: true })
+            }
         }
 
         // Input filters
         this.game.inputs.filters.clear()
         this.game.inputs.filters.add('menu')
 
-        // Events
-        this.events.trigger('open')
-        this.current.events.trigger('open')
-        this.updateTelemetry()
-        
         // Need open
         if(this.state === Menu.CLOSED || this.state === Menu.CLOSING)
         {
+            this.cancelOpenRafs()
+            this.clearTransitionFallback()
             this.state = Menu.OPENING
+            this.element.inert = false
+            syncGameBackgroundInert(this.game)
+
+            // Events
+            this.events.trigger('open')
+            this.current.events.trigger('open')
+            this.updateTelemetry()
 
             this.element.classList.add('is-displayed')
-            requestAnimationFrame(() =>
+            this.openRaf1 = requestAnimationFrame(() =>
             {
-                requestAnimationFrame(() =>
+                this.openRaf1 = null
+                this.openRaf2 = requestAnimationFrame(() =>
                 {
+                    this.openRaf2 = null
+                    if(this.state !== Menu.OPENING)
+                        return
+
                     this.element.classList.add('is-visible')
+                    this.transitionFallbackTimer = setTimeout(() => this.onTransitionEnded(), 450)
+                    focusCurrentItem()
                 })
             })
+        }
+        else
+        {
+            this.events.trigger('open')
+            this.current.events.trigger('open')
+            this.updateTelemetry()
+            requestAnimationFrame(focusCurrentItem)
         }
     }
 
@@ -453,17 +537,26 @@ export class Menu
         if(this.state === Menu.CLOSING || this.state === Menu.CLOSED)
             return
 
+        this.cancelOpenRafs()
+        this.clearTransitionFallback()
+
         // Sound
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(false)
 
+        const wasVisible = this.element.classList.contains('is-visible')
         this.element.classList.remove('is-visible')
 
         this.state = Menu.CLOSING
         this.events.trigger('close')
         this.current.isOpen = false
         this.current.events.trigger('close')
+
+        if(!wasVisible)
+            this.onTransitionEnded()
+        else
+            this.transitionFallbackTimer = setTimeout(() => this.onTransitionEnded(), 450)
     }
 
     preopen()

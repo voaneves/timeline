@@ -1,6 +1,7 @@
 import { Events } from './Events.js'
 import { Game } from './Game.js'
 import { Tabs } from './Tabs.js'
+import { restoreOpenerFocus, syncGameBackgroundInert, trapTabNavigation } from './utilities/overlayA11y.js'
 
 export class Modals
 {
@@ -18,6 +19,10 @@ export class Modals
         this.pending = null
         this.default = null
         this.events = new Events()
+        this.element.inert = true
+        this.openRaf1 = null
+        this.openRaf2 = null
+        this.transitionFallbackTimer = null
 
         this.setClose()
         this.setItems()
@@ -34,8 +39,33 @@ export class Modals
         })
     }
 
+    cancelOpenRafs()
+    {
+        if(this.openRaf1 !== null)
+        {
+            cancelAnimationFrame(this.openRaf1)
+            this.openRaf1 = null
+        }
+        if(this.openRaf2 !== null)
+        {
+            cancelAnimationFrame(this.openRaf2)
+            this.openRaf2 = null
+        }
+    }
+
+    clearTransitionFallback()
+    {
+        if(this.transitionFallbackTimer !== null)
+        {
+            clearTimeout(this.transitionFallbackTimer)
+            this.transitionFallbackTimer = null
+        }
+    }
+
     onTransitionEnded()
     {
+        this.clearTransitionFallback()
+
         if(this.state === Modals.OPENING)
         {
             this.state = Modals.OPEN
@@ -45,31 +75,33 @@ export class Modals
         else if(this.state === Modals.CLOSING)
         {
             this.state = Modals.CLOSED
+            const closing = this.current
             this.events.trigger('closed')
-            this.current.events.trigger('closed')
-            this.current.element.classList.remove('is-displayed')
+            if(closing)
+            {
+                closing.events.trigger('closed')
+                closing.element.classList.remove('is-displayed')
+                closing.element.inert = true
+            }
             this.current = null
             
             // Pending => Open pending
             if(this.pending)
             {
-                this.open(this.pending)
+                const next = this.pending
                 this.pending = null
+                this.open(next)
             }
 
             // No pending => Fully hide
             else
             {
                 this.element.classList.remove('is-displayed')
+                this.element.inert = true
+                syncGameBackgroundInert(this.game)
                 this.restoreFocus()
             }
         }
-    }
-
-    static focusables(element)
-    {
-        return [ ...element.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])') ]
-            .filter((node) => !node.disabled && node.getClientRects().length > 0)
     }
 
     setFocusTrap()
@@ -79,39 +111,13 @@ export class Modals
             if(event.key !== 'Tab' || !this.current?.isOpen)
                 return
 
-            const nodes = Modals.focusables(this.current.element)
-            if(!nodes.length)
-                return
-
-            const first = nodes[0]
-            const last = nodes[nodes.length - 1]
-            const inside = this.current.element.contains(document.activeElement)
-
-            if(!inside || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last))
-            {
-                event.preventDefault()
-                const target = event.shiftKey ? last : first
-                target.focus()
-            }
+            trapTabNavigation(event, this.current.element)
         })
     }
 
     restoreFocus()
     {
-        // Se outra tela (ex.: menu) ja levou o foco, nao mexer
-        const active = document.activeElement
-        if(active && active !== document.body && !this.element.contains(active))
-        {
-            this.opener = null
-            return
-        }
-
-        if(this.opener?.isConnected && this.opener !== document.body)
-            this.opener.focus({ preventScroll: true })
-        else
-            document.activeElement?.blur?.()
-
-        this.opener = null
+        this.opener = restoreOpenerFocus(this.opener, this.element)
     }
 
     setItems()
@@ -140,6 +146,7 @@ export class Modals
 
             element.setAttribute('role', 'dialog')
             element.setAttribute('aria-modal', 'true')
+            element.inert = true
 
             this.items.set(name, item)
 
@@ -170,6 +177,9 @@ export class Modals
 
     open(name)
     {
+        if(this.game.worldManager?.transitioning)
+            return
+
         const item = this.items.get(name)
 
         if(!item)
@@ -192,6 +202,9 @@ export class Modals
         // Currently closed => Open immediately
         else if(this.state === Modals.CLOSED)
         {
+            this.cancelOpenRafs()
+            this.clearTransitionFallback()
+
             // Sound
             const sound = this.game.audio.groups.get('click')
             if(sound)
@@ -203,14 +216,32 @@ export class Modals
                 // o Espaco (pulo) reativaria o botao
                 this.opener = document.activeElement?.matches(':focus-visible') ? document.activeElement : null
 
+            this.element.inert = false
+            item.element.inert = false
             this.element.classList.add('is-displayed')
             item.element.classList.add('is-displayed')
 
-            requestAnimationFrame(() =>
+            this.state = Modals.OPENING
+            this.current = item
+            syncGameBackgroundInert(this.game)
+            this.game.inputs.filters.clear()
+            this.game.inputs.filters.add('modal')
+
+            item.isOpen = true
+            this.events.trigger('open')
+            item.events.trigger('open')
+
+            this.openRaf1 = requestAnimationFrame(() =>
             {
-                requestAnimationFrame(() =>
+                this.openRaf1 = null
+                this.openRaf2 = requestAnimationFrame(() =>
                 {
+                    this.openRaf2 = null
+                    if(this.state !== Modals.OPENING || this.current !== item)
+                        return
+
                     this.element.classList.add('is-visible')
+                    this.transitionFallbackTimer = setTimeout(() => this.onTransitionEnded(), 450)
 
                     // Tabs resize
                     if(item.tabs)
@@ -221,15 +252,6 @@ export class Modals
                     focusTarget?.focus({ preventScroll: true })
                 })
             })
-
-            this.state = Modals.OPENING
-            this.current = item
-            this.game.inputs.filters.clear()
-            this.game.inputs.filters.add('modal')
-
-            item.isOpen = true
-            this.events.trigger('open')
-            item.events.trigger('open')
         }
     }
 
@@ -238,17 +260,26 @@ export class Modals
         if(this.state === Modals.CLOSING || this.state === Modals.CLOSED)
             return
 
+        this.cancelOpenRafs()
+        this.clearTransitionFallback()
+
         // Sound
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(false)
 
+        const wasVisible = this.element.classList.contains('is-visible')
         this.element.classList.remove('is-visible')
 
         this.state = Modals.CLOSING
         this.current.isOpen = false
         this.events.trigger('close')
         this.current.events.trigger('close')
+
+        if(!wasVisible)
+            this.onTransitionEnded()
+        else
+            this.transitionFallbackTimer = setTimeout(() => this.onTransitionEnded(), 450)
     }
 
     preopen()

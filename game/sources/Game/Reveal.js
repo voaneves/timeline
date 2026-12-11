@@ -76,12 +76,49 @@ export class Reveal
 
     // O voo da linha do tempo fora da primeira visita: pelo menu ou ao completar os 33 anos.
     // `retries` insiste quando o momento é ruim (menu aberto, respawn, água, minigame)
-    replayIgnition({ retries = 0, grace = 0 } = {})
+    replayIgnition({ retries = 0, grace = 0, interactive = false } = {})
     {
-        if(this.ignition?.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if(this.ignition?.active)
             return
 
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        {
+            if(interactive)
+            {
+                this.game.notifications?.show(
+                    `<div class="top"><div class="title">${this.game.i18n.t('ignition.blockedReducedMotion')}</div></div>`,
+                    'hint',
+                    4,
+                    null,
+                    'ignitionReducedMotion'
+                )
+            }
+            return
+        }
+
+        if(this.game.world.areas?.circuit?.active)
+        {
+            if(interactive)
+            {
+                this.game.notifications?.show(
+                    `<div class="top"><div class="title">${this.game.i18n.t('ignition.blockedMinigame')}</div></div>`,
+                    'hint',
+                    4,
+                    null,
+                    'ignitionMinigame'
+                )
+            }
+            return
+        }
+
+        if(this.game.worldManager?.isUnderwater && interactive)
+        {
+            this.game.worldManager.exitUnderwater(null, () => this.replayIgnition({ retries: 2, grace, interactive: false }))
+            return
+        }
+
         const busy = this.game.worldManager?.isUnderwater
+            || this.game.worldManager?.transitioning
             || this.game.player.state !== Player.STATE_DEFAULT
             || this.game.player.isRespawning
             || this.game.menu.state !== Menu.CLOSED
@@ -92,7 +129,7 @@ export class Reveal
         if(busy)
         {
             if(retries > 0)
-                gsap.delayedCall(4, () => this.replayIgnition({ retries: retries - 1, grace }))
+                gsap.delayedCall(4, () => this.replayIgnition({ retries: retries - 1, grace, interactive }))
             return
         }
 
