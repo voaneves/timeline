@@ -16,11 +16,13 @@ const CHUNKS = [
     { name: 'PassionParkArea (js)', pattern: /^PassionParkArea-.*\.js$/, maxKB: 25 },
     { name: 'UnderwaterWorld (js)', pattern: /^UnderwaterWorld-.*\.js$/, maxKB: 18 },
     { name: 'lang (js)', pattern: /^lang-.*\.js$/, maxKB: 18 },
+    { name: 'i18n (js)', pattern: /^i18n-.*\.js$/, maxKB: 19 },
     { name: 'index (css)', pattern: /^index-.*\.css$/, maxKB: 22 },
     { name: 'three.webgpu', pattern: /^three\.webgpu-.*\.js$/, maxKB: 220 },
     { name: 'three.core', pattern: /^three\.core-.*\.js$/, maxKB: 112 },
     { name: 'rapier (wasm)', pattern: /^rapier_wasm.*\.wasm$/, maxKB: 1265 },
     { name: 'texto (js)', pattern: /^texto-.*\.js$/, maxKB: 3 },
+    { name: 'texto (css)', pattern: /^texto-.*\.css$/, maxKB: 12 },
 ]
 
 const files = walk(distDir)
@@ -57,6 +59,25 @@ for(const file of files)
 }
 check('dist sem musicas', (total - music) / 1048576, 15.5, 'MB')
 check('dist total', total / 1048576, 34, 'MB')
+
+// Preload combinado de fontes WOFF2 em dist/texto.html <= 60 KB
+const textoHtml = readFileSync(join(distDir, 'texto.html'), 'utf8')
+const preloadHrefs = [ ...textoHtml.matchAll(/<link[^>]*rel=["']preload["'][^>]*as=["']font["'][^>]*href=["']([^"']+)["']/gi) ].map((m) => m[1])
+if(preloadHrefs.length === 0)
+{
+    failed = true
+    rows.push('FALHA texto fonts preload: nenhum <link rel="preload" as="font"> encontrado')
+}
+else
+{
+    let preloadBytes = 0
+    for(const href of preloadHrefs)
+    {
+        const target = resolve(distDir, href.replace(/^\.\//, ''))
+        preloadBytes += statSync(target).size
+    }
+    check('texto fonts preload', preloadBytes / 1024, 60, 'KB')
+}
 
 console.log(rows.join('\n'))
 process.exit(failed ? 1 : 0)

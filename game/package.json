@@ -21,6 +21,7 @@
     "@dimforge/rapier3d": "^0.21.0",
     "@tweakpane/plugin-camerakit": "^0.3.0",
     "@tweakpane/plugin-essentials": "^0.2.1",
+    "@voaneves/brand": "file:./vendor/voaneves-brand-1.0.0.tgz",
     "camera-controls": "^3.1.2",
     "emoji-regex": "^11.0.0",
     "gsap": "^3.15.1",

@@ -1,10 +1,11 @@
 import 'dotenv/config'
-import { existsSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import { renderTextoBody } from './sources/textoRender.js'
 const gameDir = dirname(fileURLToPath(import.meta.url))
 
 function walkFiles(dir, out = [])
@@ -159,6 +160,43 @@ const reloadOnStaticPlugin = () => ({
     }
 })
 
+// Pré-renderiza dist/texto.html em build (e serve) com conteúdo completo pt-BR e preload de fontes (<= 60 KB)
+const prerenderTextoPlugin = () => ({
+    name: 'prerender-texto-html',
+    transformIndexHtml(html, ctx)
+    {
+        if(!html.includes('<!--PRERENDER_TEXTO_BODY-->'))
+            return html
+
+        const preloads = ctx?.server ? '' : '<!--PRERENDER_TEXTO_PRELOADS-->'
+        return html
+            .replace('<!--PRERENDER_TEXTO_PRELOADS-->', preloads)
+            .replace('<!--PRERENDER_TEXTO_BODY-->', renderTextoBody('pt-BR'))
+    },
+    closeBundle()
+    {
+        const distDir = resolve(gameDir, 'dist')
+        const htmlPath = join(distDir, 'texto.html')
+        const assetsDir = join(distDir, 'assets')
+        if(!existsSync(htmlPath) || !existsSync(assetsDir))
+            return
+
+        const assetFiles = readdirSync(assetsDir)
+        const targets = [ /^schibsted-grotesk-(?!italic-).*\.woff2$/, /^fraunces-italic-display-.*\.woff2$/ ]
+        const preloads = []
+        for(const rx of targets)
+        {
+            const hit = assetFiles.find((file) => rx.test(file))
+            if(hit)
+                preloads.push(`<link rel="preload" as="font" type="font/woff2" href="./assets/${hit}" crossorigin>`)
+        }
+        const html = readFileSync(htmlPath, 'utf8')
+            .replace('<!--PRERENDER_TEXTO_PRELOADS-->', preloads.join('\n    '))
+            .replace('<!--PRERENDER_TEXTO_BODY-->', renderTextoBody('pt-BR'))
+        writeFileSync(htmlPath, html, 'utf8')
+    },
+})
+
 export default ({ mode }) =>
 {
     const env = loadEnv(mode, gameDir, '')
@@ -196,6 +234,7 @@ export default ({ mode }) =>
         plugins:
         [
             wasm(),
+            prerenderTextoPlugin(),
             reloadOnStaticPlugin(),
             pruneDistPlugin(compressed, compressedModels),
             // basicSsl()

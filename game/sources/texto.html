@@ -3,15 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script>try{var s=localStorage.getItem('vn-color-scheme');if(s==='light'||s==='dark')document.querySelector('meta[name="color-scheme"]').content=s}catch(e){}</script>
     <title>Victor Neves — versão em texto</title>
-    <meta name="description" content="Trajetória, projetos e contato de Victor Neves em uma página leve, sem 3D.">
+    <meta name="description" content="Trajetória, projetos e contato de Victor Neves em edição leve, acessível e pronta para leitura ou impressão.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://voaneves.github.io/timeline/texto.html">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="VOANEVES">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Victor Neves — versão em texto">
+    <meta property="og:description" content="Engenheiro mecânico que virou designer e desenvolvedor. Trajetória, projetos e contato.">
+    <meta property="og:url" content="https://voaneves.github.io/timeline/texto.html">
+    <meta property="og:image" content="https://voaneves.github.io/timeline/social/share-image.png">
+    <link rel="icon" href="./favicons/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="./favicons/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="./favicons/apple-touch-icon.png">
+    <!--PRERENDER_TEXTO_PRELOADS-->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://voaneves.com/#person",
+          "name": "Victor Neves",
+          "url": "https://voaneves.com",
+          "jobTitle": "Analista Webdesigner",
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "UNICAMP"
+          },
+          "sameAs": [
+            "https://github.com/voaneves",
+            "https://linkedin.com/in/voaneves",
+            "https://youtube.com/c/voaneves",
+            "https://x.com/voaneves"
+          ]
+        },
+        {
+          "@type": "ProfilePage",
+          "url": "https://voaneves.github.io/timeline/texto.html",
+          "name": "Victor Neves — versão em texto",
+          "inLanguage": "pt-BR",
+          "mainEntity": { "@id": "https://voaneves.com/#person" }
+        }
+      ]
+    }
+    </script>
     <link rel="stylesheet" href="./texto.css">
 </head>
 <body>
-    <main class="js-content"></main>
-    <noscript>
-        <p>Esta página precisa de JavaScript. Contato: <a href="https://voaneves.com/#contato">voaneves.com</a> · <a href="https://github.com/voaneves">GitHub</a> · <a href="https://linkedin.com/in/voaneves">LinkedIn</a></p>
-    </noscript>
-    <script type="module" src="./texto.js"></script>
+<div id="app"><!--PRERENDER_TEXTO_BODY--></div>
+<script type="module" src="./texto.js"></script>
 </body>
 </html>

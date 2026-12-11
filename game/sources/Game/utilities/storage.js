@@ -16,9 +16,11 @@ export function storageGet(key, fallback = null)
     try
     {
         const storage = getLocalStorage()
-        const val = storage ? storage.getItem(key) : null
-        if(val !== null)
-            return val
+        if(storage)
+        {
+            const val = storage.getItem(key)
+            return val !== null ? val : fallback
+        }
     }
     catch(e) {}
 

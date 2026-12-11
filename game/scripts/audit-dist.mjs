@@ -78,14 +78,20 @@ function collectRuntimeAssetUrls(env)
             urls.add(m[1])
     }
 
-    // 6. Local asset refs in dist/index.html & dist/assets/*.css
-    const distHtml = readFileSync(join(distDir, 'index.html'), 'utf8')
-    for(const m of distHtml.matchAll(/(?:src|href)=["']([^"']+)["']/g))
+    // 6. Local asset refs in dist/index.html, dist/texto.html & dist/assets/*.css
+    for(const htmlName of [ 'index.html', 'texto.html' ])
     {
-        const ref = m[1]
-        if(ref.startsWith('http') || ref.startsWith('#') || ref.startsWith('data:') || ref.startsWith('mailto:'))
+        const htmlPath = join(distDir, htmlName)
+        if(!existsSync(htmlPath))
             continue
-        urls.add(ref.replace(/^\.\//, ''))
+        const distHtml = readFileSync(htmlPath, 'utf8')
+        for(const m of distHtml.matchAll(/(?:src|href)=["']([^"']+)["']/g))
+        {
+            const ref = m[1]
+            if(ref.startsWith('http') || ref.startsWith('#') || ref.startsWith('data:') || ref.startsWith('mailto:'))
+                continue
+            urls.add(ref.replace(/^\.\//, ''))
+        }
     }
     for(const cssFile of walk(join(distDir, 'assets')).filter(f => f.endsWith('.css')))
     {
@@ -130,10 +136,16 @@ function scanSubpathAndI18n()
 {
     const issues = []
 
-    // 1. Root-relative URLs em dist/index.html quebram em /timeline/
-    const distHtml = readFileSync(join(distDir, 'index.html'), 'utf8')
-    for(const m of distHtml.matchAll(/(?:href|src)=["'](\/[^"'/][^"']*)["']/g))
-        issues.push(`root-relative URL in dist/index.html: ${m[1]}`)
+    // 1. Root-relative URLs em dist/index.html e dist/texto.html quebram em /timeline/
+    for(const htmlName of [ 'index.html', 'texto.html' ])
+    {
+        const htmlPath = join(distDir, htmlName)
+        if(!existsSync(htmlPath))
+            continue
+        const distHtml = readFileSync(htmlPath, 'utf8')
+        for(const m of distHtml.matchAll(/(?:href|src)=["'](\/[^"'/][^"']*)["']/g))
+            issues.push(`root-relative URL in dist/${htmlName}: ${m[1]}`)
+    }
 
     // 2. Webmanifest: sem "bruno" nem caminhos root-relative
     const manifestPath = join(distDir, 'favicons', 'site.webmanifest')
