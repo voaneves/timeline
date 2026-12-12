@@ -23,9 +23,8 @@
     <meta property="og:description" content="Linha do tempo interativa e portfólio 3D de Victor Neves">
     <meta property="og:image" content="https://voaneves.github.io/timeline/social/share-image.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@400;700;900&display=block" rel="stylesheet">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     
     <link rel="stylesheet" href="./style/index.styl">
 
@@ -37,6 +36,7 @@
     <link rel="manifest" href="./favicons/site.webmanifest" />
 </head>
 <body>
+    <noscript><p style="padding:2rem;font-family:sans-serif">Este portfólio 3D precisa de JavaScript. Ative-o para explorar a linha do tempo.</p></noscript>
 
     <!-- Loading (tela editorial sobre a arte-chave; ver Game/Loading.js) -->
     <section class="js-loading loading" aria-labelledby="loading-title" aria-describedby="loading-lede" style="position:fixed;inset:0;z-index:1000;background:#0b0d14">
@@ -91,7 +91,7 @@
     
     <div class="game">
 
-        <canvas class="js-canvas"></canvas>
+        <canvas class="js-canvas" role="img" aria-label="Linha do tempo 3D interativa de Victor Neves"></canvas>
 
         <!-- AAA Kinetic Vignette -->
         <div class="js-aaa-vignette aaa-vignette" aria-hidden="true"></div>

@@ -23,19 +23,23 @@ export class Server
     {
         this.game = Game.getInstance()
 
-        // Unique session ID
-        this.uuid = storageGet('uuid')
-        if(!this.uuid)
-        {
-            this.uuid = generateUuid()
-            storageSet('uuid', this.uuid)
-        }
-
         this.connected = false
         this.initData = null
         this.events = new Events()
         // Standalone (no server configured): local-only mode, first-class citizen
         this.isStandalone = !import.meta.env.VITE_SERVER_URL
+
+        // Unique session ID: only needed (and only persisted) when a server is configured
+        this.uuid = null
+        if(!this.isStandalone)
+        {
+            this.uuid = storageGet('uuid')
+            if(!this.uuid)
+            {
+                this.uuid = generateUuid()
+                storageSet('uuid', this.uuid)
+            }
+        }
         if(this.isStandalone)
         {
             document.documentElement.classList.add('is-standalone')

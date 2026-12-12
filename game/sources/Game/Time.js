@@ -46,12 +46,12 @@ export class Time
         {
             if(this.bulletTime.active)
             {
-                const newEndTime = Date.now() + duration * 1000
+                const newEndTime = performance.now() + duration * 1000
                 this.bulletTime.endTime = Math.max(this.bulletTime.endTime, newEndTime)
             }
             else
             {
-                this.bulletTime.endTime = Date.now() + duration * 1000
+                this.bulletTime.endTime = performance.now() + duration * 1000
             }
             
             this.bulletTime.active = true
@@ -60,7 +60,7 @@ export class Time
 
     update()
     {
-        if(Date.now() > this.bulletTime.endTime)
+        if(performance.now() > this.bulletTime.endTime)
             this.bulletTime.active = false
 
         const speed = this.bulletTime.active ? this.bulletTime.inSpeed : this.bulletTime.outSpeed

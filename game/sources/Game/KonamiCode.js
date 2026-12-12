@@ -25,6 +25,14 @@ export class KonamiCode
 
         const callback = (event) =>
         {
+            // Ignore typing inside form fields
+            const target = event.target
+            if(target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))
+            {
+                index = 0
+                return
+            }
+
             const sequenceItem = sequence[index]
 
             if(sequenceItem.indexOf(event.code) !== -1)
@@ -51,6 +59,27 @@ export class KonamiCode
 
     async activate()
     {
+        if(this.activating)
+            return
+
+        this.activating = true
+
+        try
+        {
+            await this.swapVehicle()
+        }
+        catch(error)
+        {
+            console.warn('Konami vehicle swap failed', error)
+        }
+        finally
+        {
+            this.activating = false
+        }
+    }
+
+    async swapVehicle()
+    {
         const compressed = import.meta.env.VITE_COMPRESSED === '1' || import.meta.env.VITE_COMPRESSED === 'true'
         const compressedModels = compressed || import.meta.env.VITE_COMPRESSED_MODELS === '1' || import.meta.env.VITE_COMPRESSED_MODELS === 'true'
         const suffix = compressedModels ? '-compressed' : ''
@@ -59,9 +88,13 @@ export class KonamiCode
             `vehicle/default${suffix}.glb`
         ]
         
+        const vehicleFile = `${files[this.activationCount % 2]}?cb=${this.activationCount}`
         const resources = await this.game.resourcesLoader.load([
-            [ 'vehicle', `${files[this.activationCount % 2]}?cb=${this.activationCount}`, 'gltf' ],
+            [ 'vehicle', vehicleFile, 'gltf' ],
         ])
+
+        // The scene is consumed (and disposed on destroy): don't keep it in the loader cache
+        this.game.resourcesLoader.cache.delete(vehicleFile)
             
         this.game.world.visualVehicle.destroy()
         this.game.world.visualVehicle = new VisualVehicle(resources.vehicle.scene)

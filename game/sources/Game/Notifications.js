@@ -5,6 +5,8 @@ export class Notifications
     static STATE_VISIBLE = 1
     static STATE_HIDING = 2
     static STATE_HIDDEN = 3
+    static MAX_PENDINGS = 8
+    static LEAVE_FALLBACK_MS = 700
 
     constructor()
     {
@@ -62,15 +64,19 @@ export class Notifications
         if(this.current)
         {
             // Test if last has same ID to avoid spam
-            if(id !== null && this.pendings.length)
+            if(id !== null)
             {
                 const withSameId = this.pendings.find(([a, b, c, d, lastId]) => lastId === id)
-                
-                if(withSameId || id === this.current.id)
+
+                if(withSameId || (id === this.current.id && this.state !== Notifications.STATE_HIDING))
                 {
                     return false
                 }
             }
+
+            // Limit the queue: drop the oldest pending when it grows too much
+            if(this.pendings.length >= Notifications.MAX_PENDINGS)
+                this.pendings.shift()
 
             this.pendings.push([ html, type, duration, clickCallback, id ])
             return false
@@ -93,20 +99,35 @@ export class Notifications
         item.timeBar.classList.add('time-bar')
         item.element.append(item.timeBar)
 
+        // Remove the item once its leave transition ends (with a timeout fallback
+        // for when `transitionend` never fires: hidden tab, reduced motion, etc.)
+        item.removed = false
+        item.remove = () =>
+        {
+            if(item.removed)
+                return
+
+            item.removed = true
+            clearTimeout(item.leaveTimeout)
+            item.element.remove()
+
+            if(this.current !== item)
+                return
+
+            this.current = null
+            this.state = Notifications.STATE_HIDDEN
+
+            if(this.pendings.length)
+            {
+                const pending = this.pendings.shift()
+                this.show(...pending)
+            }
+        }
+
         item.element.addEventListener('transitionend', (event) =>
         {
             if(event.target === item.element && item.element.classList.contains('is-leaving'))
-            {
-                this.items.removeChild(item.element)
-                this.current = null
-                this.state = Notifications.STATE_HIDDEN
-                
-                if(this.pendings.length)
-                {
-                    const pending = this.pendings.shift()
-                    this.show(...pending)
-                }
-            }
+                item.remove()
         })
 
         requestAnimationFrame(() =>
@@ -155,7 +176,9 @@ export class Notifications
 
         this.state = Notifications.STATE_HIDING
 
-        this.current.element.classList.add('is-leaving')
+        const item = this.current
+        item.element.classList.add('is-leaving')
+        item.leaveTimeout = setTimeout(() => item.remove(), Notifications.LEAVE_FALLBACK_MS)
 
     }
 

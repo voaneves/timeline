@@ -22,7 +22,7 @@ export class Cycles
         this.duration = duration
         this.absoluteProgress = forcedProgress !== null ? forcedProgress : (Date.now() / 1000 / this.duration)
         this.newAbsoluteProgress = this.absoluteProgress
-        this.progress = this.absoluteProgress % 1
+        this.progress = ((this.absoluteProgress % 1) + 1) % 1
         this.progressDelta = 1
         this.keyframesList = []
         this.properties = []
@@ -149,7 +149,7 @@ export class Cycles
         this.absoluteProgress = this.newAbsoluteProgress
 
         // New progress
-        const newProgress = this.absoluteProgress % 1
+        const newProgress = ((this.absoluteProgress % 1) + 1) % 1
 
         // Test punctual events
         this.punctualEvents.forEach((punctualEvent) =>
@@ -196,7 +196,7 @@ export class Cycles
         })
 
         // Progress
-        this.progress = newProgress % 1
+        this.progress = ((newProgress % 1) + 1) % 1
 
         // Progress override
         if(this.override.strength > 0 && this.override.progress !== null)

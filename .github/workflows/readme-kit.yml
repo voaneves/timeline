@@ -8,12 +8,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: readme-kit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   contrast:
     name: Contrast gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: voaneves/dtcg-contrast@a5bedad5290bfad2d7168fe34cdd15dd071ac03b # v1
         with:
           config: .github/readme-kit/contrast.config.json

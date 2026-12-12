@@ -36,6 +36,9 @@ jobs:
       - name: Vulnerabilidades em dependências de produção
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Vulnerabilidades em ferramentas de build (devDependencies)
+        run: npm audit --audit-level=high
+
       - name: Produção responde
         if: ${{ !cancelled() }}
         run: node scripts/smoke.mjs https://voaneves.github.io/timeline/

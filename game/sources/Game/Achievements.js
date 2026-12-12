@@ -121,17 +121,20 @@ export class Achievements
             {
                 for(const achievement of _group.items)
                 {
-                    this.globalProgress.achievedCount += achievement.achieved ? 1 : 0
-                    this.globalProgress.totalCount++
+                    if(!achievement.bonus)
+                    {
+                        this.globalProgress.achievedCount += achievement.achieved ? 1 : 0
+                        this.globalProgress.totalCount++
+                    }
                 }
             })
 
-            this.globalProgress.ratioUniform.value = this.globalProgress.achievedCount / this.globalProgress.totalCount
+            this.globalProgress.ratioUniform.value = Math.min(1, this.globalProgress.achievedCount / Math.max(1, this.globalProgress.totalCount))
             
             this.globalProgress.totalElement.textContent = this.globalProgress.totalCount
             this.globalProgress.currentElement.textContent = this.globalProgress.achievedCount
             
-            if(this.globalProgress.achievedCount === this.globalProgress.totalCount)
+            if(this.globalProgress.achievedCount >= this.globalProgress.totalCount)
             {
                 // Achieve
                 if(!this.globalProgress.achieved)
@@ -418,7 +421,8 @@ export class Achievements
         {
             const achievement = {
                 total,
-                achieved: false
+                achieved: false,
+                bonus: name === 'hacker' // Bônus impossível: fora do total para não travar os 100%
             }
             const group = this.groups.get(name)
             group.items.push(achievement)
