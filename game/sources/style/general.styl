@@ -1282,8 +1282,14 @@ html:not(.is-server-online) .online-element
             bottom 0
             background rgba(250, 204, 21, 0.88)
 
+        // Ocupa a barra toda: translateX em % vale a largura da barra
+        .needle-track
+            position absolute
+            inset 0
+
         .needle
             position absolute
+            left 0
             top -2px
             bottom -2px
             width 4px

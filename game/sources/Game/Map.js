@@ -54,6 +54,10 @@ export class Map
             if(!this.initiated)
                 return
 
+            // Nomes antes do layout, que mede os rótulos já traduzidos
+            for(const item of [ ...this.locations.items, ...this.specialLocations ])
+                item.syncText?.()
+
             this.updateProgress()
             if(this.modal.isOpen && !this._layoutRaf)
             {
@@ -396,12 +400,8 @@ export class Map
                 this.updateInspector(item)
         }
 
+        item.syncText = syncText
         syncText()
-
-        this.game.i18n.events.on('change', () =>
-        {
-            syncText()
-        })
 
         const trigger = () =>
         {
@@ -595,14 +595,20 @@ export class Map
 
             box.nc.style.setProperty('--label-shift-x', '0px')
             box.nc.style.setProperty('--label-shift-y', '0px')
-            const updated = measureBox(box.item)
-            Object.assign(box, updated)
+            // Medir força reflow, e a resolução de colisões vira o mesmo rótulo várias vezes
+            box.measured[nextBelow] ??= measureBox(box.item)
+            Object.assign(box, box.measured[nextBelow])
             clampBox(box)
             return true
         }
 
         // Pass 1: initial measure, edge flip & strict safe clamping
-        const boxes = visibleItems.map(measureBox)
+        const boxes = visibleItems.map((item) =>
+        {
+            const box = measureBox(item)
+            box.measured = { [box.isBelow]: { ...box } }
+            return box
+        })
         for(const box of boxes)
         {
             if(!box.isSide)
@@ -755,11 +761,6 @@ export class Map
         this.progress.element.classList.add('discovered')
         // No painel, não no contêiner: no celular fica acima dele, que corta o que sobra
         this.element.parentElement.append(this.progress.element)
-
-        this.game.i18n.events.on('change', () =>
-        {
-            this.updateProgress()
-        })
 
         this.updateProgress()
     }

@@ -87,7 +87,7 @@ export class ParkArcadeHud
                 <div class="park-timing-bar">
                     <div class="zone-good"></div>
                     <div class="zone-perfect"></div>
-                    <div class="needle"></div>
+                    <div class="needle-track"><div class="needle"></div></div>
                 </div>
                 <div class="park-timing-caption"></div>
             </div>
@@ -111,7 +111,7 @@ export class ParkArcadeHud
             timingBar: this.root.querySelector('.park-timing-bar'),
             zoneGood: this.root.querySelector('.zone-good'),
             zonePerfect: this.root.querySelector('.zone-perfect'),
-            needle: this.root.querySelector('.needle'),
+            needleTrack: this.root.querySelector('.needle-track'),
             timingCaption: this.root.querySelector('.park-timing-caption'),
         }
 
@@ -239,12 +239,18 @@ export class ParkArcadeHud
     {
         this.el.timingWrap.classList.toggle('is-visible', !!visible)
         if(!visible) return
-        this.el.zoneGood.style.left = `${(gStart * 100).toFixed(1)}%`
-        this.el.zoneGood.style.width = `${((gEnd - gStart) * 100).toFixed(1)}%`
-        this.el.zonePerfect.style.left = `${(pStart * 100).toFixed(1)}%`
-        this.el.zonePerfect.style.width = `${((pEnd - pStart) * 100).toFixed(1)}%`
-        this.el.needle.style.left = `${(needlePos * 100).toFixed(1)}%`
-        if(caption)
+        // Chamado a cada frame: as faixas so mudam entre rodadas e a agulha anda por transform
+        const zones = `${gStart} ${gEnd} ${pStart} ${pEnd}`
+        if(zones !== this.gaugeZones)
+        {
+            this.gaugeZones = zones
+            this.el.zoneGood.style.left = `${(gStart * 100).toFixed(1)}%`
+            this.el.zoneGood.style.width = `${((gEnd - gStart) * 100).toFixed(1)}%`
+            this.el.zonePerfect.style.left = `${(pStart * 100).toFixed(1)}%`
+            this.el.zonePerfect.style.width = `${((pEnd - pStart) * 100).toFixed(1)}%`
+        }
+        this.el.needleTrack.style.transform = `translateX(${(needlePos * 100).toFixed(1)}%)`
+        if(caption && caption !== this.el.timingCaption.textContent)
             this.el.timingCaption.textContent = caption
     }
 
