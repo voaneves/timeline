@@ -159,6 +159,9 @@ test('falha de asset: exibe card de recuperacao com link para texto.html', async
 
 test('subaquatico sob demanda: mergulha pelo mapa e volta a superficie', async ({ page }) =>
 {
+    // Sem GPU o cenario subaquatico roda a segundos por quadro: menos pixels e mais prazo
+    test.setTimeout(420_000)
+    await page.setViewportSize({ width: 640, height: 360 })
     const problems = monitor(page)
     const uwResponses = []
     page.on('response', (res) =>
@@ -280,8 +283,8 @@ test('onda1: mapa sem colisoes de rotulos, pin Formacao/marco e troca de idioma 
     const mapModal = page.locator('.js-modal[data-name="map"]')
     await page.keyboard.press('KeyM')
     await expect(mapModal).toBeVisible()
-    await page.waitForTimeout(150)
-    expect(await countLabelOverlaps()).toEqual([])
+    // O layout dos rotulos roda em requestAnimationFrame, que sem GPU demora
+    await expect.poll(countLabelOverlaps).toEqual([])
 
     // Legenda sincronizada inclui Capitulo e 2026 (Agora)
     await expect(page.locator('.js-map-legend .is-chapter')).toBeVisible()
@@ -310,8 +313,8 @@ test('onda1: mapa sem colisoes de rotulos, pin Formacao/marco e troca de idioma 
 
     await page.keyboard.press('KeyM')
     await expect(mapModal).toBeVisible()
-    await page.waitForTimeout(150)
-    expect(await countLabelOverlaps()).toEqual([])
+    // O layout dos rotulos roda em requestAnimationFrame, que sem GPU demora
+    await expect.poll(countLabelOverlaps).toEqual([])
 
     expect(problems).toEqual([])
 })

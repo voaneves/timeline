@@ -6,6 +6,8 @@ module.exports = {
             startServerReadyPattern: 'dist em',
             url: [ 'http://127.0.0.1:4174/timeline/texto.html' ],
             numberOfRuns: 3,
+            // Mede a pagina pre-renderizada (pt-BR). O Chrome do CI vem em ingles, e em en a pagina e redesenhada no cliente
+            settings: { chromeFlags: '--accept-lang=pt-BR' },
         },
         assert: {
             assertions: {
