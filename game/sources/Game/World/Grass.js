@@ -14,10 +14,9 @@ export class Grass
     {
         this.game = Game.getInstance()
 
-        this.isHighQuality = (this.game.quality?.level ?? 0) === 0
-        this.gridSide = this.isHighQuality ? 132 : 84
-        this.spacing = this.isHighQuality ? 0.30 : 0.44
-        this.halfRadius = this.gridSide * this.spacing * 0.5
+        this.spacingUniform = uniform(0)
+        this.halfRadiusUniform = uniform(0)
+        this.setDensity()
 
         this.centerCell = uniform(vec2(0, 0))
         this.centerOffset = uniform(vec2(0, 0))
@@ -27,10 +26,35 @@ export class Grass
         this.setMaterial()
         this.setMesh()
 
+        this.game.quality?.events.on('change', () => this.rebuild())
+
         this.game.ticker.events.on('tick', () =>
         {
             this.update()
         }, 10)
+    }
+
+    // Densidade por nivel de qualidade. O shader le espacamento e raio por uniforms: trocar o nivel nao recompila
+    setDensity()
+    {
+        this.isHighQuality = (this.game.quality?.level ?? 0) === 0
+        this.gridSide = this.isHighQuality ? 132 : 84
+        this.spacing = this.isHighQuality ? 0.30 : 0.44
+        this.halfRadius = this.gridSide * this.spacing * 0.5
+        this.spacingUniform.value = this.spacing
+        this.halfRadiusUniform.value = this.halfRadius
+    }
+
+    rebuild()
+    {
+        const previous = this.geometry
+        this.setDensity()
+        this.setGeometry()
+        this.mesh.geometry = this.geometry
+        previous.dispose()
+
+        // Forca o proximo cull() mesmo com a camera parada
+        this.culling.lastPosition.set(Infinity, 0, 0)
     }
 
     setGeometry()
@@ -176,8 +200,8 @@ export class Grass
             const rz = sin(worldCell.x.mul(39.346).add(worldCell.y.mul(11.135))).mul(24634.6345).fract()
             const ra = sin(worldCell.x.mul(73.156).add(worldCell.y.mul(52.235))).mul(65432.1234).fract()
 
-            const jitter = vec2(rx.sub(0.5), rz.sub(0.5)).mul(this.spacing * 0.92)
-            const localAnchorXZ = aGridOffset.mul(this.spacing).add(jitter)
+            const jitter = vec2(rx.sub(0.5), rz.sub(0.5)).mul(this.spacingUniform.mul(0.92))
+            const localAnchorXZ = aGridOffset.mul(this.spacingUniform).add(jitter)
             const worldXZ = this.centerOffset.add(localAnchorXZ)
 
             // Amostragem direta do terreno + trilhas de pneu
@@ -188,7 +212,7 @@ export class Grass
 
             // Fade suave nas bordas do anel da camera
             const radialDist = localAnchorXZ.length()
-            const edgeFade = smoothstep(float(this.halfRadius * 0.98), float(this.halfRadius * 0.70), radialDist)
+            const edgeFade = smoothstep(this.halfRadiusUniform.mul(0.98), this.halfRadiusUniform.mul(0.70), radialDist)
 
             const heightRandom = float(0.72).add(ra.mul(0.62))
             const bladeScale = grassMask.mul(dryMask).mul(roadMask).mul(edgeFade).mul(heightRandom)
