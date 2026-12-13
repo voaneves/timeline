@@ -512,10 +512,11 @@ export class UnderwaterWorld
             { x: -38, z: -32, rotY: 0.7 },
             { x:  36, z:  18, rotY: -0.55 },
         ]
+        const archGeo = new THREE.TorusGeometry(6.2, 1.15, 8, 22, Math.PI)
         for(const spec of archSpecs)
         {
             const y = UnderwaterWorld.sampleSeabedHeight(spec.x, spec.z)
-            const arch = new THREE.Mesh(new THREE.TorusGeometry(6.2, 1.15, 8, 22, Math.PI), rockMat)
+            const arch = new THREE.Mesh(archGeo, rockMat)
             arch.position.set(spec.x, y, spec.z)
             arch.rotation.y = spec.rotY
             arch.castShadow = true
@@ -570,9 +571,10 @@ export class UnderwaterWorld
         wreck.add(stern)
 
         // 5 cavernas (costelas) arqueadas
+        const ribGeo = new THREE.TorusGeometry(2.0, 0.16, 6, 12, Math.PI)
         for(let r = -2; r <= 2; r++)
         {
-            const rib = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.16, 6, 12, Math.PI), wood)
+            const rib = new THREE.Mesh(ribGeo, wood)
             rib.rotation.x = Math.PI
             rib.position.set(0, 2.4, r * 1.75)
             wreck.add(rib)
@@ -592,9 +594,10 @@ export class UnderwaterWorld
         const anchor = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.1, 6, 12), iron)
         anchor.position.set(2.1, 0.4, 4.5)
         wreck.add(anchor)
+        const chestGeo = new THREE.BoxGeometry(0.95, 0.65, 0.65)
         for(const bz of [ -1.4, 1.8 ])
         {
-            const chest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.65), glowChest)
+            const chest = new THREE.Mesh(chestGeo, glowChest)
             chest.position.set(2.4, 0.1, bz)
             wreck.add(chest)
         }
@@ -622,17 +625,20 @@ export class UnderwaterWorld
         ]
         this.vents = []
 
+        const coneGeo = new THREE.CylinderGeometry(0.85, 2.1, 2.9, 9)
+        const craterGeo = new THREE.CylinderGeometry(0.68, 0.52, 0.25, 9)
+        const plumeGeo = new THREE.CylinderGeometry(1.5, 0.75, 7.6, 12, 1, true)
         for(const [ vx, vz ] of spots)
         {
             const yBase = UnderwaterWorld.sampleSeabedHeight(vx, vz)
             const g = new THREE.Group()
             g.position.set(vx, yBase, vz)
 
-            const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 2.1, 2.9, 9), basalt)
+            const cone = new THREE.Mesh(coneGeo, basalt)
             cone.position.y = 1.45
             g.add(cone)
 
-            const crater = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 0.25, 9), lavaGlow)
+            const crater = new THREE.Mesh(craterGeo, lavaGlow)
             crater.position.y = 2.86
             g.add(crater)
 
@@ -647,7 +653,7 @@ export class UnderwaterWorld
                 const fade = smoothstep(float(0), float(0.18), uv().y).mul(smoothstep(float(1), float(0.25), uv().y))
                 return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#68e1fd').mul(1.6)), fade.mul(0.24))
             })()
-            const plume = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.75, 7.6, 12, 1, true), plumeMat)
+            const plume = new THREE.Mesh(plumeGeo, plumeMat)
             plume.position.y = 6.6
             g.add(plume)
 
@@ -794,10 +800,12 @@ export class UnderwaterWorld
         const shellMat = new MeshDefaultMaterial({ colorNode: color('#e9f4ff'), transparent: true, hasWater: false, hasLightBounce: false })
         this.capsules = []
 
+        const pedestalGeo = new THREE.CylinderGeometry(1.6, 2.0, 0.7, 12)
+        const orbGeo = new THREE.OctahedronGeometry(0.9, 1)
         for(const spec of specs)
         {
             const y = UnderwaterWorld.sampleSeabedHeight(spec.x, spec.z)
-            const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.0, 0.7, 12), shellMat)
+            const pedestal = new THREE.Mesh(pedestalGeo, shellMat)
             pedestal.position.set(spec.x, y + 0.35, spec.z)
             this.group.add(pedestal)
 
@@ -805,7 +813,7 @@ export class UnderwaterWorld
             this.addSolidCylinder(spec.x, spec.z, 1.45, y - 1, y + 1.55)
 
             const coreMat = this.glowMat(spec.color, 1.8)
-            const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 1), coreMat)
+            const orb = new THREE.Mesh(orbGeo, coreMat)
             orb.position.set(spec.x, y + 2.2, spec.z)
             this.group.add(orb)
             this.capsules.push({ orb, baseY: y + 2.2, phase: spec.x * 0.2, pos: new THREE.Vector3(spec.x, y + 2.2, spec.z) })
@@ -851,6 +859,9 @@ export class UnderwaterWorld
             [  28,  20 ], // Recife SE
         ]
 
+        const bottomGeo = new THREE.CylinderGeometry(1.1, 0.85, 0.35, 8)
+        const topGeo = new THREE.CylinderGeometry(0.85, 1.1, 0.32, 8)
+        const pearlGeo = new THREE.SphereGeometry(0.42, 12, 10)
         this.pearls = []
         for(let i = 0; i < clamCoords.length; i++)
         {
@@ -859,17 +870,17 @@ export class UnderwaterWorld
             const g = new THREE.Group()
             g.position.set(x, y + 0.15, z)
 
-            const bottomShell = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.85, 0.35, 8), shellMat)
+            const bottomShell = new THREE.Mesh(bottomGeo, shellMat)
             g.add(bottomShell)
 
             const upperPivot = new THREE.Group()
             upperPivot.position.set(0, 0.18, -0.75)
-            const topShell = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.1, 0.32, 8), lipMat)
+            const topShell = new THREE.Mesh(topGeo, lipMat)
             topShell.position.set(0, 0.16, 0.75)
             upperPivot.add(topShell)
             g.add(upperPivot)
 
-            const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), pearlMat)
+            const pearl = new THREE.Mesh(pearlGeo, pearlMat)
             pearl.position.set(0, 0.48, 0)
             g.add(pearl)
 
