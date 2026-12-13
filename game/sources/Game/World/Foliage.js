@@ -250,6 +250,10 @@ export class Foliage
 
     update()
     {
+        // Folhagem oculta no mergulho; o ViewCulling recompara a camera na volta
+        if(this.game.worldManager?.isUnderwater)
+            return
+
         this.cull()
 
         this.material.seeThroughPosition.value.copy(this.game.world.visualVehicle.screenPosition)

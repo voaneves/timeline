@@ -246,6 +246,10 @@ export class Physics
         const isUnderwater = this.game.worldManager?.isUnderwater
         for(const physical of this.physicals)
         {
+            // Corpo fixo nao se move: damping nao tem efeito
+            if(physical.type === 'fixed')
+                continue
+
             let linear = physical.linearDamping
             let angular = physical.angularDamping
 

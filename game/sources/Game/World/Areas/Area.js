@@ -21,6 +21,12 @@ export class Area
 
         this.game.ticker.events.on('tick', () =>
         {
+            // Uma ultima passada ao mergulhar (esconde card, encerra minigame); depois a area dorme
+            const isUnderwater = !!this.game.worldManager?.isUnderwater
+            if(isUnderwater && this.dormant)
+                return
+            this.dormant = isUnderwater
+
             if(this.frustum)
                 this.frustum.test()
                 
@@ -116,6 +122,7 @@ export class Area
         this.frustum.radius = zoneReference[0].scale.x
         this.frustum.isIn = null
         this.frustum.alwaysVisible = false
+        const quad = [] // reaproveitado: test() roda todo frame
 
         // // Helper
         // const helperColor = new THREE.Color('orange').multiplyScalar(4)
@@ -137,15 +144,14 @@ export class Area
             if(this.game.worldManager?.isUnderwater)
                 return
 
+            const corners = this.game.view.optimalArea.quad2
+            for(let i = 0; i < 4; i++)
+                quad[i] = corners[i].offseted
+
             const isVisible = this.frustum.alwaysVisible || circleIntersectsPolygon(
                 this.frustum.position,
                 this.frustum.radius,
-                [
-                    this.game.view.optimalArea.quad2[0].offseted,
-                    this.game.view.optimalArea.quad2[1].offseted,
-                    this.game.view.optimalArea.quad2[2].offseted,
-                    this.game.view.optimalArea.quad2[3].offseted,
-                ]
+                quad
             )
 
             if(isVisible)
