@@ -4,6 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Game } from '../../Game.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 
+const jellyDummy = new THREE.Object3D()
+
 /**
  * Cardumes de peixes estilizados e bolhas subaquaticas ascendentes.
  */
@@ -319,22 +321,44 @@ export class MarineLife
             return m
         })
 
+        // Cupula e tentaculos numa geometria so: uma InstancedMesh por cor
+        const parts = [ domeGeo ]
+        for(let k = 0; k < 4; k++)
+        {
+            const a = (k / 4) * Math.PI * 2
+            parts.push(tentGeo.clone().translate(Math.cos(a) * 0.18, 0, Math.sin(a) * 0.18))
+        }
+        const jellyGeo = mergeGeometries(parts)
+        for(const part of parts)
+            part.dispose()
+        tentGeo.dispose()
+
+        this.jellyMeshes = jellyMats.map((mat, c) =>
+        {
+            const count = jellySpots.filter((_, i) => i % jellyMats.length === c).length
+            const mesh = new THREE.InstancedMesh(jellyGeo, mat, count)
+            mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+            this.parentGroup.add(mesh)
+            return mesh
+        })
+
         this.jellies = jellySpots.map(([ x, y, z ], i) =>
         {
-            const m = jellyMats[i % jellyMats.length]
-            const g = new THREE.Group()
-            g.add(new THREE.Mesh(domeGeo, m))
-            for(let k = 0; k < 4; k++)
-            {
-                const a = (k / 4) * Math.PI * 2
-                const tent = new THREE.Mesh(tentGeo, m)
-                tent.position.set(Math.cos(a) * 0.18, 0, Math.sin(a) * 0.18)
-                g.add(tent)
-            }
-            g.position.set(x, y, z)
-            this.parentGroup.add(g)
-            return { group: g, baseY: y, phase: i * 0.85 }
+            const mesh = this.jellyMeshes[i % jellyMats.length]
+            const index = Math.floor(i / jellyMats.length)
+            jellyDummy.position.set(x, y, z)
+            jellyDummy.scale.setScalar(1)
+            jellyDummy.updateMatrix()
+            mesh.setMatrixAt(index, jellyDummy.matrix)
+            return { mesh, index, x, z, baseY: y, phase: i * 0.85 }
         })
+
+        // A esfera e calculada uma vez: folga para o sobe-e-desce e o pulso
+        for(const mesh of this.jellyMeshes)
+        {
+            mesh.computeBoundingSphere()
+            mesh.boundingSphere.radius += 1
+        }
     }
 
     update()
@@ -379,9 +403,13 @@ export class MarineLife
             for(const j of this.jellies)
             {
                 const pulse = Math.sin(t * 2.6 + j.phase)
-                j.group.position.y = j.baseY + Math.sin(t * 0.95 + j.phase) * 0.55
-                j.group.scale.set(1 + pulse * 0.12, 1 - pulse * 0.10, 1 + pulse * 0.12)
+                jellyDummy.position.set(j.x, j.baseY + Math.sin(t * 0.95 + j.phase) * 0.55, j.z)
+                jellyDummy.scale.set(1 + pulse * 0.12, 1 - pulse * 0.10, 1 + pulse * 0.12)
+                jellyDummy.updateMatrix()
+                j.mesh.setMatrixAt(j.index, jellyDummy.matrix)
             }
+            for(const mesh of this.jellyMeshes)
+                mesh.instanceMatrix.needsUpdate = true
         }
     }
 }
