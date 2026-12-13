@@ -197,10 +197,8 @@ export class Lighting
         this.direction.setFromSpherical(this.spherical).normalize()
         
         // Actual lights transform
-        const optimalRoundedPosition = this.game.view.optimalArea.position.clone()
-        // optimalRoundedPosition.x = Math.round(optimalRoundedPosition.x)
-        // optimalRoundedPosition.y = Math.round(optimalRoundedPosition.y)
-        // optimalRoundedPosition.z = Math.round(optimalRoundedPosition.z)
+        // Compartilhado com outros sistemas: so leitura
+        const optimalRoundedPosition = this.game.view.optimalArea.position
         
         this.light.position.setFromSpherical(this.spherical).add(optimalRoundedPosition)
         this.light.target.position.copy(optimalRoundedPosition)

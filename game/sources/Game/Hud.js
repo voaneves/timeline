@@ -377,7 +377,12 @@ export class Hud
         {
             // -180..540 com centro 0deg no indice 12 (12 * 26px = 312px)
             const px = -(12 * STEP_PX + (headingDeg / 360) * CYCLE_PX)
-            this.el.compassTrack.style.transform = `translate3d(${px.toFixed(1)}px, 0, 0)`
+            const transform = `translate3d(${px.toFixed(1)}px, 0, 0)`
+            if(transform !== this.cache.compassTransform)
+            {
+                this.el.compassTrack.style.transform = transform
+                this.cache.compassTransform = transform
+            }
         }
 
         if(this.el.compassDeg)

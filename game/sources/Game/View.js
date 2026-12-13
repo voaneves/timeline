@@ -665,7 +665,11 @@ export class View
 
         const easing = Math.min(1, remap(this.focusPoint.easing, 0, 1, 1, this.game.ticker.delta * 10))
         
-        const newSmoothFocusPoint = this.focusPoint.smoothedPosition.clone().lerp(this.focusPoint.position, easing)
+        // Sem alocar: guarda a posicao anterior e interpola no proprio vetor
+        const smoothedPosition = this.focusPoint.smoothedPosition
+        const previousX = smoothedPosition.x
+        const previousZ = smoothedPosition.z
+        smoothedPosition.lerp(this.focusPoint.position, easing)
 
         // if(this.game.inputs.mode === Inputs.MODE_TOUCH && this.focusPoint.isTracking)
         // {
@@ -684,13 +688,11 @@ export class View
         //     }
         // }
 
-        const smoothFocusPointDelta = newSmoothFocusPoint.clone().sub(this.focusPoint.smoothedPosition)
         const dt = this.game.ticker.delta
-        const focusPointSpeed = dt > 1e-6 ? Math.hypot(smoothFocusPointDelta.x, smoothFocusPointDelta.z) / dt : 0
-        this.focusPoint.smoothedPosition.copy(newSmoothFocusPoint)
+        const focusPointSpeed = dt > 1e-6 ? Math.hypot(smoothedPosition.x - previousX, smoothedPosition.z - previousZ) / dt : 0
 
         if(this.focusPoint.helper.visible)
-            this.focusPoint.helper.position.copy(newSmoothFocusPoint)
+            this.focusPoint.helper.position.copy(smoothedPosition)
         
         // Default mode
         if(this.mode === View.MODE_DEFAULT)
@@ -720,7 +722,7 @@ export class View
         this.position.copy(this.focusPoint.smoothedPosition).add(this.spherical.offset)
 
         // Default camera position
-        this.delta = this.position.clone().sub(this.defaultCamera.position)
+        this.delta.subVectors(this.position, this.defaultCamera.position)
         this.defaultCamera.position.copy(this.position)
 
         // Default camera look at and roll

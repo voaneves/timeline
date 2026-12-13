@@ -5,6 +5,10 @@ import { Game } from './Game.js'
 import gsap from 'gsap'
 import { remapClamp } from './utilities/maths.js';
 
+const toTornadoScratch = new THREE.Vector3()
+const forceScratch = new THREE.Vector3()
+const upAxis = new THREE.Vector3(0, 1, 0)
+
 export class Tornado
 {
     constructor()
@@ -231,7 +235,7 @@ export class Tornado
         }
 
         // Physics vehicle
-        const toTornado = this.position.clone().sub(this.game.physicalVehicle.position)
+        const toTornado = toTornadoScratch.copy(this.position).sub(this.game.physicalVehicle.position)
         const distance = toTornado.length()
         
         const strength = remapClamp(distance, 20, 2, 0, 1)
@@ -241,10 +245,10 @@ export class Tornado
             this.game.achievements.setProgress('cataclysm', 1)
         }
 
-        const force = toTornado.clone().normalize()
+        const force = forceScratch.copy(toTornado).normalize()
 
         const sideAngleStrength = remapClamp(distance, 8, 2, 0, Math.PI * 0.25)
-        force.applyAxisAngle(new THREE.Vector3(0, 1, 0), -sideAngleStrength)
+        force.applyAxisAngle(upAxis, -sideAngleStrength)
 
         const flyForce = remapClamp(distance, 8, 2, 0, 1)
         force.y = flyForce * 2

@@ -233,8 +233,7 @@ export class Track
         if(lastTimeDelta > this.timeThrottle)
         {
             // Throttle by distance
-            const positionDelta = this.lastPosition.clone().sub(_position)
-            const distance = positionDelta.length()
+            const distance = this.lastPosition.distanceTo(_position)
             
             if(distance > this.distanceThrottle)
             {

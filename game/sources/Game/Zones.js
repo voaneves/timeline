@@ -35,13 +35,16 @@ export class Zones
         zone.events = new Events()
         this.items.push(zone)
 
-        // Preview
-        zone.preview = new THREE.Mesh(
-            new THREE.SphereGeometry(radius, 16, 16),
-            new THREE.MeshBasicNodeMaterial({ color: '#ffffff', wireframe: true })
-        )
-        zone.preview.position.copy(position)
-        this.previewGroup.add(zone.preview)
+        // Preview (so no debug: cria geometria e material por zona)
+        if(this.game.debug.active)
+        {
+            zone.preview = new THREE.Mesh(
+                new THREE.SphereGeometry(radius, 16, 16),
+                new THREE.MeshBasicNodeMaterial({ color: '#ffffff', wireframe: true })
+            )
+            zone.preview.position.copy(position)
+            this.previewGroup.add(zone.preview)
+        }
 
         return zone
     }
@@ -61,15 +64,10 @@ export class Zones
                 }
                 continue
             }
-            let playerPosition = this.game.player.position
-            let zonePosition = zone.position
-
-            if(zone.type === 'cylinder')
-            {
-                playerPosition = new THREE.Vector2(playerPosition.x, playerPosition.z)
-                zonePosition = new THREE.Vector2(zonePosition.x, zonePosition.z)
-            }
-            const distance = playerPosition.distanceTo(zonePosition)
+            const playerPosition = this.game.player.position
+            const distance = zone.type === 'cylinder'
+                ? Math.hypot(playerPosition.x - zone.position.x, playerPosition.z - zone.position.z)
+                : playerPosition.distanceTo(zone.position)
 
             if(distance < zone.radius)
             {

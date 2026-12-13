@@ -9,6 +9,8 @@ import gsap from 'gsap'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { storageGetJson, storageSet } from '../utilities/storage.js'
 
+const scratchScreenPosition = new THREE.Vector3()
+
 export class VisualVehicle
 {
     constructor(model)
@@ -1060,7 +1062,7 @@ export class VisualVehicle
         }
 
         // Screen position
-        const vector = new THREE.Vector3()
+        const vector = scratchScreenPosition
         vector.setFromMatrixPosition(this.parts.chassis.matrixWorld)
         vector.project(this.game.view.camera)
 

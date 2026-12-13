@@ -146,8 +146,7 @@ export class Trails
             const data = item.dataTexture.source.data.data
 
             // Throttle by distance
-            const positionDelta = item.lastPosition.clone().sub(item.position)
-            const distance = positionDelta.length()
+            const distance = item.lastPosition.distanceTo(item.position)
             
             if(distance > this.distanceThrottle)
             {
