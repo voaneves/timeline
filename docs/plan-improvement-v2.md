@@ -154,7 +154,7 @@ O objetivo desta frente é transformar `game/sources/texto.html`, `texto.css` e 
 - **Folha `@media print` editorial**: evoluir `texto.css:101-118` com `@page { size: A4; margin: 16mm 18mm; }`, `break-inside: avoid` em itens de carreira e projetos, ocultação de navbar/toggles/ondas decorativas, paleta de tinta sobre papel branco e URLs visíveis ao lado dos links externos.
 - **Portões de CI reforçados**:
   - `e2e/text.spec.js`: além de `axe-core` WCAG 2.2 AA, verificar que as cores computadas de `backgroundColor` e `color` realmente mudam entre `light` (`#f4ead4` / `#0a0a0a`) e `dark` (`#0a0a0a` / `#e8dec5`), testar sem JS habilitado, testar viewports `320px`, `390px` e `1440px`, zoom `200%` e `prefers-reduced-motion: reduce`.
-  - `scripts/check-budget.mjs`: adicionar orçamento para `texto (css)` e validar preload combinando fontes `<= 60 KB`.
+  - `scripts/ci/check-budget.mjs`: adicionar orçamento para `texto (css)` e validar preload combinando fontes `<= 60 KB`.
   - Integrar verificação `dtcg-contrast` sobre os pares usados na página e elevar metas em `lighthouserc.cjs` (`accessibility: 1`, `performance/best-practices/seo >= 0.98`).
 
 ---
@@ -209,13 +209,16 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) junto às entregas. ✅ **Sin
 - **7.3**: ⛔ **Não executado (decisão de layout):** terreno de `256 m` aguarda decisão de layout ([Mapas](05-Mapas.md)).
 - **G6**: ✅ **Feito em 2026-12-11:** playtest automatizado em Desktop (`1280×720`) e Mobile portrait (`390×844`, toque) coberto em `e2e/game.spec.js` (Lighthouse completo de `texto.html` permanece em P1-7 / Seção 4).
 
-### 8.2 Cenários de runtime ainda não testados na auditoria de 2026-12-10
+### 8.2 Cenários de runtime da auditoria de 2026-12-10
 
-- Mobile portrait `390×844` **dentro do jogo** (joystick touch Nipple, overlap do HUD, Mapa e Menu pós-clique).
-- Landscape mobile (`844×390`) e ultrawide (`2560×1080`).
-- Troca de aba por 30+ s no meio da condução, resize dinâmico no meio do jogo e spam rápido `M`/`Esc`.
-- Disparo manual de `WEBGL_lose_context` e validação da meta CSP proposta em `preview` local (WebGPU, WebGL2, Rapier WASM, Draco worker `blob:`, Howler e `#debug`).
-- Inspeção do painel `#debug` + `#stats` ao vivo.
+✅ **Coberto em 2026-12-14** por `e2e/game.spec.js`, `e2e/flows.spec.js` e `e2e/runtime.spec.js` (rodam contra o build: `dist/` servido por `scripts/ci/serve-dist.mjs`, com a meta CSP de P2-1 ativa). Nos testes que dirigem, o carro parte de quase parado e o velocímetro tem de subir, o que reprova um loop de render congelado:
+
+- ✅ Mobile portrait `390×844` dentro do jogo (toque, HUD, Mapa e Menu): `game.spec.js` (G6).
+- ✅ Landscape mobile `844×390` (HUD na viewport, sem sobreposição grave nem overflow) e ultrawide `2560×1080`: `runtime.spec.js`.
+- ✅ Aba oculta por 32 s (`document.hidden`, `blur` e página congelada pelo `Page.setWebLifecycleState` do Chromium, então o ticker recebe um delta de 30+ s ao voltar) e resize dinâmico dirigindo: `runtime.spec.js`; spam rápido `M`/`Esc`: `flows.spec.js`. O `blur` solta as teclas, como numa troca de aba real, então o `W` não fica pressionado enquanto a aba está oculta.
+- ✅ `WEBGL_lose_context`: ao perder o contexto aparece o card `.js-context-lost-fallback` e ele continua após restaurar, sem outro erro além do log do próprio tratamento (`runtime.spec.js`). Roda no backend WebGL2 (SwiftShader no runner sem GPU); no WebGPU o teste é pulado. O render não volta sozinho: o `WebGLBackend` do three não reconstrói os recursos, por isso o card oferece recarregar ou a versão em texto.
+- ✅ Painel `#debug` (Tweakpane abre sem erro; `H` esconde e mostra o painel): `runtime.spec.js`.
+- Conferido só no teste visual, sem e2e: `#debug-stats` (sem `stats-gl` desde P2-4) põe a pasta Stats no painel com draw calls, triângulos, geometrias e texturas de `renderer.info` (199 draw calls e 232.817 triângulos no spawn em 2026-12-14).
 
 ---
 
