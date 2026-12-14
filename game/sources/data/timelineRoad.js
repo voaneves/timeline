@@ -1,6 +1,6 @@
 /**
  * Estrada-anel cronológica ("a ilha é a linha do tempo", ver docs/05-Mapas.md).
- * Fonte única: o builder do mapa (scripts/build-map-phase5.mjs) pinta a estrada, a ponte nova e os marcos no
+ * Fonte única: o builder do mapa (scripts/archive/build-map-phase5.mjs) pinta a estrada, a ponte nova e os marcos no
  * minimapa a partir daqui, e o jogo (World/TimelineRoad.js) posiciona os marcos de ano no mesmo traçado.
  * Coordenadas no plano do mundo [x, z] (z positivo = sul no mapa). O anel é fechado (Catmull-Rom).
  */

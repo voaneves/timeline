@@ -2,7 +2,7 @@
 module.exports = {
     ci: {
         collect: {
-            startServerCommand: 'node scripts/serve-dist.mjs 4174',
+            startServerCommand: 'node scripts/ci/serve-dist.mjs 4174',
             startServerReadyPattern: 'dist em',
             url: [ 'http://127.0.0.1:4174/timeline/texto.html' ],
             numberOfRuns: 3,

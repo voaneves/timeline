@@ -8,8 +8,8 @@ Investigação de 2026-12-01 dos dois mapas (ilha e mundo subaquático), feita c
 
 ```bash
 cd game
-node scripts/analyze-maps.mjs   # métricas + docs/img/maps/*-coverage.webp
-node scripts/propose-maps.mjs   # proposta + docs/img/maps/*-proposal.webp
+node scripts/assets/analyze-maps.mjs   # métricas + docs/img/maps/*-coverage.webp
+node scripts/archive/propose-maps.mjs   # proposta + docs/img/maps/*-proposal.webp
 ```
 
 **Critério de cobertura:** um ponto de interesse "ocupa" o terreno num raio de 16 m, que é o que cabe na tela ao redor dele com a câmera padrão. Terra fora desse raio conta como **zona morta**. Na proposta, a estrada também conta (raio de 7 m), porque dá propósito ao trecho.
@@ -109,7 +109,7 @@ O visitante chega pelo farol, no sul, e tudo está ao norte. Metade do mundo é 
 
 ![Subaquático construído](img/maps/underwater-built.webp)
 
-Medido com `node scripts/analyze-maps.mjs --built`, com o mesmo critério da proposta: ponto de interesse a ≤ 16 m, e estrada ou trilha a ≤ 7 m.
+Medido com `node scripts/assets/analyze-maps.mjs --built`, com o mesmo critério da proposta: ponto de interesse a ≤ 16 m, e estrada ou trilha a ≤ 7 m.
 
 | Meta | Antes | Proposta | Construído |
 |---|---|---|---|

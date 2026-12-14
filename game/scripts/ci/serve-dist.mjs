@@ -1,12 +1,12 @@
 // Serve game/dist em /timeline/, como o GitHub Pages: pega caminho absoluto que so funciona na raiz.
-// Uso: node scripts/serve-dist.mjs [porta]
+// Uso: node scripts/ci/serve-dist.mjs [porta]
 import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const BASE = '/timeline/'
-const distDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+const distDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist')
 const port = Number(process.argv[2] ?? 4173)
 
 const types = {

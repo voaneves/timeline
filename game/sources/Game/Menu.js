@@ -6,6 +6,7 @@ import { Tabs } from './Tabs.js'
 import { storageGetJson } from './utilities/storage.js'
 import { sanitizeVisitedChapters } from './utilities/chapters.js'
 import timelineChapters from '../data/timeline.js'
+import { countParkTrophies } from './utilities/trophies.js'
 import { restoreOpenerFocus, syncGameBackgroundInert, trapTabNavigation } from './utilities/overlayA11y.js'
 
 export class Menu
@@ -375,18 +376,7 @@ export class Menu
         if(tel.areas) tel.areas.textContent = `${areaCount} / ${pinKeys.length}`
         if(tel.areasBar) tel.areasBar.style.width = `${Math.round((areaCount / pinKeys.length) * 100)}%`
 
-        let trophyCount = 0
-        const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
-        if(unlockedSet instanceof Set)
-        {
-            trophyCount = unlockedSet.size
-        }
-        else
-        {
-            const list = storageGetJson('vn_park_trophies_v1', [])
-            if(Array.isArray(list))
-                trophyCount = list.length
-        }
+        const trophyCount = countParkTrophies(this.game.world?.visualVehicle?.cargoTrophies?.unlocked)
         if(tel.trophies) tel.trophies.textContent = `${trophyCount} / 5`
         for(let i = 0; i < tel.trophyPips.length; i++)
             tel.trophyPips[i].classList.toggle('is-lit', i < trophyCount)

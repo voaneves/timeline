@@ -1,5 +1,5 @@
 // Confere o site publicado: e o commit esperado, as paginas e os arquivos delas respondem.
-// Uso: node scripts/smoke.mjs <url> [sha]
+// Uso: node scripts/ci/smoke.mjs <url> [sha]
 const base = new URL(process.argv[2].replace(/\/?$/, '/'))
 const sha = process.argv[3]
 

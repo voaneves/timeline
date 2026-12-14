@@ -1,9 +1,9 @@
-import { clamp } from 'three/src/math/MathUtils.js'
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 import { FORMATION, sampleRing } from '../data/timelineRoad.js'
 import { seabedHeight } from '../data/underwaterLayout.js'
-import { storageGetJson } from './utilities/storage.js'
+import { clamp } from './utilities/maths.js'
+import { countParkTrophies } from './utilities/trophies.js'
 
 export class Map
 {
@@ -793,18 +793,7 @@ export class Map
         const visited = group && group.progress instanceof Set ? group.progress : new Set()
         // Conquista conta 13 areas (inclui a cabine escondida, sem pin); o mapa mostra so as com pin
         const count = this.locations.items.filter(item => visited.has(item.respawnName)).length
-        let parkCount = 0
-        const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
-        if(unlockedSet instanceof Set)
-        {
-            parkCount = unlockedSet.size
-        }
-        else
-        {
-            const list = storageGetJson('vn_park_trophies_v1', [])
-            if(Array.isArray(list))
-                parkCount = list.length
-        }
+        const parkCount = countParkTrophies(this.game.world?.visualVehicle?.cargoTrophies?.unlocked)
 
         const areasText = this.game.i18n.t('map.discovered', { count, total: this.locations.items.length })
         const trophiesText = this.game.i18n.t('map.parkTrophies', { count: parkCount })

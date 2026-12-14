@@ -1,11 +1,11 @@
 // Gera as imagens de conteudo (projetos, lab, telas da maquina do tempo) como cards SVG -> PNG.
-// Uso: node scripts/generate-content-images.mjs
+// Uso: node scripts/assets/generate-content-images.mjs
 import sharp from 'sharp'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const FONT = "'Schibsted Grotesk', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 const C = { navy: '#12487a', deep: '#0b2f52', teal: '#34cfc4', sand: '#f4d38c', coral: '#ff5a36', white: '#f7fbff' }
 

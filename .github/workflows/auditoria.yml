@@ -41,7 +41,7 @@ jobs:
 
       - name: Produção responde
         if: ${{ !cancelled() }}
-        run: node scripts/smoke.mjs https://voaneves.github.io/timeline/
+        run: node scripts/ci/smoke.mjs https://voaneves.github.io/timeline/
 
       - name: Abrir issue
         if: failure()

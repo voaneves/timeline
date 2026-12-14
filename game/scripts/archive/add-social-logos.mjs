@@ -1,7 +1,7 @@
 // Social (areas.glb): logos em pedra da marca Timeline (link "Repositório") e do site voaneves.com
 // (link "Site") nos pedestais vazios de 180° e 103°, e remoção do pedestal vazio de 25° (cuboid.042).
 // Mesmo padrão dos outros logos: placa no plano XY virada para +Z, material `palette`, colisor `cuboid` filho
-// com a escala = tamanho total. Idempotente. Depois: node scripts/compress.js static areas
+// com a escala = tamanho total. Idempotente. Depois: node scripts/assets/compress.js static areas
 import * as THREE from 'three'
 import { NodeIO, PropertyType } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'

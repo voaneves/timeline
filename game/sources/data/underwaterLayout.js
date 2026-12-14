@@ -1,7 +1,7 @@
 /**
  * Layout do mundo subaquático ("mais fundo = mais técnico", ver docs/05-Mapas.md). Fonte única para o jogo
  * (World/Underwater/UnderwaterWorld.js e o shader do KelpForest) e para o minimapa
- * (scripts/generate-underwater-map.mjs). Coordenadas [x, z]; z negativo = norte no mapa.
+ * (scripts/assets/generate-underwater-map.mjs). Coordenadas [x, z]; z negativo = norte no mapa.
  *
  * - A chegada fica ao sul (rasa, iluminada) e o fundo desce para o norte: as cápsulas de GitOps e Dados
  *   ficam a meia água, WebGPU e OSS mais fundo, e o Abismo das Ruínas é o ponto mais fundo da bacia.
@@ -34,14 +34,23 @@ const smooth = (a, b, x) =>
     return t * t * (3 - 2 * t)
 }
 
+// Praça central do fundo do mar: as dunas somem (smoothstep) entre `inner` e `outer` m do centro
+export const PLAZA_CLEAR = { inner: 12, outer: 26 }
+
+// Dunas do fundo: dois senos somados (amplitude em m, frequências por m)
+export const SEABED_DUNES = {
+    amp: 1.1, freqX: 0.075, freqZ: 0.08,
+    amp2: 0.7, freqX2: 0.035, freqZ2: 0.045
+}
+
 // Altura do fundo do mar (m). O KelpForest replica esta fórmula em TSL; mantenha os dois iguais.
 export const seabedHeight = (wx, wz) =>
 {
     const r = Math.hypot(wx, wz)
-    const plazaClear = smooth(12, 26, r)
+    const plazaClear = smooth(PLAZA_CLEAR.inner, PLAZA_CLEAR.outer, r)
 
-    const dunes = Math.sin(wx * 0.075) * Math.cos(wz * 0.08) * 1.1
-        + Math.sin(wx * 0.035 + wz * 0.045) * 0.7
+    const dunes = Math.sin(wx * SEABED_DUNES.freqX) * Math.cos(wz * SEABED_DUNES.freqZ) * SEABED_DUNES.amp
+        + Math.sin(wx * SEABED_DUNES.freqX2 + wz * SEABED_DUNES.freqZ2) * SEABED_DUNES.amp2
 
     const tWall = Math.min(1, Math.max(0, (r - 74) / 18))
     const wall = tWall * tWall * 12.0

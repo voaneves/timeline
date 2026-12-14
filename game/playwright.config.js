@@ -20,7 +20,7 @@ export default defineConfig({
         launchOptions: { args: [ '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio' ] },
     },
     webServer: process.env.BASE_URL ? undefined : {
-        command: 'node scripts/serve-dist.mjs 4173',
+        command: 'node scripts/ci/serve-dist.mjs 4173',
         url: 'http://127.0.0.1:4173/timeline/',
         reuseExistingServer: !process.env.CI,
     },

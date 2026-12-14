@@ -3,9 +3,9 @@
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { ABYSS, CORAL_GARDEN, sampleTrail, seabedHeight } from '../sources/data/underwaterLayout.js'
+import { ABYSS, CORAL_GARDEN, sampleTrail, seabedHeight } from '../../sources/data/underwaterLayout.js'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = resolve(root, 'static/ui/map')
 
 const SIZE = 1024

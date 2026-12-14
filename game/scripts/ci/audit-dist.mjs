@@ -6,10 +6,10 @@ import { execSync, spawn } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
-import projectsData from '../sources/data/projects.js'
-import i18nDict from '../sources/data/i18n.js'
+import projectsData from '../../sources/data/projects.js'
+import i18nDict from '../../sources/data/i18n.js'
 
-const gameDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const gameDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const sourcesDir = join(gameDir, 'sources')
 const distDir = join(gameDir, 'dist')
 

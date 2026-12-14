@@ -5,14 +5,14 @@ import { glob } from 'glob'
 import sharp from 'sharp'
 
 const isWin = process.platform === 'win32'
-const gameDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+const gameDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const toPosix = (p) => p.split('\\').join('/')
 
-// Uso: node scripts/compress.js <pasta> [subpasta]   (ex.: static, static/career, ou sources)
+// Uso: node scripts/assets/compress.js <pasta> [subpasta]   (ex.: static, static/career, ou sources)
 const baseArg = process.argv[2]
 if(!baseArg)
 {
-    console.error('Uso: node scripts/compress.js <pasta> [subpasta]')
+    console.error('Uso: node scripts/assets/compress.js <pasta> [subpasta]')
     process.exit(1)
 }
 const subArg = process.argv[3] || ''

@@ -1,9 +1,8 @@
 import { Game } from './Game.js'
 import gsap from 'gsap'
-import { remapClamp } from './utilities/maths.js'
+import { clamp, remapClamp } from './utilities/maths.js'
 import * as THREE from 'three/webgpu'
 import { Inputs } from './Inputs/Inputs.js'
-import { clamp } from 'three/src/math/MathUtils.js'
 import { storageGet, storageRemove, storageSet } from './utilities/storage.js'
 
 export class Player

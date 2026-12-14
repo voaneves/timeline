@@ -555,14 +555,14 @@ export class Audio
         
         this.register({
             group: 'slide',
-            path: 'sounds/mecanism/slide.mp3',
+            path: 'sounds/mechanism/slide.mp3',
             autoplay: false,
             volume: 0.18
         })
 
         this.register({
             group: 'click',
-            path: 'sounds/mecanism/click.mp3',
+            path: 'sounds/mechanism/click.mp3',
             autoplay: false,
             volume: 0.25,
             onPlay: (item, isOpen = true) =>
@@ -573,7 +573,7 @@ export class Audio
 
         this.register({
             group: 'assemble',
-            path: 'sounds/mecanism/assemble.mp3',
+            path: 'sounds/mechanism/assemble.mp3',
             autoplay: false,
             volume: 0.3
         })

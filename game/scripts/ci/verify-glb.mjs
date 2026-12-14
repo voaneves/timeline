@@ -1,11 +1,11 @@
-// Valida o contrato dos .glb (plano 3D, secao 6.3). Uso: node scripts/verify-glb.mjs [--strict]
+// Valida o contrato dos .glb (plano 3D, secao 6.3). Uso: node scripts/ci/verify-glb.mjs [--strict]
 // Erros fazem exit 1; pendencias (avisos) so fazem exit 1 com --strict.
 import { readFileSync } from 'node:fs'
-import { AREA_IDS } from '../sources/data/areas.js'
+import { AREA_IDS } from '../../sources/data/areas.js'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const strict = process.argv.includes('--strict')
 const errors = []
 const warnings = []

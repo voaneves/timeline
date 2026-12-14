@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-const distDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+const distDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist')
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true })
     .flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : [ join(dir, entry.name) ])

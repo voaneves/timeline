@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu'
 import { attribute, color, cos, float, Fn, max, mix, positionLocal, sin, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
 import { Game } from '../../Game.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
-import { ABYSS, SLOPE } from '../../../data/underwaterLayout.js'
+import { ABYSS, PLAZA_CLEAR, SEABED_DUNES, SLOPE } from '../../../data/underwaterLayout.js'
 
 /**
  * Floresta de algas marinhas altas (kelp) com hash travado no mundo (sem jitter),
@@ -184,9 +184,9 @@ export class KelpForest
             const bladeScale = patchMask.mul(spawnClear).mul(basinMask).mul(edgeFade).mul(heightRand)
 
             // Altura do solo submarino (sincronizada com sampleSeabedHeight em UnderwaterWorld)
-            const plazaClear = smoothstep(float(12), float(26), worldXZ.length())
-            const dunes = sin(worldXZ.x.mul(0.075)).mul(cos(worldXZ.y.mul(0.08))).mul(1.1)
-                .add(sin(worldXZ.x.mul(0.035).add(worldXZ.y.mul(0.045))).mul(0.7))
+            const plazaClear = smoothstep(float(PLAZA_CLEAR.inner), float(PLAZA_CLEAR.outer), worldXZ.length())
+            const dunes = sin(worldXZ.x.mul(SEABED_DUNES.freqX)).mul(cos(worldXZ.y.mul(SEABED_DUNES.freqZ))).mul(SEABED_DUNES.amp)
+                .add(sin(worldXZ.x.mul(SEABED_DUNES.freqX2).add(worldXZ.y.mul(SEABED_DUNES.freqZ2))).mul(SEABED_DUNES.amp2))
             // Rampa para o norte e Abismo das Ruínas (constantes de data/underwaterLayout.js)
             // smoothstep com bordas em ordem crescente (borda invertida não é garantida no WebGL2)
             const slope = smoothstep(float(SLOPE.zEnd), float(SLOPE.zStart), worldXZ.y).oneMinus().mul(-SLOPE.depth)

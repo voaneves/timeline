@@ -13,9 +13,9 @@ import { Document, NodeIO, PropertyType, VertexLayout } from '@gltf-transform/co
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { prune } from '@gltf-transform/functions'
 import draco3d from 'draco3dgltf'
-import { FORMATION, RING, RING_BRIDGE, computeMarkers, sampleRing } from '../sources/data/timelineRoad.js'
+import { FORMATION, RING, RING_BRIDGE, computeMarkers, sampleRing } from '../../sources/data/timelineRoad.js'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const backupRoot = resolve(root, 'resources/backup-pre-phase5')
 const stat = (...p) => resolve(root, 'static', ...p)
 

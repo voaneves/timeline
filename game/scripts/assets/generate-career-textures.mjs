@@ -7,7 +7,7 @@ import sharp from 'sharp'
  * Calcula font-size pela largura util (sem depender de textLength ignorado pelo librsvg)
  * e valida automaticamente margem lateral vazia para garantir 0 recortes.
  */
-const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'static', 'career')
+const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'static', 'career')
 const flip = process.argv.includes('--flip')
 const SCALE = 4
 

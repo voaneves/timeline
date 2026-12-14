@@ -7,10 +7,10 @@
 | Quero mudar… | Arquivo |
 |---|---|
 | Textos da interface (pt-BR e en) | `game/sources/data/i18n.js` (as duas línguas têm as mesmas 355 chaves; `data-i18n` no HTML) |
-| Capítulos da carreira | `game/sources/data/timeline.js` + texturas geradas por `game/scripts/generate-career-textures.mjs` (capítulos e destaques do cartão) |
+| Capítulos da carreira | `game/sources/data/timeline.js` + texturas geradas por `game/scripts/assets/generate-career-textures.mjs` (capítulos e destaques do cartão) |
 | Fatos por ano (marcos da estrada e "Ano a ano" da versão em texto) | `game/sources/data/yearFacts.js`: só fatos datados do currículo (voaneves.com) ou da antiga linha do tempo; `npm test` cobra um fato para cada ano citado nos destaques |
 | Traçado da estrada-anel, âncoras de ano, Formação, ponte do anel | `game/sources/data/timelineRoad.js` (depois, regenere a ilha: ver [Assets](03-Assets-e-pipeline.md)) |
-| Fundo, Jardim de Corais, trilha e Abismo do subaquático | `game/sources/data/underwaterLayout.js` (+ `node scripts/generate-underwater-map.mjs`) |
+| Fundo, Jardim de Corais, trilha e Abismo do subaquático | `game/sources/data/underwaterLayout.js` (+ `node scripts/assets/generate-underwater-map.mjs`) |
 | Projetos (8) | `game/sources/data/projects.js` + imagens em `game/static/projects/images/` |
 | Links do Social | `game/sources/data/social.js` |
 | Conquistas (31) | `game/sources/data/achievements.js` (id, título, descrição, meta) |
@@ -51,6 +51,6 @@ O HUD tem um minimapa circular no canto inferior esquerdo (`Hud.updateMinimap`):
 
 ## Veículo
 
-`game/static/vehicle/default.glb` é gerado por `game/scripts/build-vehicle.mjs`: uma picape off-road die-cast genérica, sem marca de terceiros, com o emblema cromado da marca Timeline na grade (disco bipartido, "T" de linha do tempo e ponto carmim, a partir de `assets/logo/logo-light.svg`). A física fica em `PhysicsVehicle.js` e o visual em `VisualVehicle.js` (rodas, suspensão, luzes, pinturas de recompensa). Debaixo d'água, o mesmo veículo vira o submarino.
+`game/static/vehicle/default.glb` é gerado por `game/scripts/assets/build-vehicle.mjs`: uma picape off-road die-cast genérica, sem marca de terceiros, com o emblema cromado da marca Timeline na grade (disco bipartido, "T" de linha do tempo e ponto carmim, a partir de `assets/logo/logo-light.svg`). A física fica em `PhysicsVehicle.js` e o visual em `VisualVehicle.js` (rodas, suspensão, luzes, pinturas de recompensa). Debaixo d'água, o mesmo veículo vira o submarino.
 
 Controles: WASD ou setas para dirigir, Shift turbo, Espaço suspensão hidráulica (salto; ação `suspensions`), R reset, M mapa, L som, Esc menu. Também funcionam gamepad e joystick touch. O veículo não atravessa barreiras.

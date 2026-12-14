@@ -1,8 +1,8 @@
-import { clamp } from 'three/src/math/MathUtils.js'
 import { AREA_IDS } from '../data/areas.js'
 import { FORMATION } from '../data/timelineRoad.js'
 import { Game } from './Game.js'
-import { storageGetJson } from './utilities/storage.js'
+import { clamp } from './utilities/maths.js'
+import { countParkTrophies } from './utilities/trophies.js'
 
 const CARDINALS = [
     [ 0, 'N', true ],
@@ -226,18 +226,7 @@ export class Hud
         // 5 Trofeus do Parque das Paixoes
         if(this.el.trophyPips.length)
         {
-            let count = 0
-            const unlockedSet = this.game.world?.visualVehicle?.cargoTrophies?.unlocked
-            if(unlockedSet instanceof Set)
-            {
-                count = unlockedSet.size
-            }
-            else
-            {
-                const list = storageGetJson('vn_park_trophies_v1', [])
-                if(Array.isArray(list))
-                    count = list.length
-            }
+            const count = countParkTrophies(this.game.world?.visualVehicle?.cargoTrophies?.unlocked)
 
             if(count !== this.cache.trophyCount)
             {

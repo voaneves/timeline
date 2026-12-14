@@ -9,7 +9,7 @@ import { NodeIO, PropertyType, VertexLayout } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { prune } from '@gltf-transform/functions'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const areasPath = resolve(root, 'static/areas/areas.glb')
 
 const TAU = Math.PI * 2

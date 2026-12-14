@@ -80,7 +80,7 @@ jobs:
           cache-dependency-path: game/package-lock.json
 
       - name: Conferir o que está no ar
-        run: node scripts/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
+        run: node scripts/ci/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
 
       - run: npm install -g npm@12.2.3
       - run: npm ci --ignore-scripts

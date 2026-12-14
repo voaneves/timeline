@@ -17,7 +17,7 @@ game/
 │       ├── Inputs/               teclado, gamepad, ponteiro, roda, joystick touch (Nipple)
 │       └── World/                cenário, vegetação, áreas, subaquático
 ├── static/                       modelos, texturas, sons, fontes (servidos como estão)
-└── scripts/                      geração e patch de assets (Node + gltf-transform/sharp)
+└── scripts/                      ci/ (auditorias e servidor), assets/ (geradores), archive/ (patches já aplicados)
 ```
 
 `Game` é um singleton (`Game.getInstance()`). Todo módulo pega o jogo assim e conversa com os outros por propriedades (`this.game.player`, `this.game.world.areas.social`) e por eventos (`Events.js`).

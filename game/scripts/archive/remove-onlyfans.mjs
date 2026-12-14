@@ -1,6 +1,6 @@
 // Remove o canto "OnlyFans" da area Social do areas.glb: logo, referencias da mecanica
 // de ventiladores (refOnlyFans, refFan), colisor do pedestal (cuboid.049) e a geometria
-// do pedestal dentro do Cube.133. Idempotente. Depois rode `node scripts/compress.js static areas` para o -compressed.
+// do pedestal dentro do Cube.133. Idempotente. Depois rode `node scripts/assets/compress.js static areas` para o -compressed.
 import { NodeIO, PropertyType } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { compactPrimitive, prune } from '@gltf-transform/functions'

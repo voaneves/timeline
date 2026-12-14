@@ -1,6 +1,6 @@
 // Proposta de layout ("A ilha é a linha do tempo") desenhada sobre os mapas atuais + métricas comparáveis
 // às de analyze-maps.mjs. Gera docs/img/maps/surface-proposal.webp e underwater-proposal.webp.
-// Uso: node scripts/propose-maps.mjs   (a partir de game/)
+// Uso: node scripts/archive/propose-maps.mjs   (a partir de game/)
 import sharp from 'sharp'
 
 const OUT = '../docs/img/maps'

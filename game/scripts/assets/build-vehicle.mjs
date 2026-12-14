@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { Document, NodeIO, VertexLayout } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const vehiclePath = resolve(root, 'static/vehicle/default.glb')
 const backupPath = resolve(root, 'resources/vehicle-default-original.glb')
 

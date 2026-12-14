@@ -1,5 +1,5 @@
 // Gera os assets visuais da Fase 2 (T2.3) por codigo (sharp + SVG), com a paleta costeira.
-// Uso: node scripts/generate-visual-assets.mjs
+// Uso: node scripts/assets/generate-visual-assets.mjs
 // Gera: palette.png (ajuste cirurgico a partir de resources/palette-original.png), areas/satanStar.png,
 // ui/achievements/rewards/*.{png,webp}, ui/previews/*.{png,webp}, social/share-image.png
 import sharp from 'sharp'
@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const stat = (...p) => path.join(root, 'static', ...p)
 const FONT = "'Schibsted Grotesk', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 const C = { navy: '#12487a', deep: '#0b2f52', teal: '#34cfc4', sky: '#68e1fd', sand: '#f4d38c', cream: '#f7e5c2', coral: '#ff5a36', gold: '#ffd166', green: '#76c442', white: '#f7fbff' }

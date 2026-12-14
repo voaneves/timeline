@@ -8,10 +8,10 @@ import sharp from 'sharp'
  * Mesmo formato dos originais: texto branco sobre fundo preto opaco (o jogo lê só o canal R como máscara).
  * Texto via sharp (Pango) com a fonte Pally-Bold do projeto; seta e símbolos de botão via SVG.
  *
- * Uso: node scripts/generate-intro-labels.mjs
+ * Uso: node scripts/assets/generate-intro-labels.mjs
  * (os .ktx continuam EN até rodar `npm run compress`)
  */
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = path.join(root, 'static', 'intro')
 const fontfile = path.join(root, 'static', 'fonts', 'Pally-Bold.ttf')
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, luminance, max, mix, positionGeometry, step, texture, uniform, uv, vec4 } from 'three/tsl'
 import gsap from 'gsap'
-import { clamp } from 'three/src/math/MathUtils.js'
+import { clamp } from '../../utilities/maths.js'
 import { Area } from './Area.js'
 import timelineChapters from '../../../data/timeline.js'
 import { storageGetJson, storageSet } from '../../utilities/storage.js'

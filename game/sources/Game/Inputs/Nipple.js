@@ -1,8 +1,7 @@
 import { abs, atan, float, Fn, If, max, positionGeometry, step, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { clamp } from 'three/src/math/MathUtils.js'
-import { smallestAngle } from '../utilities/maths.js'
+import { clamp, smallestAngle } from '../utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from '../Events.js'
 

@@ -1,12 +1,12 @@
 // Análise quantitativa dos mapas (superfície e subaquático): cobertura de conteúdo, zonas mortas,
 // distâncias e tempos de percurso. Gera métricas no console e imagens anotadas em docs/img/maps/.
-// Uso: node scripts/analyze-maps.mjs           (a partir de game/) — layout de antes, imagens *-coverage.webp
-//      node scripts/analyze-maps.mjs --built   — layout construído (anel, Formação, Jardim de Corais…),
+// Uso: node scripts/assets/analyze-maps.mjs           (a partir de game/) — layout de antes, imagens *-coverage.webp
+//      node scripts/assets/analyze-maps.mjs --built   — layout construído (anel, Formação, Jardim de Corais…),
 //                                                 com a estrada/trilha contando como cobertura (raio 7 m), imagens *-built.webp
 import sharp from 'sharp'
 import fs from 'node:fs'
-import { computeMarkers, FORMATION } from '../sources/data/timelineRoad.js'
-import { ABYSS, CORAL_GARDEN, sampleTrail } from '../sources/data/underwaterLayout.js'
+import { computeMarkers, FORMATION } from '../../sources/data/timelineRoad.js'
+import { ABYSS, CORAL_GARDEN, sampleTrail } from '../../sources/data/underwaterLayout.js'
 
 const BUILT = process.argv.includes('--built')
 const ROAD_REACH = 7

@@ -24,7 +24,7 @@ Os demais (árvores, cercas, postes, tijolos, presentes, caixas) já são distri
 
 ## Scripts (`game/scripts/`)
 
-Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script).
+Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script). Pastas: `ci/` (`verify-glb`, `audit-dist`, `check-budget`, `serve-dist`, `smoke`), `assets/` (geradores, `compress.js`, `analyze-maps`) e `archive/` (patches e builders pontuais já aplicados: `build-map-phase5`, `patch-areas-phase4`, `remove-onlyfans`, `add-social-logos`, `propose-maps`; só para regenerar a ilha).
 
 | Script | Faz |
 |---|---|
@@ -36,7 +36,7 @@ Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script
 | `generate-career-textures.mjs`, `generate-content-images.mjs`, `generate-intro-labels.mjs`, `generate-visual-assets.mjs`, `generate-underwater-map.mjs` | geram texturas e imagens por código (sharp + SVG) |
 | `analyze-maps.mjs`, `propose-maps.mjs` | métricas de cobertura e percurso dos mapas e imagens anotadas em `docs/img/maps/`; `analyze-maps.mjs --built` mede o layout construído (ver [Mapas](05-Mapas.md)) |
 | `generate-underwater-map.mjs` | minimapa `ui/map/map-underwater` a partir de `sources/data/underwaterLayout.js` (fundo, Jardim de Corais, trilha, Abismo) |
-| `compress.js` | Draco (e KTX2/etc1s se houver `toktx`) para todos os `.glb` de uma pasta: `node scripts/compress.js static <subpasta>` |
+| `compress.js` | Draco (e KTX2/etc1s se houver `toktx`) para todos os `.glb` de uma pasta: `node scripts/assets/compress.js static <subpasta>` |
 | `verify-glb.mjs` | valida o contrato dos `.glb` (`npm run verify:glb`, `--strict` no CI) |
 | `audit-dist.mjs` | audita o `dist/` de produção (`npm run audit:dist`) |
 
@@ -44,13 +44,13 @@ Rode de dentro de `game/` (os imports resolvem `node_modules` a partir do script
 
 ```bash
 cd game
-node scripts/build-map-phase5.mjs && node scripts/patch-areas-phase4.mjs && node scripts/remove-onlyfans.mjs && node scripts/add-social-logos.mjs
-for d in benches birchTrees bricks bushes cherryTrees explosiveCrates fences flowers lanterns oakTrees poleLights respawns scenery terrain; do node scripts/compress.js static $d; done
+node scripts/archive/build-map-phase5.mjs && node scripts/archive/patch-areas-phase4.mjs && node scripts/archive/remove-onlyfans.mjs && node scripts/archive/add-social-logos.mjs
+for d in benches birchTrees bricks bushes cherryTrees explosiveCrates fences flowers lanterns oakTrees poleLights respawns scenery terrain; do node scripts/assets/compress.js static $d; done
 ```
 
 O builder termina com checagens (canais sob as pontes, cabeceiras, áreas, respawns e cada marco de ano em terra firme) e sai com erro se alguma falhar.
 
-**Depois de mudar um `.glb`**, regenere só o comprimido daquela pasta (`node scripts/compress.js static areas`). `npm run compress` reprocessa todo o `static/` e mexe em arquivos que você não tocou. Para um arquivo só, use os mesmos argumentos do `compress.js`:
+**Depois de mudar um `.glb`**, regenere só o comprimido daquela pasta (`node scripts/assets/compress.js static areas`). `npm run compress` reprocessa todo o `static/` e mexe em arquivos que você não tocou. Para um arquivo só, use os mesmos argumentos do `compress.js`:
 
 ```bash
 node_modules/.bin/gltf-transform draco static/vehicle/default.glb static/vehicle/default-compressed.glb \
