@@ -269,7 +269,19 @@ export default ({ mode }) =>
             rolldownOptions:
             {
                 // Duas paginas: o jogo e a versao em texto
-                input: [ resolve(gameDir, 'sources/index.html'), resolve(gameDir, 'sources/texto.html') ]
+                input: [ resolve(gameDir, 'sources/index.html'), resolve(gameDir, 'sources/texto.html') ],
+                output:
+                {
+                    // three.core e three.webgpu em chunks proprios: cache separado do codigo do jogo
+                    codeSplitting:
+                    {
+                        groups:
+                        [
+                            { name: (id) => /[\\/]node_modules[\\/]three[\\/]build[\\/]three\.core\.js$/.test(id) ? 'three.core' : null },
+                            { name: (id) => /[\\/]node_modules[\\/]three[\\/]build[\\/]three\.webgpu\.js$/.test(id) ? 'three.webgpu' : null },
+                        ]
+                    }
+                }
             }
         },
         plugins:

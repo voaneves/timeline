@@ -29,7 +29,6 @@
     "howler": "^2.2.4",
     "normalize-wheel": "^1.0.1",
     "seedrandom": "^3.0.5",
-    "stats-gl": "^4.2.3",
     "three": "^0.187.0",
     "tweakpane": "^4.0.5"
   },
