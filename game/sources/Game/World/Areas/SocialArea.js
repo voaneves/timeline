@@ -5,6 +5,8 @@ import socialData from '../../../data/social.js'
 import { Area } from './Area.js'
 import { View } from '../../View.js'
 
+const _statueUp = new THREE.Vector3()
+
 export class SocialArea extends Area
 {
     constructor(model)
@@ -164,7 +166,7 @@ export class SocialArea extends Area
     {
         if(this.statue && !this.statue.down && !this.statue.body.isSleeping())
         {
-            const statueUp = new THREE.Vector3(0, 1, 0)
+            const statueUp = _statueUp.set(0, 1, 0)
             statueUp.applyQuaternion(this.statue.body.rotation())
             if(statueUp.y < 0.25)
             {

@@ -7,6 +7,10 @@ import gsap from 'gsap'
 import { Events } from '../Events.js'
 import { Inputs } from './Inputs.js'
 
+const _ndcPointer = new THREE.Vector2()
+const _plane = new THREE.Plane()
+const _intersect = new THREE.Vector3()
+
 export class Nipple
 {
     constructor()
@@ -156,14 +160,16 @@ export class Nipple
                 if(pointer.touches.length == 1)
                 {
                     // Intersect
-                    const ndcPointer = new THREE.Vector2(
+                    const ndcPointer = _ndcPointer.set(
                         (pointer.current.x / this.game.viewport.width) * 2 - 1,
                         - ((pointer.current.y / this.game.viewport.height) * 2 - 1),
                     )
                     this.raycaster.setFromCamera(ndcPointer, this.game.view.defaultCamera)
 
-                    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), - this.position.y)
-                    const intersect = new THREE.Vector3()
+                    const plane = _plane
+                    plane.normal.set(0, 1, 0)
+                    plane.constant = - this.position.y
+                    const intersect = _intersect
                     const hit = this.raycaster.ray.intersectPlane(plane, intersect)
                     if(!hit)
                         return

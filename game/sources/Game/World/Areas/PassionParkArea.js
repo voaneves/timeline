@@ -5,6 +5,13 @@ import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
 import { ParkArcadeHud } from './ParkArcadeHud.js'
 
+const _boostF = new THREE.Vector3()
+const _push = new THREE.Vector3()
+const _tgtPos = new THREE.Vector3()
+const _mid = new THREE.Vector3()
+const _beamDir = new THREE.Vector3()
+const _up = new THREE.Vector3(0, 1, 0)
+
 /**
  * Parque das Paixoes — Distritos Autorais (Península Leste):
  * 1. Fazenda Horizonte (Agro)      (24, 0, -16): Celeiro, Silo, Catavento, Cerca & Lavoura dourada
@@ -1717,7 +1724,7 @@ export class PassionParkArea extends Area
                 const body = pv.chassis?.physical?.body
                 if(body)
                 {
-                    const boostF = pv.forward.clone().multiplyScalar(pv.chassis.mass * dt * 4.5)
+                    const boostF = _boostF.copy(pv.forward).multiplyScalar(pv.chassis.mass * dt * 4.5)
                     body.applyImpulse({ x: boostF.x, y: 0, z: boostF.z }, true)
                 }
             }
@@ -1935,7 +1942,7 @@ export class PassionParkArea extends Area
                             const body = this.game.physicalVehicle?.chassis?.physical?.body
                             if(body)
                             {
-                                const push = new THREE.Vector3(relX, 0.25, relZ).normalize().multiplyScalar(this.game.physicalVehicle.chassis.mass * 3.8)
+                                const push = _push.set(relX, 0.25, relZ).normalize().multiplyScalar(this.game.physicalVehicle.chassis.mass * 3.8)
                                 body.applyImpulse({ x: push.x, y: push.y, z: push.z }, true)
                             }
                         }
@@ -1944,16 +1951,16 @@ export class PassionParkArea extends Area
 
                 // Alvo ativo & laser ciano do Holo Core
                 const tgtPos = a.targetType === 'node'
-                    ? this.tech.nodes[a.targetIdx].pos.clone().setY(2.5)
-                    : this.tech.glitches[a.targetIdx - 4].pos.clone()
+                    ? _tgtPos.copy(this.tech.nodes[a.targetIdx].pos).setY(2.5)
+                    : _tgtPos.copy(this.tech.glitches[a.targetIdx - 4].pos)
                 arrowTarget = tgtPos
 
-                const mid = this.tech.holoCenter.clone().add(tgtPos).multiplyScalar(0.5)
+                const mid = _mid.copy(this.tech.holoCenter).add(tgtPos).multiplyScalar(0.5)
                 const beamLen = this.tech.holoCenter.distanceTo(tgtPos)
                 this.tech.beam.visible = true
                 this.tech.beam.position.copy(mid)
                 this.tech.beam.scale.set(1, beamLen, 1)
-                this.tech.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tgtPos.clone().sub(this.tech.holoCenter).normalize())
+                this.tech.beam.quaternion.setFromUnitVectors(_up, _beamDir.copy(tgtPos).sub(this.tech.holoCenter).normalize())
 
                 for(const g of this.tech.glitches)
                     if(g.mesh.visible) g.mesh.rotation.y = t * 4.0
