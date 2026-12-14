@@ -1,10 +1,10 @@
 import 'dotenv/config'
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import wasm from 'vite-plugin-wasm'
-import basicSsl from '@vitejs/plugin-basic-ssl'
 import { renderTextoBody } from './sources/textoRender.js'
 const gameDir = dirname(fileURLToPath(import.meta.url))
 
@@ -23,7 +23,9 @@ function walkFiles(dir, out = [])
     return out
 }
 
-const pruneDistPlugin = (compressed, compressedModels) => ({
+const sha1 = (filePath) => createHash('sha1').update(readFileSync(filePath)).digest('hex')
+
+const pruneDistPlugin = (compressed, compressedModels, standalone) => ({
     name: 'prune-dist-assets',
     apply: 'build',
     closeBundle()
@@ -82,6 +84,44 @@ const pruneDistPlugin = (compressed, compressedModels) => ({
                 for(const f of walkFiles(basisDir))
                     removeFile(f)
                 rmSync(basisDir, { recursive: true, force: true })
+            }
+        }
+
+        // 3b. Sem KTX2 o KTX2Loader (import dinamico em ResourcesLoader.initKtx2) e o transcoder
+        //     empacotado em assets/ nunca sao pedidos
+        if(!compressed)
+        {
+            for(const f of walkFiles(join(distDir, 'assets')))
+            {
+                if(/[\\/](KTX2Loader|basis_transcoder)-[^\\/]+\.(js|wasm)$/.test(f))
+                    removeFile(f)
+            }
+        }
+
+        // 3c. Draco: o DRACOLoader usa so draco_wasm_wrapper.js + draco_decoder.wasm (conjunto padrao).
+        //     O three tambem referencia por new URL() o conjunto libs/draco/gltf (DRACO_GLTF_CONFIG, nao usado
+        //     aqui) e o draco_decoder.js (fallback sem WebAssembly); o Vite empacota os dois sem uso.
+        const dracoLibDir = resolve(gameDir, 'node_modules/three/examples/jsm/libs/draco')
+        const unusedDraco = new Set()
+        for(const f of [ ...walkFiles(join(dracoLibDir, 'gltf')), join(dracoLibDir, 'draco_decoder.js') ])
+        {
+            if(existsSync(f))
+                unusedDraco.add(sha1(f))
+        }
+        for(const f of walkFiles(join(distDir, 'assets')))
+        {
+            if(/[\\/]draco_[^\\/]+\.(js|wasm)$/.test(f) && unusedDraco.has(sha1(f)))
+                removeFile(f)
+        }
+
+        // 3d. Sem servidor (standalone) o mural Whispers nao existe e as bandeiras do seletor
+        //     (InputFlag) nao sao pedidas; ui/flags/br.webp fica porque o index.html a usa
+        if(standalone)
+        {
+            for(const f of walkFiles(join(distDir, 'ui', 'flags')))
+            {
+                if(!f.endsWith('br.webp'))
+                    removeFile(f)
             }
         }
 
@@ -201,6 +241,7 @@ export default ({ mode }) =>
 {
     const env = loadEnv(mode, gameDir, '')
     const compressed = env.VITE_COMPRESSED === '1' || env.VITE_COMPRESSED === 'true'
+    const standalone = !env.VITE_SERVER_URL
     const compressedModels = mode === 'production'
         ? (env.VITE_COMPRESSED_MODELS !== '0')
         : (compressed || env.VITE_COMPRESSED_MODELS === '1' || env.VITE_COMPRESSED_MODELS === 'true')
@@ -236,8 +277,7 @@ export default ({ mode }) =>
             wasm(),
             prerenderTextoPlugin(),
             reloadOnStaticPlugin(),
-            pruneDistPlugin(compressed, compressedModels),
-            // basicSsl()
+            pruneDistPlugin(compressed, compressedModels, standalone),
         ]
     }
 }

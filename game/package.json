@@ -40,7 +40,6 @@
     "@gltf-transform/extensions": "^4.2.1",
     "@gltf-transform/functions": "^4.2.1",
     "@playwright/test": "^1.65.2",
-    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "dotenv": "^18.0.10",
     "glob": "^15.0.2",
     "oxlint": "^1.97.0",
