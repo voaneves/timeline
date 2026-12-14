@@ -82,20 +82,26 @@ jobs:
           cache: npm
           cache-dependency-path: game/package-lock.json
 
-      - name: Conferir o que está no ar
-        run: node scripts/ci/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
-
       - run: npm install -g npm@12.2.3
       - run: npm ci --ignore-scripts
       - name: Cache do Playwright
+        id: pw
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('game/package-lock.json') }}
 
-      - run: npx playwright install --with-deps chromium
+      - name: Instalar Chromium
+        if: steps.pw.outputs.cache-hit != 'true'
+        timeout-minutes: 8
+        run: npx playwright install --with-deps chromium
+
+      # Depois da preparação: a CDN propaga enquanto as dependências instalam
+      - name: Conferir o que está no ar
+        run: node scripts/ci/smoke.mjs "$BASE_URL" "$GITHUB_SHA"
+
       # O CI já testou este mesmo dist por inteiro: aqui só se confere a publicação
-      - run: npm run test:e2e -- --grep @smoke
+      - run: npm run test:e2e -- --grep @smoke --workers=2
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
