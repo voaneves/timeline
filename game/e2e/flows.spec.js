@@ -13,7 +13,7 @@ const enter = async (page) =>
 test('fluxo: mergulho pelo mapa e volta pelo pin da superficie, sem erros', async ({ page }) =>
 {
     // Sem GPU o cenario subaquatico roda a segundos por quadro: menos pixels e mais prazo
-    test.setTimeout(420_000)
+    test.setTimeout(720_000)
     await page.setViewportSize({ width: 640, height: 360 })
     const problems = monitor(page)
     await enter(page)
@@ -26,15 +26,21 @@ test('fluxo: mergulho pelo mapa e volta pelo pin da superficie, sem erros', asyn
     await expect(mapModal).toBeHidden()
     await expect(html).toHaveClass(/is-underwater/)
 
-    // Volta pelo mapa (pin da superficie), esperando o fim da transicao
+    // M e clique no mapa sao ignorados enquanto o mundo troca (is-transitioning),
+    // e sem GPU a troca leva muitos segundos: espera ela acabar antes de agir
+    const settled = () => expect(html).not.toHaveClass(/is-transitioning/, { timeout: 240_000 })
+    await settled()
+
+    // Volta pelo mapa (pin da superficie)
     await expect(async () =>
     {
         if(!await mapModal.isVisible())
             await page.keyboard.press('KeyM')
-        await expect(mapModal).toBeVisible({ timeout: 5_000 })
-        await page.locator('.js-map-container .location.is-surface-pin:visible').first().click({ timeout: 5_000 })
-        await expect(html).not.toHaveClass(/is-underwater/, { timeout: 8_000 })
-    }).toPass()
+        await expect(mapModal).toBeVisible({ timeout: 10_000 })
+    }).toPass({ timeout: 120_000 })
+    await page.locator('.js-map-container .location.is-surface-pin:visible').first().click()
+    await expect(html).not.toHaveClass(/is-underwater/, { timeout: 240_000 })
+    await settled()
 
     await expect(mapModal).toBeHidden()
     expect(problems).toEqual([])
