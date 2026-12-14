@@ -12,7 +12,8 @@ export default defineConfig({
     expect: { timeout: 120_000 },
     workers: 1,
     retries: process.env.CI ? 1 : 0,
-    reporter: [ [ 'list' ], [ 'html', { open: 'never' } ] ],
+    // No CI, 'line' imprime cada falha na hora: se o job estourar o tempo, o erro ja esta no log
+    reporter: [ [ process.env.CI ? 'line' : 'list' ], [ 'html', { open: 'never' } ] ],
     use: {
         baseURL,
         viewport: { width: 1280, height: 720 },

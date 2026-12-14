@@ -13,33 +13,33 @@ const boot = async (page, { tap = false, hash = '' } = {}) =>
     await expect(page.locator('.js-loading')).toHaveCount(0)
 }
 
-// Prova que fisica, entradas e loop de render estao vivos: segurar W (ou S, se estiver contra uma
-// barreira) tem de subir o velocimetro em 3+ km/h. Um valor congelado (loop parado) nao passa, e a
-// desaceleracao natural nao sobe a velocidade, entao so a tecla faz passar. Espera o carro quase
-// parar, mas sem exigir: em runner lento ele pode seguir rolando (W acelera se rola para frente,
-// S se rola de re), e o caso fica anotado no relatorio.
-// O Ticker limita cada quadro a 1/30 s de jogo: em viewport enorme no SwiftShader (poucos fps)
-// o tempo de jogo anda devagar, entao `hold` (ms reais por tecla) precisa crescer.
-const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
+// Prova que fisica, entradas e loop de render estao vivos: com o carro parado, segurar W (ou S, se
+// estiver contra uma barreira) tem de levar o velocimetro a 5+ km/h.
+// Sem GPU o runner do CI leva segundos por quadro (pior em viewport grande) e o Ticker limita cada
+// quadro a 1/30 s de jogo, entao esperar o carro parar sozinho estoura qualquer prazo: se estiver
+// rolando, R (respawn) o devolve parado a estrada. Do repouso, poucos quadros bastam.
+const drive = async (page) =>
 {
     const speed = page.locator('.js-speedo-val')
     const read = async () => Number(await speed.textContent()) || 0
-    await expect.poll(read, { timeout: 20_000 }).toBeLessThanOrEqual(5).catch(async () =>
-        test.info().annotations.push({ type: 'drive', description: `carro nao parou: ${await read()} km/h` }))
+    if(await read() > 1)
+    {
+        await page.keyboard.press('KeyR')
+        await expect.poll(read, { timeout: 90_000 }).toBeLessThanOrEqual(1)
+    }
     await expect(async () =>
     {
-        const baseline = await read()
         let moved = false
         for(const key of [ 'KeyW', 'KeyS' ])
         {
             await page.keyboard.down(key)
-            try { await expect.poll(read, { timeout: hold }).toBeGreaterThanOrEqual(baseline + 3); moved = true }
+            try { await expect.poll(read, { timeout: 45_000 }).toBeGreaterThanOrEqual(5); moved = true }
             catch { /* tenta a outra direcao */ }
             finally { await page.keyboard.up(key) }
             if(moved) break
         }
         expect(moved).toBe(true)
-    }).toPass({ timeout })
+    }).toPass({ timeout: 100_000 })
 }
 
 const canvasBox = (page) => page.evaluate(() =>
@@ -111,7 +111,7 @@ test('ultrawide 2560x1080: carrega e o canvas ocupa a viewport', async ({ browse
     try
     {
         await boot(page)
-        await drive(page, { hold: 30_000, timeout: 120_000 })
+        await drive(page)
         const box = await canvasBox(page)
         expect(Math.abs(box.width - 2560)).toBeLessThanOrEqual(2)
         expect(Math.abs(box.height - 1080)).toBeLessThanOrEqual(2)
@@ -122,6 +122,8 @@ test('ultrawide 2560x1080: carrega e o canvas ocupa a viewport', async ({ browse
 
 test('resize dinamico durante a conducao: o canvas acompanha e nao ha erros', async ({ page }) =>
 {
+    // Chama drive duas vezes, com resize no meio: no CI passa dos 240 s padrao
+    test.setTimeout(360_000)
     const problems = monitor(page)
     await boot(page)
     await drive(page)
@@ -129,7 +131,7 @@ test('resize dinamico durante a conducao: o canvas acompanha e nao ha erros', as
     await page.keyboard.down('KeyW')
     try
     {
-        for(const [ width, height ] of [ [ 1280, 720 ], [ 800, 600 ], [ 1440, 900 ] ])
+        for(const [ width, height ] of [ [ 1280, 720 ], [ 1440, 900 ], [ 800, 600 ] ])
         {
             await page.setViewportSize({ width, height })
             await expect(async () =>
