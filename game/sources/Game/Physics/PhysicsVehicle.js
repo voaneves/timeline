@@ -284,31 +284,60 @@ export class PhysicsVehicle
         this.stuck = {}
         this.stuck.durationTest = 1.8
         this.stuck.durationSaved = 0
-        this.stuck.savedItems = []
+        // Ring buffer (sem alocação por frame): amostras [distância, dt] da mais antiga (head) à mais nova
+        this.stuck.capacity = 512
+        this.stuck.traveled = new Float64Array(this.stuck.capacity)
+        this.stuck.times = new Float64Array(this.stuck.capacity)
+        this.stuck.head = 0
+        this.stuck.count = 0
         this.stuck.distance = 0
         this.stuck.distanceThreshold = 0.5
         this.stuck.active = false
 
+        this.stuck.grow = () =>
+        {
+            const capacity = this.stuck.capacity * 2
+            const traveled = new Float64Array(capacity)
+            const times = new Float64Array(capacity)
+            for(let k = 0; k < this.stuck.count; k++)
+            {
+                const index = (this.stuck.head + k) % this.stuck.capacity
+                traveled[k] = this.stuck.traveled[index]
+                times[k] = this.stuck.times[index]
+            }
+            this.stuck.capacity = capacity
+            this.stuck.traveled = traveled
+            this.stuck.times = times
+            this.stuck.head = 0
+        }
+
+        // Mantém só as amostras mais recentes até somar durationTest (a que cruza o limite entra)
         this.stuck.accumulate = (traveled, time) =>
         {
-            this.stuck.savedItems.unshift([traveled, time])
+            if(this.stuck.count === this.stuck.capacity)
+                this.stuck.grow()
+
+            const tail = (this.stuck.head + this.stuck.count) % this.stuck.capacity
+            this.stuck.traveled[tail] = traveled
+            this.stuck.times[tail] = time
+            this.stuck.count++
+
             this.stuck.distance = 0
             this.stuck.durationSaved = 0
 
-            for(let i = 0; i < this.stuck.savedItems.length; i++)
+            for(let k = 0; k < this.stuck.count; k++)
             {
-                const item = this.stuck.savedItems[i]
-
                 if(this.stuck.durationSaved >= this.stuck.durationTest)
                 {
-                    this.stuck.savedItems.splice(i)
+                    // Descarta as k mais antigas restantes
+                    this.stuck.head = (this.stuck.head + this.stuck.count - k) % this.stuck.capacity
+                    this.stuck.count = k
                     break
                 }
-                else
-                {
-                    this.stuck.distance += item[0]
-                    this.stuck.durationSaved += item[1]
-                }
+
+                const index = (this.stuck.head + this.stuck.count - 1 - k) % this.stuck.capacity
+                this.stuck.distance += this.stuck.traveled[index]
+                this.stuck.durationSaved += this.stuck.times[index]
             }
         }
 
