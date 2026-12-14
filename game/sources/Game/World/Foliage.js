@@ -1,5 +1,5 @@
 import { alea } from 'seedrandom'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries } from '../utilities/geometry.js'
 import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2, screenCoordinate, step, positionWorld } from 'three/tsl'
 import { bayer16 } from 'three/addons/tsl/math/Bayer.js'
 import * as THREE from 'three/webgpu'
