@@ -57,10 +57,14 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   smoke:
-    name: Smoke em produção
+    name: Smoke em produção (fatia ${{ matrix.shard }}/${{ strategy.job-total }})
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     permissions:
       contents: read
     defaults:
@@ -91,12 +95,15 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('game/package-lock.json') }}
 
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Testes da fatia
+        run: |
+          tests=$(node scripts/ci/e2e-shard.mjs ${{ matrix.shard }} ${{ strategy.job-total }})
+          npx playwright test $tests
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-producao
+          name: playwright-report-producao-${{ matrix.shard }}
           path: |
             game/playwright-report/
             game/test-results/

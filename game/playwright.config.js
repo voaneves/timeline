@@ -13,7 +13,8 @@ export default defineConfig({
     workers: 1,
     retries: process.env.CI ? 1 : 0,
     // No CI, 'line' imprime cada falha na hora: se o job estourar o tempo, o erro ja esta no log
-    reporter: [ [ process.env.CI ? 'line' : 'list' ], [ 'html', { open: 'never' } ] ],
+    // O JSON alimenta os pesos das fatias (scripts/ci/e2e-weights.mjs)
+    reporter: [ [ process.env.CI ? 'line' : 'list' ], [ 'html', { open: 'never' } ], ...process.env.CI ? [ [ 'json', { outputFile: 'test-results/results.json' } ] ] : [] ],
     use: {
         baseURL,
         viewport: { width: 1280, height: 720 },
