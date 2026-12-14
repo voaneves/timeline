@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { attribute, color, float, Fn, instancedArray, mix, positionLocal, sin, smoothstep, step, uniform, uv, varying, vec3, vec4 } from 'three/tsl'
+import { attribute, color, float, Fn, instancedArray, mix, positionLocal, sin, smoothstep, step, uniform, uv, varying, vec4 } from 'three/tsl'
 import { mergeGeometries } from '../../utilities/geometry.js'
 import { Game } from '../../Game.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'

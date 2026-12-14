@@ -315,7 +315,7 @@ export class Achievements
             // Get if exists or create
             const group = this.groups.get(name) ?? this.createGroup(name)
 
-            // One of the achievements is "unique" => Make prorgess as a Set
+            // One of the achievements is "unique" => Make progress as a Set
             if(unique && !(group.progress instanceof Set))
             {
                 group.progress = new Set()

@@ -16,7 +16,7 @@
     "test:e2e": "playwright test"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "",
   "dependencies": {
     "@dimforge/rapier3d": "^0.21.0",

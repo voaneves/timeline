@@ -1,5 +1,4 @@
 import { Game } from './Game.js'
-import { Inputs } from './Inputs/Inputs.js'
 import { Menu } from './Menu.js'
 import { Modals } from './Modals.js'
 import { ProjectsArea } from './World/Areas/ProjectsArea.js'

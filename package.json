@@ -12,6 +12,6 @@
     "verify:glb": "npm --prefix game run verify:glb",
     "audit:dist": "npm --prefix game run audit:dist",
     "compress": "npm --prefix game run compress",
-    "check": "npm --prefix game run verify:glb -- --strict && npm --prefix game run build && npm --prefix game run audit:dist"
+    "check": "npm --prefix game run verify:glb -- --strict && npm --prefix game test && npm --prefix game run build && npm --prefix game run audit:dist && npm --prefix game run check:budget"
   }
 }

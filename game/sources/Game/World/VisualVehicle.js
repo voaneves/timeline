@@ -3,7 +3,7 @@ import { Game } from '../Game.js'
 import { Track } from '../Tracks.js'
 import { Trails } from '../Trails.js'
 import { remapClamp } from '../utilities/maths.js'
-import { cameraPosition, color, float, Fn, min, mix, normalWorld, positionViewDirection, positionWorld, screenCoordinate, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { cameraPosition, color, float, Fn, min, mix, normalWorld, positionWorld, screenCoordinate, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { clamp } from 'three/src/math/MathUtils.js'
 import gsap from 'gsap'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -863,7 +863,6 @@ export class VisualVehicle
 
         this.antenna = {}
         this.antenna.target = new THREE.Vector3(0, 2, 0)
-        this.antenna.target = new THREE.Vector3(0, 2, 0)
         this.antenna.object = this.parts.antenna
         this.antenna.head = this.game.resources.vehicle.scene.getObjectByName('antennaHead')
         this.antenna.headAxle = this.antenna.head.children[0]
@@ -903,11 +902,11 @@ export class VisualVehicle
         // Energy
         if(this.parts.energy)
         {
-            const emissiveOuput = this.game.materials.getFromName('emissiveBlueRadialGradient').outputNode
+            const emissiveOutput = this.game.materials.getFromName('emissiveBlueRadialGradient').outputNode
             const defaultOutput = this.parts.energy.material.outputNode
 
             const material = new THREE.MeshLambertNodeMaterial()
-            material.outputNode = mix(defaultOutput, emissiveOuput, this.boostAnimation.mixUniform)
+            material.outputNode = mix(defaultOutput, emissiveOutput, this.boostAnimation.mixUniform)
 
             this.parts.energy.material = material
         }

@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { Howl, Howler } from 'howler'
 import { Game } from './Game.js'
-import { remap, remapClamp, clamp } from './utilities/maths.js'
+import { remapClamp, clamp } from './utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from './Events.js'
 import { storageGet, storageSet } from './utilities/storage.js'
@@ -33,7 +33,7 @@ export class Audio
         this.initiated = true
 
         this.setPlaylist()
-        this.setAmbiants()
+        this.setAmbients()
         this.setOneOffs()
 
         // Play all autoplays that didn't start because not initated
@@ -286,7 +286,7 @@ export class Audio
         }
     }
 
-    setAmbiants()
+    setAmbients()
     {
         const getRandomDirection = (distance = 30) =>
         {

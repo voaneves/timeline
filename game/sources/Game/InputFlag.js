@@ -110,11 +110,11 @@ export class InputFlag
     {
         const searchFlag = (value) =>
         {
-            const sanatizedValue = value.trim()
+            const sanitizedValue = value.trim()
             let found = false
 
             // Empty search => All countries
-            if(sanatizedValue === '')
+            if(sanitizedValue === '')
             {
                 found = true
                 this.countries.forEach((country) =>
@@ -128,7 +128,7 @@ export class InputFlag
             {
                 this.countries.forEach((country) =>
                 {
-                    if(country.terms.match(new RegExp(sanatizedValue, 'i')))
+                    if(country.terms.match(new RegExp(sanitizedValue, 'i')))
                     {
                         found = true
                         country.element.style.display = 'block'

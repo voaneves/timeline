@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { lerp, remap, smoothstep } from '../utilities/maths.js'
+import { lerp, smoothstep } from '../utilities/maths.js'
 import { Events } from '../Events.js'
 import gsap from 'gsap'
 
@@ -111,7 +111,6 @@ export class Cycles
                 else if(typeof property.value === 'number')
                 {
                     property.type = 'number'
-                    property.value = property.value
                 }
 
                 this.properties[key] = property

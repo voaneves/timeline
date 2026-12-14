@@ -1,10 +1,9 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import gsap from 'gsap'
 import projectsData from '../../../data/projects.js'
 import { TextCanvas } from '../../TextCanvas.js'
-import { add, color, float, Fn, If, luminance, mix, mul, normalWorld, positionGeometry, sin, step, texture, uniform, uv, vec3, vec4 } from 'three/tsl'
+import { color, float, Fn, If, luminance, mix, step, texture, uniform, uv, vec4 } from 'three/tsl'
 import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
@@ -628,7 +627,7 @@ export class ProjectsArea extends Area
                     {
                         item.mesh.material = this.hover.inactiveMaterial
                     }
-                }),
+                })
                 item.intersectReference.getWorldPosition(item.intersect.shape.center)
 
                 this.pagination.items.push(item)

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { abs, color, float, fract, Fn, mix, positionWorld, sin, smoothstep, uv, vec2, vec4 } from 'three/tsl'
+import { abs, color, float, fract, Fn, mix, positionWorld, smoothstep, uv, vec2, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 

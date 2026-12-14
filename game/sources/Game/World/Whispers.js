@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
-import { billboarding, cameraPosition, color, Fn, instanceIndex, log, min, mix, modelViewMatrix, mul, normalWorld, positionGeometry, positionViewDirection, positionWorld, smoothstep, storage, texture, time, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { Fn, instanceIndex, positionGeometry, smoothstep, storage, texture, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { hash } from 'three/tsl'
 import gsap from 'gsap'
 import { Bubble } from './Bubble.js'
@@ -205,8 +205,8 @@ export class Whispers
 
                     item.id = input.id
                     item.available = false
-                    item.message = input.message,
-                    item.countryCode = input.countrycode,
+                    item.message = input.message
+                    item.countryCode = input.countrycode
                     item.position.set(input.x, input.y, input.z)
                     item.matrix.setPosition(item.position)
                     item.needsUpdate = true
@@ -285,31 +285,31 @@ export class Whispers
         this.menu.previewMessageText = this.menu.previewMessage.querySelector('.js-text')
         this.menu.previewMessageFlag = this.menu.previewMessage.querySelector('.js-flag')
 
-        const sanatize = (text = '', trim = false, limit = false, stripEmojis = false) =>
+        const sanitize = (text = '', trim = false, limit = false, stripEmojis = false) =>
         {
-            let sanatized = text
+            let sanitized = text
             if(trim)
-                sanatized = sanatized.trim()
+                sanitized = sanitized.trim()
 
             if(stripEmojis)
-                sanatized = sanatized.replace(emojiRegex(), '')
+                sanitized = sanitized.replace(emojiRegex(), '')
             
             if(limit)
-                sanatized = sanatized.substring(0, this.count)
+                sanitized = sanitized.substring(0, this.count)
 
-            return sanatized
+            return sanitized
         }
 
         const submit = () =>
         {
-            const sanatized = sanatize(this.menu.input.value, true, true, true)
+            const sanitized = sanitize(this.menu.input.value, true, true, true)
             
-            if(sanatized.length && this.game.server.connected)
+            if(sanitized.length && this.game.server.connected)
             {
                 // Insert
                 this.game.server.send({
                     type: 'whispersInsert',
-                    message: sanatized,
+                    message: sanitized,
                     countryCode: this.menu.inputFlag.country ? this.menu.inputFlag.country.code : '',
                     x: this.game.player.position.x,
                     y: this.game.player.position.y,
@@ -330,45 +330,45 @@ export class Whispers
         const updateGroup = () =>
         {
             if(this.menu.input.value.length && this.game.server.connected)
-                this.menu.inputGroup.classList.add('is-valide')
+                this.menu.inputGroup.classList.add('is-valid')
             else
-                this.menu.inputGroup.classList.remove('is-valide')
+                this.menu.inputGroup.classList.remove('is-valid')
         }
 
         // Troca de idioma reescreve o preview pelo data-i18n: devolve o texto que ja foi digitado
         this.game.i18n.events.on('change', () =>
         {
-            const sanatized = sanatize(this.menu.input.value, true, true, true)
-            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
+            const sanitized = sanitize(this.menu.input.value, true, true, true)
+            this.menu.previewMessageText.textContent = sanitized !== '' ? sanitized : this.game.i18n.t('whispers.previewPlaceholder')
         })
 
         this.menu.input.addEventListener('input', () =>
         {
-            const sanatized = sanatize(this.menu.input.value, false, true, true)
-            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
+            const sanitized = sanitize(this.menu.input.value, false, true, true)
+            this.menu.previewMessageText.textContent = sanitized.length ? sanitized : this.game.i18n.t('whispers.previewPlaceholder')
 
-            if(this.menu.input.textContent !== sanatized)
-                this.menu.input.value = sanatized
+            if(this.menu.input.textContent !== sanitized)
+                this.menu.input.value = sanitized
 
             updateGroup()
         })
 
         this.menu.previewMessageText.addEventListener('input', (event) =>
         {
-            const sanatized = sanatize(this.menu.previewMessageText.textContent, false, true, true)
+            const sanitized = sanitize(this.menu.previewMessageText.textContent, false, true, true)
 
-            if(this.menu.previewMessageText.textContent !== sanatized)
-                this.menu.previewMessageText.textContent = sanatized
+            if(this.menu.previewMessageText.textContent !== sanitized)
+                this.menu.previewMessageText.textContent = sanitized
 
-            this.menu.input.value = sanatized
+            this.menu.input.value = sanitized
 
             updateGroup()
         })
 
         this.menu.previewMessageText.addEventListener('blur', () =>
         {
-            const sanatized = sanatize(this.menu.input.value, true, true, true)
-            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : this.game.i18n.t('whispers.previewPlaceholder')
+            const sanitized = sanitize(this.menu.input.value, true, true, true)
+            this.menu.previewMessageText.textContent = sanitized !== '' ? sanitized : this.game.i18n.t('whispers.previewPlaceholder')
             updateGroup()
         })
 

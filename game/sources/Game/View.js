@@ -5,10 +5,8 @@ import { clamp, lerp, remap, smoothstep } from './utilities/maths.js'
 import { mix, uniform, vec4, Fn, positionGeometry, attribute } from 'three/tsl'
 import gsap from 'gsap'
 import { Pointer } from './Inputs/Pointer.js'
-import { Inputs } from './Inputs/Inputs.js'
 import { alea } from 'seedrandom'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
-import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 
 CameraControls.install( { THREE: THREE } )
 
@@ -541,8 +539,8 @@ export class View
             const distance = attribute('distance')
             const tipness = attribute('tipness')
             
-            const osciliation = this.game.ticker.elapsedScaledUniform.mul(this.speedLines.speed).add(timeRandomness).sin().div(2).add(0.5)
-            const newPosition = mix(positionGeometry.xy, this.speedLines.clipSpaceTarget.xy, tipness.mul(osciliation).mul(distance).mul(this.speedLines.smoothedStrength))
+            const oscillation = this.game.ticker.elapsedScaledUniform.mul(this.speedLines.speed).add(timeRandomness).sin().div(2).add(0.5)
+            const newPosition = mix(positionGeometry.xy, this.speedLines.clipSpaceTarget.xy, tipness.mul(oscillation).mul(distance).mul(this.speedLines.smoothedStrength))
             
             return vec4(newPosition, 0, 1)
         })()

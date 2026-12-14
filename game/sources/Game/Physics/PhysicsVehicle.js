@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { Game } from '../Game.js'
 import { Events } from '../Events.js'
-import { lerp, remap, remapClamp, smallestAngle } from '../utilities/maths.js'
+import { lerp, smallestAngle } from '../utilities/maths.js'
 
 const clampVal = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
@@ -429,11 +429,11 @@ export class PhysicsVehicle
             const up = new THREE.Vector3(0, 1, 0)
             const sidewardDot = up.dot(this.sideward)
             const forwardDot = up.dot(this.forward)
-            const upwarddDot = up.dot(this.upward)
+            const upwardDot = up.dot(this.upward)
             
             const sidewardAbsolute = Math.abs(sidewardDot)
             const forwardAbsolute = Math.abs(forwardDot)
-            const upwarddAbsolute = Math.abs(upwarddDot)
+            const upwarddAbsolute = Math.abs(upwardDot)
 
             const impulse = new THREE.Vector3(0, 1, 0).multiplyScalar(this.flip.force * this.chassis.mass)
             this.chassis.physical.body.applyImpulse(impulse)
