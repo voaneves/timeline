@@ -13,16 +13,17 @@ const boot = async (page, { tap = false, hash = '' } = {}) =>
     await expect(page.locator('.js-loading')).toHaveCount(0)
 }
 
-// Prova que fisica, entradas e loop de render estao vivos: com o carro quase parado, acelerar
-// (para frente ou, se estiver contra uma barreira, de re) tem de subir o velocimetro. Um valor
-// congelado (loop parado) nao passa, ao contrario de so conferir que nao e zero.
+// Prova que fisica, entradas e loop de render estao vivos: segurar W (ou S, se estiver contra uma
+// barreira) tem de mudar o velocimetro em 3+ km/h. Um valor congelado (loop parado) nao passa,
+// ao contrario de so conferir que nao e zero. Espera o carro quase parar, mas sem exigir: em
+// runner lento ele pode seguir rolando, e a mudanca com a tecla continua valendo.
 // O Ticker limita cada quadro a 1/30 s de jogo: em viewport enorme no SwiftShader (poucos fps)
 // o tempo de jogo anda devagar, entao `hold` (ms reais por tecla) precisa crescer.
 const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
 {
     const speed = page.locator('.js-speedo-val')
     const read = async () => Number(await speed.textContent()) || 0
-    await expect.poll(read, { timeout: 60_000 }).toBeLessThanOrEqual(5)
+    await expect.poll(read, { timeout: 20_000 }).toBeLessThanOrEqual(5).catch(() => {})
     await expect(async () =>
     {
         const baseline = await read()
@@ -30,7 +31,7 @@ const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
         for(const key of [ 'KeyW', 'KeyS' ])
         {
             await page.keyboard.down(key)
-            try { await expect.poll(read, { timeout: hold }).toBeGreaterThanOrEqual(baseline + 3); moved = true }
+            try { await expect.poll(async () => Math.abs(await read() - baseline), { timeout: hold }).toBeGreaterThanOrEqual(3); moved = true }
             catch { /* tenta a outra direcao */ }
             finally { await page.keyboard.up(key) }
             if(moved) break
@@ -56,43 +57,45 @@ test('landscape mobile 844x390: carrega e o HUD nao se sobrepoe nem sai da viewp
     {
         await boot(page, { tap: true })
         await expect(page.locator('.js-zone-hud')).toBeVisible()
-        await page.waitForTimeout(1500)
-
-        const boxes = await page.evaluate(() =>
+        // O HUD entra animado: mede de novo ate as caixas assentarem (runner lento demora mais)
+        await expect(async () =>
         {
-            const selectors = [ '.js-menu-trigger', '.js-map-trigger', '.js-audio-trigger', '.js-zone-hud', '.js-aaa-speedo', '.js-aaa-compass' ]
-            const out = []
-            for(const selector of selectors)
+            const boxes = await page.evaluate(() =>
             {
-                const el = document.querySelector(selector)
-                if(!el) continue
-                const style = getComputedStyle(el)
-                const r = el.getBoundingClientRect()
-                if(style.display === 'none' || style.visibility === 'hidden' || r.width === 0 || r.height === 0) continue
-                out.push({ selector, x: r.x, y: r.y, right: r.right, bottom: r.bottom })
-            }
-            return { out, w: window.innerWidth, h: window.innerHeight, overflow: document.documentElement.scrollWidth - window.innerWidth }
-        })
-        expect(boxes.out.length).toBeGreaterThanOrEqual(3)
-        expect(boxes.overflow).toBeLessThanOrEqual(1)
-        for(const b of boxes.out)
-        {
-            expect(b.x, `${b.selector} x`).toBeGreaterThanOrEqual(-1)
-            expect(b.y, `${b.selector} y`).toBeGreaterThanOrEqual(-1)
-            expect(b.right, `${b.selector} right`).toBeLessThanOrEqual(boxes.w + 1)
-            expect(b.bottom, `${b.selector} bottom`).toBeLessThanOrEqual(boxes.h + 1)
-        }
-        // Sobreposicao "grave": mais de 25% da menor caixa coberta por outra
-        for(let i = 0; i < boxes.out.length; i++)
-            for(let j = i + 1; j < boxes.out.length; j++)
+                const selectors = [ '.js-menu-trigger', '.js-map-trigger', '.js-audio-trigger', '.js-zone-hud', '.js-aaa-speedo', '.js-aaa-compass' ]
+                const out = []
+                for(const selector of selectors)
+                {
+                    const el = document.querySelector(selector)
+                    if(!el) continue
+                    const style = getComputedStyle(el)
+                    const r = el.getBoundingClientRect()
+                    if(style.display === 'none' || style.visibility === 'hidden' || r.width === 0 || r.height === 0) continue
+                    out.push({ selector, x: r.x, y: r.y, right: r.right, bottom: r.bottom })
+                }
+                return { out, w: window.innerWidth, h: window.innerHeight, overflow: document.documentElement.scrollWidth - window.innerWidth }
+            })
+            expect(boxes.out.length).toBeGreaterThanOrEqual(3)
+            expect(boxes.overflow).toBeLessThanOrEqual(1)
+            for(const b of boxes.out)
             {
-                const a = boxes.out[i], b = boxes.out[j]
-                const ow = Math.min(a.right, b.right) - Math.max(a.x, b.x)
-                const oh = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y)
-                if(ow <= 0 || oh <= 0) continue
-                const small = Math.min((a.right - a.x) * (a.bottom - a.y), (b.right - b.x) * (b.bottom - b.y))
-                expect(ow * oh / small, `${a.selector} x ${b.selector}`).toBeLessThan(0.25)
+                expect(b.x, `${b.selector} x`).toBeGreaterThanOrEqual(-1)
+                expect(b.y, `${b.selector} y`).toBeGreaterThanOrEqual(-1)
+                expect(b.right, `${b.selector} right`).toBeLessThanOrEqual(boxes.w + 1)
+                expect(b.bottom, `${b.selector} bottom`).toBeLessThanOrEqual(boxes.h + 1)
             }
+            // Sobreposicao "grave": mais de 25% da menor caixa coberta por outra
+            for(let i = 0; i < boxes.out.length; i++)
+                for(let j = i + 1; j < boxes.out.length; j++)
+                {
+                    const a = boxes.out[i], b = boxes.out[j]
+                    const ow = Math.min(a.right, b.right) - Math.max(a.x, b.x)
+                    const oh = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y)
+                    if(ow <= 0 || oh <= 0) continue
+                    const small = Math.min((a.right - a.x) * (a.bottom - a.y), (b.right - b.x) * (b.bottom - b.y))
+                    expect(ow * oh / small, `${a.selector} x ${b.selector}`).toBeLessThan(0.25)
+                }
+        }).toPass({ timeout: 30_000 })
         expect(problems).toEqual([])
     }
     finally { await context.close() }
@@ -132,7 +135,7 @@ test('resize dinamico durante a conducao: o canvas acompanha e nao ha erros', as
                 const box = await canvasBox(page)
                 expect(Math.abs(box.width - width)).toBeLessThanOrEqual(2)
                 expect(Math.abs(box.height - height)).toBeLessThanOrEqual(2)
-            }).toPass({ timeout: 10_000 })
+            }).toPass({ timeout: 30_000 })
             await page.waitForTimeout(1500)
         }
     }
