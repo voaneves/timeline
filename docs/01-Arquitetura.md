@@ -10,7 +10,7 @@ game/
 │   ├── index.html, index.js      página e entrada do Vite (root: sources/)
 │   ├── style/*.styl              CSS (Stylus) do HUD, menu, mapa, modais
 │   ├── data/*.js                 conteúdo: carreira, projetos, fatos por ano, social, conquistas, i18n
-│   └── Game/                     motor e mundo (~40 mil linhas)
+│   └── Game/                     motor e mundo (~36 mil linhas)
 │       ├── Game.js               singleton; cria e liga todos os módulos
 │       ├── Physics/              Rapier: mundo, veículo, wireframe de debug
 │       ├── Passes/cheapDOF.js    pós-processo de profundidade de campo
@@ -26,10 +26,10 @@ game/
 
 A ordem importa: módulos posteriores leem os anteriores no construtor.
 
-1. **Base**: `I18n` (primeiro), `Scene`, `Debug` (sempre criado; `#debug` o ativa), `ResourcesLoader`, `Quality`, `Server`, `Ticker`, `Time`, ciclos de dia e ano, `Inputs`, `Audio`, `Notifications`, `RayCursor`, `Viewport`, `Modals`, `Menu`.
+1. **Base**: `I18n` (primeiro), `Loading` (tela de carregamento), `Scene`, `Debug` (sempre criado; `#debug` o ativa), `ResourcesLoader`, `Quality`, `Server`, `Ticker`, `Quality.setAdaptive()` (que precisa do `Ticker`), `Time`, ciclos de dia e ano, `Inputs`, `Audio`, `Notifications`, `RayCursor`, `Viewport`, `Modals`, `Menu`.
 2. **Renderer**: `Rendering.setRenderer()` cria o `WebGPURenderer` (cai para WebGL2 sozinho quando não há WebGPU). Se falhar, aparece o card de erro com "Tentar novamente".
 3. **Recursos da intro** (carregados primeiro, mostrando o anel de loading): `Options`, `Respawns`, `View`, `Reveal`, ruídos, clima, vento, `Tracks`, luz, névoa, água, materiais, objetos, explosões e o `World` inicial.
-4. **Recursos principais + Rapier WASM em paralelo**: depois vêm `Terrain`, `Physics`, `PhysicsWireframe`, `PhysicsVehicle`, `Zones`, `Player`, `ClosingManager`, `InteractivePoints`, `KonamiCode`, `Achievements`, `Tornado`, `Map`, `Title`, `WorldManager`, `Hud` e `Overlay`.
+4. **Recursos principais + Rapier WASM em paralelo**: depois vêm `Terrain`, `Physics`, `PhysicsWireframe`, `PhysicsVehicle`, `Zones`, `Player`, `ClosingManager`, `InteractivePoints`, `KonamiCode`, `Achievements`, `Tornado`, `Map`, `Title`, um `world.step(1)` inicial, `WorldManager`, `Hud` e `Overlay`.
 5. **Tela de carregamento e reveal**: `Loading.js` controla a tela editorial em HTML (`.js-loading` no `index.html`, estilo em `style/loading.styl`): a arte-chave do jogo (`static/ui/loading/keyart*.webp`), a etapa por extenso, o percentual, o cronômetro, a barra e as dicas rotativas. Ao chegar a 100%, a arte se dissolve e o jogo já carregado aparece por trás; sobre ele ficam o botão "Clique para jogar" ("Toque para jogar" no touch), os controles básicos e o link da versão em texto. Clicar em qualquer lugar (menos no link) chama o `next()` do `Reveal` (o clique também libera o áudio). O rótulo 3D da intro fica oculto. Na primeira visita, uma notificação mostra como dirigir conforme o dispositivo. O fundo da revelação é um mapa topográfico escuro (`World/Grid.js`). Sem clicar, a intro também espera um clique ou tecla no círculo (`introStart`). Com `#skip` na URL, ela avança sozinha e 4× mais rápido. Quando a câmera chega, o rover dá um pulo e solta confete (`Reveal.celebrateArrival()`); o salto não conta como manobra e é omitido com `prefers-reduced-motion`. Os shaders não são pré-compilados: cada área compila na primeira vez em que aparece.
 
 **Versão em texto** (`sources/texto.html`, `texto.js`): segunda entrada do Vite, sem Three.js nem Rapier. Monta trajetória, ano a ano, projetos e contato a partir dos mesmos arquivos de `sources/data/`. É ligada pela tela de carregamento, pelo convite e pelo cartão de falha do 3D. A detecção de idioma é compartilhada em `Game/utilities/lang.js`.
@@ -38,7 +38,7 @@ Em produção, `VITE_COMPRESSED_MODELS=1` (`game/.env.production`) faz o loader 
 
 ## Loop por frame
 
-`Ticker` usa `requestAnimationFrame`, publica `tick` e mantém `deltaAverage` (média dos últimos 30 frames). Há 55 assinaturas de `tick`, cada uma com uma prioridade numérica. As principais: Player 1 (entradas), PhysicsVehicle 2 (pré-física), Physics 3 (step), PhysicsVehicle 5 (pós-física), Player 6, View 7, VisualVehicle 8 e Rendering 998. Áreas fora do frustum pulam o `update()` (`World/Areas/Area.js`).
+`Ticker` usa `requestAnimationFrame`, publica `tick` e mantém `deltaAverage` (média dos últimos 30 frames). Há cerca de 60 assinaturas de `tick`, cada uma com uma prioridade numérica. As principais: Player 1 (entradas), PhysicsVehicle 2 (pré-física), Physics 3 (step), PhysicsVehicle 5 (pós-física), Player 6, View 7, VisualVehicle 8 e Rendering 998. Áreas fora do frustum pulam o `update()` (`World/Areas/Area.js`).
 
 A física usa `timestep = deltaScaled` (2× o delta real; `Ticker.js`), e o veículo é um `DynamicRayCastVehicleController` com suspensão e escala própria (`PhysicsVehicle.SCALE`).
 
@@ -69,7 +69,7 @@ O veículo **não atravessa barreiras**: colisões com cercas, rampas e árvores
 
 ## Persistência (localStorage)
 
-Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag, Menu, Player, Server, CareerArea e UnderwaterWorld. Também `World/TimelineRoad.js`. Outros acessam `localStorage` direto, alguns sem try/catch: `I18n.js`, `Map.js`, `Hud.js`, `VisualVehicle.js`, `AltarArea.js` e `ParkArcadeHud.js`.
+Todo acesso passa por `utilities/storage.js` (`storageGet`/`storageSet` com try/catch, para navegação privada e cota cheia); nenhum módulo usa `localStorage` direto.
 
 | Chave | Conteúdo |
 |---|---|
@@ -81,6 +81,8 @@ Parte usa `utilities/storage.js` (com try/catch): Achievements, Audio, InputFlag
 | `vn_uw_circuit_v1` | recordes do circuito subaquático |
 | `vn_park_records_v1`, `vn_park_trophies_v1` | Parque das Paixões |
 | `vn_altar_count_v1` | oferendas no Santuário |
+| `controlsHint` | dica de controles já mostrada (`Reveal.js`) |
+| `ignition` | ignição da estrada do tempo já vista (`World/TimelineIgnition.js`) |
 
 Conquistas salvas cujo id não existe mais são ignoradas (`Achievements.js`, `if(group)`), então remover uma conquista é seguro.
 

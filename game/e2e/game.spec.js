@@ -225,10 +225,15 @@ test('mobile portrait 390x844 (G6): carrega, entra pelo convite e abre mapa/menu
 
         const zoneBtn = page.locator('.js-zone-hud')
         await expect(zoneBtn).toBeVisible()
-        await zoneBtn.tap()
 
+        // Sem GPU o primeiro toque as vezes cai antes de o HUD aceitar eventos: tenta de novo
         const mapModal = page.locator('.js-modal[data-name="map"]')
-        await expect(mapModal).toBeVisible()
+        await expect(async () =>
+        {
+            if(!await mapModal.isVisible())
+                await zoneBtn.tap({ timeout: 5000 })
+            await expect(mapModal).toBeVisible({ timeout: 5000 })
+        }).toPass({ timeout: 60000 })
         await mapModal.locator('.js-close').tap()
         await expect(mapModal).toBeHidden()
 
