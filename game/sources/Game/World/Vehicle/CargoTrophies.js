@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu'
 import { color, Fn, vec4 } from 'three/tsl'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { storageGetJson, storageSet } from '../../utilities/storage.js'
+import { PARK_TROPHIES_KEY } from '../../utilities/trophies.js'
 
 // Trofeus do Passion Park carregados na carroceria; desbloqueio persistido em localStorage
 export class CargoTrophies
@@ -106,7 +107,7 @@ export class CargoTrophies
         }
 
         const unlocked = new Set()
-        const saved = storageGetJson('vn_park_trophies_v1', [])
+        const saved = storageGetJson(PARK_TROPHIES_KEY, [])
         if(Array.isArray(saved))
         {
             for(const id of saved)
@@ -131,7 +132,7 @@ export class CargoTrophies
         const isNew = !this.unlocked.has(id)
         this.unlocked.add(id)
         mesh.visible = true
-        storageSet('vn_park_trophies_v1', JSON.stringify([ ...this.unlocked ]))
+        storageSet(PARK_TROPHIES_KEY, JSON.stringify([ ...this.unlocked ]))
         return isNew
     }
 }

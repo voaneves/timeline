@@ -183,7 +183,7 @@ export class KelpForest
             const heightRand = float(0.65).add(ra.mul(0.65))
             const bladeScale = patchMask.mul(spawnClear).mul(basinMask).mul(edgeFade).mul(heightRand)
 
-            // Altura do solo submarino (sincronizada com sampleSeabedHeight em UnderwaterWorld)
+            // Altura do solo submarino (sincronizada com seabedHeight em data/underwaterLayout.js)
             const plazaClear = smoothstep(float(PLAZA_CLEAR.inner), float(PLAZA_CLEAR.outer), worldXZ.length())
             const dunes = sin(worldXZ.x.mul(SEABED_DUNES.freqX)).mul(cos(worldXZ.y.mul(SEABED_DUNES.freqZ))).mul(SEABED_DUNES.amp)
                 .add(sin(worldXZ.x.mul(SEABED_DUNES.freqX2).add(worldXZ.y.mul(SEABED_DUNES.freqZ2))).mul(SEABED_DUNES.amp2))
