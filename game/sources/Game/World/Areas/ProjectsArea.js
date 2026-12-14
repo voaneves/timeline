@@ -8,6 +8,8 @@ import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
 
+const BLACKBOARD_NIGHT_GLOW = 1.6 // multiplicador da cor dos rotulos da lousa a noite (V-18)
+
 export class ProjectsArea extends Area
 {
     static DIRECTION_PREVIOUS = 1
@@ -1186,6 +1188,17 @@ export class ProjectsArea extends Area
         this.blackBoard.labelsGamepadPlaystation = this.references.items.get('blackboardLabelsGamepadPlaystation')[0]
         this.blackBoard.labelsGamepadXbox = this.references.items.get('blackboardLabelsGamepadXbox')[0]
         this.blackBoard.labelsMouseKeyboard = this.references.items.get('blackboardLabelsMouseKeyboard')[0]
+        // Brilho leve dos rotulos da lousa a noite (V-18): so multiplica a cor base do material, antes do 1o render
+        this.blackBoard.nightGlow = uniform(1)
+        for(const material of new Set([ this.blackBoard.labelsGamepadPlaystation, this.blackBoard.labelsGamepadXbox, this.blackBoard.labelsMouseKeyboard ].map(mesh => mesh.material)))
+        {
+            if(material._colorNode)
+                material._colorNode = material._colorNode.mul(this.blackBoard.nightGlow)
+        }
+        const setBlackBoardGlow = (isNight) => { this.blackBoard.nightGlow.value = isNight ? BLACKBOARD_NIGHT_GLOW : 1 }
+        setBlackBoardGlow(!!this.game.dayCycles?.intervalEvents?.get('night')?.inInterval)
+        this.game.dayCycles?.events.on('night', setBlackBoardGlow)
+
         this.blackBoard.labelsGamepadPlaystation.castShadow = false
         this.blackBoard.labelsGamepadXbox.castShadow = false
         this.blackBoard.labelsMouseKeyboard.castShadow = false

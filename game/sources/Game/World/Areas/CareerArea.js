@@ -11,6 +11,12 @@ const TIMELINE_CHAPTERS_KEY = 'vn_timeline_chapters_v1'
 
 // Anos exibidos no display de 7 segmentos, distribuidos linearmente ao longo da pista.
 // Cada pedra nasce no ano de inicio do seu capitulo e para no ano de fim (ver layoutStones).
+// Placas das pedras da Carreira (fracoes da altura da textura): V-15
+const SIGN_TITLE_Y = 0.32 // era 0.36
+const SIGN_SUBTITLE_Y = 0.78 // era 0.74
+const SIGN_SUBTITLE_SIZE = 0.19 // era 0.21
+const SIGN_SUBTITLE_BG = '#002400' // fundo do subtitulo (canal verde baixo)
+
 const YEAR_TIMELINE = [ 1994, 2005, 2011, 2012, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2024, 2026 ]
 
 export class CareerArea extends Area
@@ -427,9 +433,9 @@ export class CareerArea extends Area
                     const H = canvas.height
                     const maxWidth = W * 0.84
                     const size1 = fitFontSize(ctx, line1, Math.round(H * 0.34), maxWidth)
-                    const size2 = fitFontSize(ctx, line2, Math.round(H * 0.21), maxWidth)
-                    const y1 = Math.round(H * 0.36)
-                    const y2 = Math.round(H * 0.74)
+                    const size2 = fitFontSize(ctx, line2, Math.round(H * SIGN_SUBTITLE_SIZE), maxWidth)
+                    const y1 = Math.round(H * SIGN_TITLE_Y)
+                    const y2 = Math.round(H * SIGN_SUBTITLE_Y)
                     const strokeWidth = Math.max(6, Math.round(H * 0.045))
 
                     ctx.fillStyle = '#000000'
@@ -437,6 +443,13 @@ export class CareerArea extends Area
                     ctx.textAlign = 'center'
                     ctx.textBaseline = 'middle'
                     ctx.lineJoin = 'round'
+
+                    // Fundo sutil do subtitulo: canal verde baixo (>= 0.1) vira a cor de mascara opaca no shader
+                    ctx.font = `700 ${size2}px Arial, Helvetica, sans-serif`
+                    const bandW = Math.min(W * 0.96, ctx.measureText(line2).width + H * 0.16)
+                    const bandH = size2 * 1.35
+                    ctx.fillStyle = SIGN_SUBTITLE_BG
+                    ctx.fillRect((W - bandW) / 2, y2 - bandH / 2, bandW, bandH)
 
                     for(const l of [ { text: line1, size: size1, y: y1 }, { text: line2, size: size2, y: y2 } ])
                     {

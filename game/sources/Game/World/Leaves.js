@@ -4,6 +4,10 @@ import { color, float, Fn, hash, instancedArray, instanceIndex, materialNormal, 
 import { remap } from '../utilities/maths.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
+// Canal b do terreno (agua): folhas somem entre estes dois valores (o piso ja e a superficie em 0.13)
+const LEAVES_WATER_FADE_START = 0.06
+const LEAVES_WATER_FADE_END = 0.13
+
 export class Leaves
 {
     constructor()
@@ -129,7 +133,11 @@ export class Leaves
             // Position
             const leavePosition = this.positionBuffer.toAttribute()
 
-            const newPosition = positionGeometry.mul(scaleBuffer).mul(this.scale)
+            // Folhas sobre agua funda (mar aberto) encolhem a zero: so ficam na ilha (V-19)
+            const waterDepth = this.game.terrain.terrainNode(leavePosition.xz).b
+            const onLandMask = waterDepth.remapClamp(LEAVES_WATER_FADE_START, LEAVES_WATER_FADE_END, 1, 0)
+
+            const newPosition = positionGeometry.mul(scaleBuffer).mul(this.scale).mul(onLandMask)
 
             const rotationMultiplier = max(leavePosition.y.mul(this.rotationElevationMultiplier), 0)
             

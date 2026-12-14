@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { Game } from '../Game.js'
 
 const BEAM_HEIGHT = 11
+const BEAM_OPACITY = 0.5 // era 0.75: o facho aditivo ofuscava as placas de ano
 
 /**
  * Fachos de luz sobre os marcos de ano, em um draw call. Usados pela abertura (TimelineIgnition) e pela
@@ -28,7 +29,7 @@ export class TimelineBeams
             side: THREE.DoubleSide
         })
         material.colorNode = color('#ffb54a').mul(float(2.2))
-        material.opacityNode = uv().y.oneMinus().pow(2).mul(0.75)
+        material.opacityNode = uv().y.oneMinus().pow(2).mul(BEAM_OPACITY)
 
         this.mesh = new THREE.InstancedMesh(geometry, material, markers.length)
         this.mesh.frustumCulled = false

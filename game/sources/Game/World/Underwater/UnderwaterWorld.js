@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { color, float, Fn, frontFacing, max, mix, positionWorld, select, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
+import { abs, color, float, Fn, frontFacing, max, min, mix, normalView, positionWorld, select, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
@@ -7,6 +7,12 @@ import { KelpForest } from './KelpForest.js'
 import { MarineLife } from './MarineLife.js'
 import { storageGet, storageSet } from '../../utilities/storage.js'
 import { ABYSS, CORAL_GARDEN, sampleTrail, seabedHeight } from '../../../data/underwaterLayout.js'
+
+// Feixes de luz (V-19): fade vertical e da silhueta
+const GODRAY_FADE_IN = 0.35 // era 0.25
+const GODRAY_FADE_OUT = 0.4 // era 0.55 (smoothstep de 1.0 ate aqui)
+const GODRAY_EDGE_SOFTNESS = 0.55 // novo: |normal.z| abaixo disso esmaece
+const GODRAY_INTENSITY = 0.15 // era 0.13 (compensa o esmaecimento da silhueta)
 
 const UW_CIRCUIT_BEST_KEY = 'vn_uw_circuit_v1'
 
@@ -365,13 +371,15 @@ export class UnderwaterWorld
         rayMat.outputNode = Fn(() =>
         {
             const baseUv = uv()
-            const vFade = smoothstep(float(0.0), float(0.25), baseUv.y)
-                .mul(smoothstep(float(1.0), float(0.55), baseUv.y))
+            const vFade = smoothstep(float(0.0), float(GODRAY_FADE_IN), baseUv.y)
+                .mul(smoothstep(float(1.0), float(GODRAY_FADE_OUT), baseUv.y))
+            // Esmaece a silhueta do cilindro (normal de lado para a camera): sem borda dura nas laterais do feixe
+            const edgeFade = smoothstep(float(0.0), float(GODRAY_EDGE_SOFTNESS), normalView.z.abs())
             // Feixes finos que cintilam com as ondas (dois ritmos defasados), bem sutis
             const shimmer = sin(baseUv.x.mul(Math.PI * 14).add(this.timeUniform.mul(0.45)))
                 .mul(sin(baseUv.x.mul(Math.PI * 5.0).sub(this.timeUniform.mul(0.3))))
                 .mul(0.5).add(0.5)
-            const intensity = shimmer.pow(1.6).mul(vFade).mul(0.13)
+            const intensity = shimmer.pow(1.6).mul(vFade).mul(edgeFade).mul(GODRAY_INTENSITY)
             return vec4(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, color('#c8f7ff').mul(1.4)), intensity)
         })()
 
