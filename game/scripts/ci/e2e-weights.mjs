@@ -36,7 +36,7 @@ if(process.argv[1] === fileURLToPath(import.meta.url))
     }
 
     const target = join(dirname(fileURLToPath(import.meta.url)), '../../e2e/shard-weights.json')
-    // Testes que não rodaram nestes relatórios (o smoke não roda o runtime.spec.js) mantêm o peso anterior
+    // Testes que não rodaram nestes relatórios (uma execução parcial) mantêm o peso anterior
     const weights = { ...JSON.parse(readFileSync(target, 'utf8')), ...toWeights(files.map((file) => JSON.parse(readFileSync(file, 'utf8')))) }
     writeFileSync(target, JSON.stringify(weights, null, 4) + '\n')
     console.log(`${Object.keys(weights).length} pesos gravados de ${files.length} relatório(s)`)

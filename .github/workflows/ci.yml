@@ -87,13 +87,15 @@ jobs:
           path: game/dist/
 
       - name: Cache do Playwright
+        id: pw
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('game/package-lock.json') }}
 
-      # Com o navegador em cache o download é pulado, mas as bibliotecas de sistema ainda são conferidas
+      # Com o cache acertado o navegador já está lá e a imagem do runner traz as bibliotecas: sem apt-get
       - name: Instalar Chromium
+        if: steps.pw.outputs.cache-hit != 'true'
         timeout-minutes: 8
         run: npx playwright install --with-deps chromium
 

@@ -18,7 +18,7 @@ const EXPECTED_PALETTE = {
 
 for(const colorScheme of [ 'light', 'dark' ])
 {
-    test(`texto.html: tema ${colorScheme} real, contraste WCAG 2.2 AA, alternancia de tema e idioma EN`, async ({ page }) =>
+    test(`texto.html: tema ${colorScheme} real, contraste WCAG 2.2 AA, alternancia de tema e idioma EN`, { tag: '@smoke' }, async ({ page }) =>
     {
         const problems = monitor(page)
         await page.emulateMedia({ colorScheme })
@@ -63,7 +63,7 @@ for(const colorScheme of [ 'light', 'dark' ])
     })
 }
 
-test('texto.html sem JavaScript: conteudo pre-renderizado completo e acessivel', async ({ browser }) =>
+test('texto.html sem JavaScript: conteudo pre-renderizado completo e acessivel', { tag: '@smoke' }, async ({ browser }) =>
 {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()

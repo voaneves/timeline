@@ -58,7 +58,7 @@ O GitHub Pages publica pelo GitHub Actions (Settings → Pages → Source: **Git
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `ci.yml` | PR, manual e chamado pelo deploy | `npm ci --ignore-scripts`, `npm audit` das dependências de produção, `npm test`, `verify:glb --strict`, `build`, `audit:dist`, `check:budget`; depois Playwright (jogo e versão em texto, em 6 fatias) e Lighthouse da versão em texto |
-| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado (repete uma vez se o GitHub falhar) → `scripts/ci/smoke.mjs` e Playwright contra o site no ar, em 4 fatias (sem os cenários de runtime); falha abre uma issue |
+| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado (repete uma vez se o GitHub falhar) → `scripts/ci/smoke.mjs` e os testes `@smoke` contra o site no ar; falha abre uma issue. Push só de documentação não republica, e um push novo cancela a execução anterior |
 | `codeql.yml` | push, PR e semanal | análise de segurança (`.github/codeql-config.yml` ignora os decodificadores de terceiros) |
 | `auditoria.yml` | semanal | vulnerabilidades e produção respondendo |
 | `pr-title.yml` | PR | título em Conventional Commits |
@@ -82,7 +82,7 @@ npm run test:e2e       # Playwright contra o dist servido em /timeline/
 
 `test:e2e` usa o Chromium headless com SwiftShader (WebGL 2 por software), instalado com `npx playwright install chromium`. Ele carrega o jogo, clica no convite, dirige, abre o mapa e exige zero exceções e zero respostas com erro. Mede funcionamento, não aparência nem desempenho: isso continua no Chrome com GPU, descrito acima. Com `BASE_URL`, os mesmos testes rodam contra o site publicado, menos `e2e/runtime.spec.js` (viewports extremos, resize, aba oculta, perda de contexto e `#debug`): esses cenários pertencem ao build e pesariam demais no smoke em produção. `RUNTIME=1` os inclui numa execução manual.
 
-No CI os testes rodam em fatias paralelas, equilibradas pela duração de cada teste e não pela contagem: `scripts/ci/e2e-shard.mjs` lê a lista do Playwright e os pesos de `e2e/shard-weights.json` e entrega cada `arquivo:linha` a uma fatia; teste sem peso recebe a mediana. O número de fatias é a `matrix` de `ci.yml` e de `deploy.yml`. Para recalibrar os pesos quando entrarem testes ou as durações mudarem:
+No CI os testes rodam em fatias paralelas, equilibradas pela duração de cada teste e não pela contagem: `scripts/ci/e2e-shard.mjs` lê a lista do Playwright e os pesos de `e2e/shard-weights.json` e entrega cada `arquivo:linha` a uma fatia; teste sem peso recebe a mediana. O número de fatias é a `matrix` de `ci.yml`. Para recalibrar os pesos quando entrarem testes ou as durações mudarem:
 
 ```powershell
 gh run download <id-da-execução> -D $env:TEMP\run1 -p 'playwright-report-*'

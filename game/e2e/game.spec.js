@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { monitor } from './lib/monitor.js'
 
-test('carrega, comeca, dirige e abre o mapa', async ({ page }) =>
+test('carrega, comeca, dirige e abre o mapa', { tag: '@smoke' }, async ({ page }) =>
 {
     const problems = monitor(page)
     // A abertura da primeira visita tem teste próprio (abaixo)

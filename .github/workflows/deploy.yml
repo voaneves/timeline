@@ -3,13 +3,16 @@ name: Deploy (GitHub Pages)
 on:
   push:
     branches: [main]
+    # Só documentação não muda o dist: não republica
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # A execução mais nova contém a anterior: cancela em vez de esperar na fila
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -57,14 +60,10 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   smoke:
-    name: Smoke em produção (fatia ${{ matrix.shard }}/${{ strategy.job-total }})
+    name: Smoke em produção
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 15
     permissions:
       contents: read
     defaults:
@@ -95,15 +94,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('game/package-lock.json') }}
 
       - run: npx playwright install --with-deps chromium
-      - name: Testes da fatia
-        run: |
-          tests=$(node scripts/ci/e2e-shard.mjs ${{ matrix.shard }} ${{ strategy.job-total }})
-          npx playwright test $tests
+      # O CI já testou este mesmo dist por inteiro: aqui só se confere a publicação
+      - run: npm run test:e2e -- --grep @smoke
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-producao-${{ matrix.shard }}
+          name: playwright-report-producao
           path: |
             game/playwright-report/
             game/test-results/
