@@ -174,7 +174,7 @@ export class PassionParkArea extends Area
 
     restoreAgroPrompt()
     {
-        if(this.game.interactivePoints.temporaryHidden) return
+        if(this.game.interactivePoints.temporaryHidden || this.game.worldManager?.isUnderwater) return
         this.agro?.prompt?.show()
     }
 
@@ -526,7 +526,7 @@ export class PassionParkArea extends Area
                 if(this.active.countdown <= 0)
                 {
                     this.active.phase = 'playing'
-                    this.restoreAgroPrompt()
+                    if(this.active.id === 'agro') this.restoreAgroPrompt()
                     this.hud.showCountdown(this.game.i18n.t('park.arcade.go'), true)
                     this.hud.playCountdownBeep(true)
                     setTimeout(() => this.hud.showCountdown(null), 650)
