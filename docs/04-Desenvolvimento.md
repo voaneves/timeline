@@ -58,7 +58,7 @@ O GitHub Pages publica pelo GitHub Actions (Settings → Pages → Source: **Git
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `ci.yml` | PR, manual e chamado pelo deploy | `npm ci --ignore-scripts`, `npm audit` das dependências de produção, `npm test`, `verify:glb --strict`, `build`, `audit:dist`, `check:budget`; depois Playwright (jogo e versão em texto) e Lighthouse da versão em texto |
-| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado (repete uma vez se o GitHub falhar) → `scripts/ci/smoke.mjs` e Playwright contra o site no ar; falha abre uma issue |
+| `deploy.yml` | push na `main` | CI → publica o mesmo `dist` testado (repete uma vez se o GitHub falhar) → `scripts/ci/smoke.mjs` e Playwright contra o site no ar (sem os cenários de runtime); falha abre uma issue |
 | `codeql.yml` | push, PR e semanal | análise de segurança (`.github/codeql-config.yml` ignora os decodificadores de terceiros) |
 | `auditoria.yml` | semanal | vulnerabilidades e produção respondendo |
 | `pr-title.yml` | PR | título em Conventional Commits |
@@ -80,6 +80,6 @@ npm run check:budget   # tamanhos do dist (depois do build)
 npm run test:e2e       # Playwright contra o dist servido em /timeline/
 ```
 
-`test:e2e` usa o Chromium headless com SwiftShader (WebGL 2 por software), instalado com `npx playwright install chromium`. Ele carrega o jogo, clica no convite, dirige, abre o mapa e exige zero exceções e zero respostas com erro. Mede funcionamento, não aparência nem desempenho: isso continua no Chrome com GPU, descrito acima. Com `BASE_URL`, os mesmos testes rodam contra o site publicado.
+`test:e2e` usa o Chromium headless com SwiftShader (WebGL 2 por software), instalado com `npx playwright install chromium`. Ele carrega o jogo, clica no convite, dirige, abre o mapa e exige zero exceções e zero respostas com erro. Mede funcionamento, não aparência nem desempenho: isso continua no Chrome com GPU, descrito acima. Com `BASE_URL`, os mesmos testes rodam contra o site publicado, menos `e2e/runtime.spec.js` (viewports extremos, resize, aba oculta, perda de contexto e `#debug`): esses cenários pertencem ao build e pesariam demais no smoke em produção. `RUNTIME=1` os inclui numa execução manual.
 
 Commits: Conventional Commits em inglês, sem gitmoji.

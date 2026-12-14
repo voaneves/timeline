@@ -211,7 +211,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) junto às entregas. ✅ **Sin
 
 ### 8.2 Cenários de runtime da auditoria de 2026-12-10
 
-✅ **Coberto em 2026-12-14** por `e2e/game.spec.js`, `e2e/flows.spec.js` e `e2e/runtime.spec.js` (rodam contra o build: `dist/` servido por `scripts/ci/serve-dist.mjs`, com a meta CSP de P2-1 ativa). Nos testes que dirigem, o carro parte de quase parado e o velocímetro tem de subir, o que reprova um loop de render congelado:
+✅ **Coberto em 2026-12-14** por `e2e/game.spec.js`, `e2e/flows.spec.js` e `e2e/runtime.spec.js` (rodam contra o build: `dist/` servido por `scripts/ci/serve-dist.mjs`, com a meta CSP de P2-1 ativa; o smoke em produção pula `runtime.spec.js`, que só entra com `RUNTIME=1`). Nos testes que dirigem, o carro parte de quase parado (se não parar, o caso fica anotado no relatório) e o velocímetro tem de subir, o que reprova um loop de render congelado:
 
 - ✅ Mobile portrait `390×844` dentro do jogo (toque, HUD, Mapa e Menu): `game.spec.js` (G6).
 - ✅ Landscape mobile `844×390` (HUD na viewport, sem sobreposição grave nem overflow) e ultrawide `2560×1080`: `runtime.spec.js`.

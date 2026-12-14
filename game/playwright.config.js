@@ -5,8 +5,9 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173/timeline/'
 
 export default defineConfig({
     testDir: 'e2e',
-    // Cenarios de runtime (secao 8.2) sao do build: no smoke em producao so pesariam no tempo do job
-    testIgnore: process.env.BASE_URL ? [ 'runtime.spec.js' ] : [],
+    // Cenarios de runtime (secao 8.2) sao do build: com BASE_URL (smoke em producao) ficam de fora,
+    // porque so pesariam no tempo do job. RUNTIME=1 os inclui numa execucao manual contra um site.
+    testIgnore: process.env.BASE_URL && process.env.RUNTIME !== '1' ? [ 'runtime.spec.js' ] : [],
     timeout: 240_000,
     expect: { timeout: 120_000 },
     workers: 1,

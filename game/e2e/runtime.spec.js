@@ -14,16 +14,18 @@ const boot = async (page, { tap = false, hash = '' } = {}) =>
 }
 
 // Prova que fisica, entradas e loop de render estao vivos: segurar W (ou S, se estiver contra uma
-// barreira) tem de mudar o velocimetro em 3+ km/h. Um valor congelado (loop parado) nao passa,
-// ao contrario de so conferir que nao e zero. Espera o carro quase parar, mas sem exigir: em
-// runner lento ele pode seguir rolando, e a mudanca com a tecla continua valendo.
+// barreira) tem de subir o velocimetro em 3+ km/h. Um valor congelado (loop parado) nao passa, e a
+// desaceleracao natural nao sobe a velocidade, entao so a tecla faz passar. Espera o carro quase
+// parar, mas sem exigir: em runner lento ele pode seguir rolando (W acelera se rola para frente,
+// S se rola de re), e o caso fica anotado no relatorio.
 // O Ticker limita cada quadro a 1/30 s de jogo: em viewport enorme no SwiftShader (poucos fps)
 // o tempo de jogo anda devagar, entao `hold` (ms reais por tecla) precisa crescer.
 const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
 {
     const speed = page.locator('.js-speedo-val')
     const read = async () => Number(await speed.textContent()) || 0
-    await expect.poll(read, { timeout: 20_000 }).toBeLessThanOrEqual(5).catch(() => {})
+    await expect.poll(read, { timeout: 20_000 }).toBeLessThanOrEqual(5).catch(async () =>
+        test.info().annotations.push({ type: 'drive', description: `carro nao parou: ${await read()} km/h` }))
     await expect(async () =>
     {
         const baseline = await read()
@@ -31,7 +33,7 @@ const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
         for(const key of [ 'KeyW', 'KeyS' ])
         {
             await page.keyboard.down(key)
-            try { await expect.poll(async () => Math.abs(await read() - baseline), { timeout: hold }).toBeGreaterThanOrEqual(3); moved = true }
+            try { await expect.poll(read, { timeout: hold }).toBeGreaterThanOrEqual(baseline + 3); moved = true }
             catch { /* tenta a outra direcao */ }
             finally { await page.keyboard.up(key) }
             if(moved) break
