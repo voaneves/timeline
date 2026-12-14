@@ -746,6 +746,16 @@
          * Home Pilot Dossier + AAA Mission Cards
          */
         .home-content
+            // V-19: tira 6px do respiro inferior para o Home não gerar micro-scroll (overflow de 1-2px)
+            .content-inner
+                padding-bottom 30px
+
+                @media only screen and (max-width 870px)
+                    padding-bottom 22px
+
+                @media only screen and (max-width 520px)
+                    padding-bottom 16px
+
             .home-eyebrow
                 display inline-flex
                 align-items center

@@ -5,6 +5,7 @@ import { clamp } from 'three/src/math/MathUtils.js'
 import { Area } from './Area.js'
 import timelineChapters from '../../../data/timeline.js'
 import { storageGetJson, storageSet } from '../../utilities/storage.js'
+import { sanitizeVisitedChapters } from '../../utilities/chapters.js'
 
 const TIMELINE_CHAPTERS_KEY = 'vn_timeline_chapters_v1'
 
@@ -38,11 +39,7 @@ export class CareerArea extends Area
     setEditorialCard()
     {
         const saved = storageGetJson(TIMELINE_CHAPTERS_KEY, [])
-        const visited = new Set(
-            Array.isArray(saved)
-                ? saved.filter(n => Number.isInteger(n) && n >= 0 && n < timelineChapters.length)
-                : []
-        )
+        const visited = sanitizeVisitedChapters(saved, timelineChapters.length)
 
         const element = document.querySelector('.js-timeline-card')
 

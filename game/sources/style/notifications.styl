@@ -6,7 +6,12 @@
         --max-width @css{ min(350px, calc(100% - 88px)) }
 
     position absolute
-    top 82px
+    // V-13: bússola (.aaa-compass) = top 12 + frame 32 + meta ~4+24 = ~72px; toasts ~16px abaixo da base
+    top 88px
+
+    // Bússola oculta (≤860px): topo menor
+    @media only screen and (max-width 860px)
+        top 64px
     z-index 20
     left calc(50% - var(--max-width) / 2)
     right 0

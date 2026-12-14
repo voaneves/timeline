@@ -173,6 +173,12 @@ export class PassionParkArea extends Area
         else if(id === 'gym') this.startGymGame()
     }
 
+    restoreAgroPrompt()
+    {
+        if(this.game.interactivePoints.temporaryHidden) return
+        this.agro?.prompt?.show()
+    }
+
     stopActiveGame(restoreSky = true)
     {
         if(!this.active) return
@@ -184,6 +190,7 @@ export class PassionParkArea extends Area
         if(id === 'agro' && this.agro)
         {
             for(const p of this.agro.pods) p.mesh.visible = false
+            this.restoreAgroPrompt()
         }
         else if(id === 'tech' && this.tech)
         {
@@ -620,7 +627,7 @@ export class PassionParkArea extends Area
 
         this.agro = { rotor, zonePos, zoneRing, bales, crops, pods, delivered: 0 }
 
-        this.game.interactivePoints.create(
+        this.agro.prompt = this.game.interactivePoints.create(
             new THREE.Vector3(cx - 3.4, 1.5, cz - 0.4),
             () => this.game.i18n.t('prompt.park.agroReset'),
             InteractivePoints.ALIGN_RIGHT,
@@ -668,6 +675,8 @@ export class PassionParkArea extends Area
             baleCount: 0,
             hint: t('park.agro.hint')
         })
+        // V-17: o prompt "Colheita Turbo" some durante a contagem regressiva
+        this.agro.prompt?.hide()
     }
 
     // ========================================================================
@@ -1755,6 +1764,7 @@ export class PassionParkArea extends Area
                 if(this.active.countdown <= 0)
                 {
                     this.active.phase = 'playing'
+                    this.restoreAgroPrompt()
                     this.hud.showCountdown(this.game.i18n.t('park.arcade.go'), true)
                     this.hud.playCountdownBeep(true)
                     setTimeout(() => this.hud.showCountdown(null), 650)

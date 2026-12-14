@@ -37,6 +37,12 @@
                 background rgba(16, 48, 82, 0.78)
                 border-color rgba(104, 225, 253, 0.48)
 
+            // V-19: a linha com tooltip aberto fica acima das linhas vizinhas (o tooltip não some atrás delas)
+            &:hover,
+            &:focus-within
+                position relative
+                z-index 5
+
         td:first-child
             font-size 0.88rem
             font-weight 800

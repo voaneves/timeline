@@ -340,6 +340,7 @@ export const pt = {
     'hud.audioTip': 'Alternar som (L)',
     'hud.zone.island': 'Ilha Costeira',
     'hud.zone.mapCta': 'Mapa · M',
+    'hud.trophies.tip': 'Troféus do Parque das Paixões: um losango por troféu (5)',
     'hud.sonar': 'Sonar · F',
 
     // AAA HUD 2026
@@ -763,7 +764,7 @@ export const en = {
     'prompt.park.agroReset': 'Turbo Harvest (35s)',
     'prompt.park.techReboot': 'Cluster Overclock',
     'prompt.park.bizReset': 'Bull Market Rush (35s)',
-    'prompt.park.musicChallenge': 'Lights Show (Music)',
+    'prompt.park.musicChallenge': 'Light Show (Music)',
     'prompt.park.gymLift': '220 kg PR Challenge',
     'park.arcade.go': 'GO!',
     'park.arcade.exit': 'Exit',
@@ -807,7 +808,7 @@ export const en = {
     'park.business.goalMet': '$1B target reached!',
     'park.business.goalTarget': 'Gold target: $1000M',
     'park.business.won': 'Bull Market conquered! Trophy added to cargo bed!',
-    'park.music.title': 'Lights Show',
+    'park.music.title': 'Light Show',
     'park.music.hint': 'Watch the stage lights and repeat on the floor pads!',
     'park.music.yourTurn': '🎵 YOUR TURN! REPEAT ON PADS!',
     'park.music.watchHint': 'Memorize the melody ({step}/{total})...',
@@ -819,7 +820,7 @@ export const en = {
     'park.music.timeoutSummary': 'Time up on Round {round}/3',
     'park.music.endSummary': 'Ended on Round {round}/3',
     'park.music.guide': 'Watch the light sequence and repeat it on the floor pads!',
-    'park.music.won': 'Lights Show complete! Guitar packed in cargo bed!',
+    'park.music.won': 'Light Show complete! Guitar packed in cargo bed!',
     'park.gym.title': '220 kg PR Challenge',
     'park.gym.hint': 'Hit the green or gold zone with [E], [Space] or by clicking the bar!',
     'park.gym.gaugeCaption': 'Set {set}/3 · {kg} kg — Press [E] or [Space]!',
@@ -849,6 +850,7 @@ export const en = {
     'hud.audioTip': 'Toggle audio (L)',
     'hud.zone.island': 'Coastal Island',
     'hud.zone.mapCta': 'Map · M',
+    'hud.trophies.tip': 'Passion Park trophies: one diamond per trophy (5)',
     'hud.sonar': 'Sonar · F',
 
     // AAA HUD 2026
@@ -868,7 +870,7 @@ export const en = {
     'map.legend.capsule': 'Capsule',
     'map.legend.beacon': 'Surface',
     'controls.key.arrows': 'ARROWS',
-    'controls.key.ctrlLeft': 'CTRL LEFT',
+    'controls.key.ctrlLeft': 'LEFT CTRL',
     'controls.key.space': 'SPACE',
     'controls.key.numKeys': 'NUM KEYS',
     'controls.key.leftDrag': 'LEFT CLICK (DRAG)',

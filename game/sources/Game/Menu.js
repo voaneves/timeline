@@ -4,6 +4,8 @@ import { Game } from './Game.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
 import { storageGetJson } from './utilities/storage.js'
+import { sanitizeVisitedChapters } from './utilities/chapters.js'
+import timelineChapters from '../data/timeline.js'
 import { restoreOpenerFocus, syncGameBackgroundInert, trapTabNavigation } from './utilities/overlayA11y.js'
 
 export class Menu
@@ -401,7 +403,7 @@ export class Menu
         if(tel.careerSub)
         {
             const tlSaved = storageGetJson('vn_timeline_chapters_v1', [])
-            const tlCount = Array.isArray(tlSaved) ? tlSaved.length : 0
+            const tlCount = sanitizeVisitedChapters(tlSaved, timelineChapters.length).size
             tel.careerSub.textContent = tlCount > 0
                 ? this.game.i18n.t('menu.home.cta.careerSubProgress', { count: tlCount })
                 : this.game.i18n.t('menu.home.cta.careerSub')

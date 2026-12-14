@@ -48,6 +48,9 @@ export class I18n
         for(const element of root.querySelectorAll('[data-i18n-placeholder]'))
             element.setAttribute('placeholder', this.t(element.dataset.i18nPlaceholder))
 
+        for(const element of root.querySelectorAll('[data-i18n-title]'))
+            element.setAttribute('title', this.t(element.dataset.i18nTitle))
+
         for(const element of root.querySelectorAll('[data-i18n-aria]'))
             element.setAttribute('aria-label', this.t(element.dataset.i18nAria))
     }
