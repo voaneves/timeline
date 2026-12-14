@@ -16,7 +16,9 @@ const boot = async (page, { tap = false, hash = '' } = {}) =>
 // Prova que fisica, entradas e loop de render estao vivos: com o carro quase parado, acelerar
 // (para frente ou, se estiver contra uma barreira, de re) tem de subir o velocimetro. Um valor
 // congelado (loop parado) nao passa, ao contrario de so conferir que nao e zero.
-const drive = async (page) =>
+// O Ticker limita cada quadro a 1/30 s de jogo: em viewport enorme no SwiftShader (poucos fps)
+// o tempo de jogo anda devagar, entao `hold` (ms reais por tecla) precisa crescer.
+const drive = async (page, { hold = 8_000, timeout = 60_000 } = {}) =>
 {
     const speed = page.locator('.js-speedo-val')
     const read = async () => Number(await speed.textContent()) || 0
@@ -28,13 +30,13 @@ const drive = async (page) =>
         for(const key of [ 'KeyW', 'KeyS' ])
         {
             await page.keyboard.down(key)
-            try { await expect.poll(read, { timeout: 8_000 }).toBeGreaterThanOrEqual(baseline + 3); moved = true }
+            try { await expect.poll(read, { timeout: hold }).toBeGreaterThanOrEqual(baseline + 3); moved = true }
             catch { /* tenta a outra direcao */ }
             finally { await page.keyboard.up(key) }
             if(moved) break
         }
         expect(moved).toBe(true)
-    }).toPass({ timeout: 60_000 })
+    }).toPass({ timeout })
 }
 
 const canvasBox = (page) => page.evaluate(() =>
@@ -104,7 +106,7 @@ test('ultrawide 2560x1080: carrega e o canvas ocupa a viewport', async ({ browse
     try
     {
         await boot(page)
-        await drive(page)
+        await drive(page, { hold: 30_000, timeout: 120_000 })
         const box = await canvasBox(page)
         expect(Math.abs(box.width - 2560)).toBeLessThanOrEqual(2)
         expect(Math.abs(box.height - 1080)).toBeLessThanOrEqual(2)
