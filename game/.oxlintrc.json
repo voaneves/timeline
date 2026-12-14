@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "rules": {
+    "no-unused-vars": "off",
+    "no-self-assign": "off",
+    "no-unused-expressions": "off",
+    "no-irregular-whitespace": "off",
+    "no-undef": "error"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "vendor/**",
+    "node_modules/**",
+    "static/**"
+  ]
+}

@@ -99,23 +99,23 @@ export class SocialArea extends Area
         setTimeout(pop, 2000)
         
         // Interactive points
-        game.interactivePoints.temporaryHide()
+        this.game.interactivePoints.temporaryHide()
 
         // Input => start
-        this.game.inputs.addActions([
+        this.this.game.inputs.addActions([
             { name: 'startFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.k' ] },
             { name: 'winFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.j' ] },
         ])
-        this.game.inputs.events.on('startFWA', (action) =>
+        this.this.game.inputs.events.on('startFWA', (action) =>
         {
             if(action.active)
             {
                 // View
-                game.view.zoom.baseRatio = 0.55
-                game.view.zoom.ratio = 0.55
-                game.view.zoom.smoothedRatio = 0.55
-                game.view.focusPoint.position.set(25, 0, -19.2)
-                game.view.focusPoint.isTracking = false
+                this.game.view.zoom.baseRatio = 0.55
+                this.game.view.zoom.ratio = 0.55
+                this.game.view.zoom.smoothedRatio = 0.55
+                this.game.view.focusPoint.position.set(25, 0, -19.2)
+                this.game.view.focusPoint.isTracking = false
                 window.setTimeout(() =>
                 {
                     this.game.view.setMode(View.MODE_FREE)

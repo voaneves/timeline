@@ -162,6 +162,7 @@ export class Area
                         object3D.visible = true
 
                     if(typeof helper !== 'undefined')
+                        // oxlint-disable-next-line no-undef
                         helper.material.color.set('#44ff88').multiplyScalar(2)
 
                     this.frustum.isIn = true
@@ -176,6 +177,7 @@ export class Area
                         object3D.visible = false
 
                     if(typeof helper !== 'undefined')
+                        // oxlint-disable-next-line no-undef
                         helper.material.color.set('#ff4488').multiplyScalar(2)
 
                     this.frustum.isIn = false

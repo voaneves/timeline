@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "checkJs": false,
+    "allowJs": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["sources", "scripts", "tests", "e2e", "vite.config.js"],
+  "exclude": ["node_modules", "dist", "vendor", "static"]
+}
