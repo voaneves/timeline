@@ -1,0 +1,151 @@
+// Fluxos de uso real: mergulho e volta, spam de teclas, idioma, teclado puro e movimento reduzido
+import { expect, test } from '@playwright/test'
+import { monitor } from './lib/monitor.js'
+
+const enter = async (page) =>
+{
+    await page.addInitScript(() => localStorage.setItem('ignition', '1'))
+    await page.goto('./')
+    await page.locator('.js-loading-start').click()
+    await expect(page.locator('.js-loading')).toHaveCount(0)
+}
+
+test('fluxo: mergulho pelo mapa e volta pelo pin da superficie, sem erros', async ({ page }) =>
+{
+    // Sem GPU o cenario subaquatico roda a segundos por quadro: menos pixels e mais prazo
+    test.setTimeout(420_000)
+    await page.setViewportSize({ width: 640, height: 360 })
+    const problems = monitor(page)
+    await enter(page)
+
+    const html = page.locator('html')
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    await page.locator('.js-map-container .location.is-underwater-pin:visible').first().click()
+    await expect(mapModal).toBeHidden()
+    await expect(html).toHaveClass(/is-underwater/)
+
+    // Volta pelo mapa (pin da superficie), esperando o fim da transicao
+    await expect(async () =>
+    {
+        if(!await mapModal.isVisible())
+            await page.keyboard.press('KeyM')
+        await expect(mapModal).toBeVisible({ timeout: 5_000 })
+        await page.locator('.js-map-container .location.is-surface-pin:visible').first().click({ timeout: 5_000 })
+        await expect(html).not.toHaveClass(/is-underwater/, { timeout: 8_000 })
+    }).toPass()
+
+    await expect(mapModal).toBeHidden()
+    expect(problems).toEqual([])
+})
+
+test('fluxo: spam de M e Esc nao deixa overlay preso nem inert inconsistente', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await enter(page)
+
+    for(let i = 0; i < 20; i++)
+    {
+        await page.keyboard.press(i % 2 === 0 ? 'KeyM' : 'Escape')
+        await page.waitForTimeout(30)
+    }
+
+    // Overlays visiveis nao podem estar inert; os ocultos precisam estar
+    const consistent = () => page.evaluate(() =>
+    {
+        return [ ...document.querySelectorAll('.js-modal, .js-menu') ].every((el) =>
+        {
+            const visible = getComputedStyle(el).visibility !== 'hidden' && el.getClientRects().length > 0
+            return !(visible && el.inert)
+        })
+    })
+
+    // Fecha o que sobrou (Esc fecha o aberto; sem nada aberto, abre o menu e o proximo fecha)
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    const menu = page.locator('.js-menu')
+    await expect(async () =>
+    {
+        if(await mapModal.isVisible() || await menu.isVisible())
+            await page.keyboard.press('Escape')
+        await expect(mapModal).toBeHidden({ timeout: 3_000 })
+        await expect(menu).toBeHidden({ timeout: 3_000 })
+    }).toPass()
+    expect(await consistent()).toBe(true)
+
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    expect(await mapModal.evaluate((el) => el.inert)).toBe(false)
+    await page.keyboard.press('Escape')
+    await expect(mapModal).toBeHidden()
+    expect(await mapModal.evaluate((el) => el.inert)).toBe(true)
+    expect(problems).toEqual([])
+})
+
+test('fluxo: troca de idioma muda textos e html lang, e volta', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await enter(page)
+
+    const html = page.locator('html')
+    const mapTrigger = page.locator('.js-map-trigger')
+    await expect(html).toHaveAttribute('lang', 'pt-BR')
+    await expect(mapTrigger).toHaveAttribute('aria-label', 'Mapa (M)')
+
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.js-menu')).toBeVisible()
+    await page.locator('.js-navigation-item[data-name="options"]').click()
+    await page.locator('.js-language-toggle').click()
+    await expect(html).toHaveAttribute('lang', 'en')
+    await expect(mapTrigger).toHaveAttribute('aria-label', 'Map (M)')
+
+    await page.locator('.js-language-toggle').click()
+    await expect(html).toHaveAttribute('lang', 'pt-BR')
+    await expect(mapTrigger).toHaveAttribute('aria-label', 'Mapa (M)')
+
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.js-menu')).toBeHidden()
+    expect(problems).toEqual([])
+})
+
+test('fluxo: so teclado, Enter abre o mapa a partir do gatilho e Esc devolve o foco', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await enter(page)
+
+    const trigger = page.locator('.js-map-trigger')
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+
+    // Tab ate o gatilho (so Tab real marca :focus-visible, que habilita devolver o foco)
+    await expect(async () =>
+    {
+        await page.keyboard.press('Tab')
+        await expect(trigger).toBeFocused({ timeout: 1_000 })
+    }).toPass({ timeout: 30_000 })
+
+    await page.keyboard.press('Enter')
+    await expect(mapModal).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(mapModal).toBeHidden()
+    await expect(trigger).toBeFocused()
+    expect(problems).toEqual([])
+})
+
+test('fluxo: movimento reduzido carrega sem erros', async ({ page }) =>
+{
+    const problems = monitor(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await enter(page)
+
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+    await expect(page.locator('html')).toHaveClass(/is-started/)
+
+    // O jogo continua jogavel: mapa abre e fecha
+    const mapModal = page.locator('.js-modal[data-name="map"]')
+    await page.keyboard.press('KeyM')
+    await expect(mapModal).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(mapModal).toBeHidden()
+    await page.waitForTimeout(2000)
+    expect(problems).toEqual([])
+})
