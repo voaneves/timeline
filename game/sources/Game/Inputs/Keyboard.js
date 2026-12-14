@@ -20,8 +20,9 @@ export default class Keyboard
         // Key down event
         addEventListener('keydown', (_event) =>
         {
-            // Ignore browser modifier chords (Ctrl+R, Ctrl+L, Cmd+..., Alt+...) while preserving ControlLeft brake
-            if((_event.ctrlKey || _event.metaKey || _event.altKey) && _event.code !== 'ControlLeft' && _event.code !== 'ControlRight')
+            // Ignore browser modifier chords (Ctrl+R, Ctrl+W, Cmd+..., Alt+...). No game action may use a modifier:
+            // Ctrl+W closes the tab and pages cannot prevent it
+            if(_event.ctrlKey || _event.metaKey || _event.altKey)
                 return
 
             // On input, but not Escape key
