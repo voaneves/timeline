@@ -20,7 +20,8 @@ export default defineConfig({
         viewport: { width: 1280, height: 720 },
         locale: 'pt-BR',
         trace: 'retain-on-failure',
-        screenshot: 'only-on-failure',
+        // 'only-on-failure' tira uma captura ao fim de TODO teste (e a descarta se passou), o que segura o fechamento do contexto por 3-5 s com o render ocupado; o trace ja guarda o diagnostico
+        screenshot: 'off',
         // Runner sem GPU: WebGL 2 por software (SwiftShader)
         launchOptions: { args: [ '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio' ] },
     },

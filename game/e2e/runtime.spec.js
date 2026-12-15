@@ -2,6 +2,9 @@
 import { expect, test } from '@playwright/test'
 import { monitor } from './lib/monitor.js'
 
+// Menos pixels por quadro: o render por software (SwiftShader) e o gargalo do CI; as checagens usam pixels CSS
+test.use({ deviceScaleFactor: 0.5 })
+
 const boot = async (page, { tap = false, hash = '' } = {}) =>
 {
     await page.addInitScript(() => localStorage.setItem('ignition', '1'))

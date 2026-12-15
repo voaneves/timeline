@@ -2,6 +2,9 @@
 import { expect, test } from '@playwright/test'
 import { monitor } from './lib/monitor.js'
 
+// Menos pixels por quadro: o render por software (SwiftShader) e o gargalo do CI; as checagens usam pixels CSS
+test.use({ deviceScaleFactor: 0.5 })
+
 test('carrega, comeca, dirige e abre o mapa', { tag: '@smoke' }, async ({ page }) =>
 {
     const problems = monitor(page)
