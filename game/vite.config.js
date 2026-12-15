@@ -218,10 +218,20 @@ const prerenderTextoPlugin = () => ({
         const distDir = resolve(gameDir, 'dist')
         const htmlPath = join(distDir, 'texto.html')
         const assetsDir = join(distDir, 'assets')
-        if(!existsSync(htmlPath) || !existsSync(assetsDir))
-            return
+        // Le direto em vez de checar antes: sem janela entre a checagem e o uso
+        let assetFiles, source
+        try
+        {
+            assetFiles = readdirSync(assetsDir)
+            source = readFileSync(htmlPath, 'utf8')
+        }
+        catch(error)
+        {
+            if(error.code === 'ENOENT')
+                return
+            throw error
+        }
 
-        const assetFiles = readdirSync(assetsDir)
         const targets = [ /^schibsted-grotesk-(?!italic-).*\.woff2$/, /^fraunces-italic-display-.*\.woff2$/ ]
         const preloads = []
         for(const rx of targets)
@@ -230,7 +240,7 @@ const prerenderTextoPlugin = () => ({
             if(hit)
                 preloads.push(`<link rel="preload" as="font" type="font/woff2" href="./assets/${hit}" crossorigin>`)
         }
-        const html = readFileSync(htmlPath, 'utf8')
+        const html = source
             .replace('<!--PRERENDER_TEXTO_PRELOADS-->', preloads.join('\n    '))
             .replace('<!--PRERENDER_TEXTO_BODY-->', renderTextoBody('pt-BR'))
         writeFileSync(htmlPath, html, 'utf8')
