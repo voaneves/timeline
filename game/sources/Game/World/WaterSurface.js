@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { color, float, Fn, hash, max, positionWorld, screenUV, select, texture, uniform, vec3, vec4, viewportSharedTexture } from 'three/tsl'
 import { lerp, remapClamp } from '../utilities/maths.js'
 import { hashBlur } from 'three/addons/tsl/display/hashBlur.js'
@@ -9,7 +9,7 @@ export class WaterSurface
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.hasRipples = false
         this.hasIce = false

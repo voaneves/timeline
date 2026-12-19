@@ -1,5 +1,5 @@
 import { Events } from './Events.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { Tabs } from './Tabs.js'
 import { restoreOpenerFocus, syncGameBackgroundInert, trapTabNavigation } from './utilities/overlayA11y.js'
 
@@ -12,7 +12,7 @@ export class Modals
     
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.state = Modals.CLOSED
         this.element = document.querySelector('.js-modals')
         this.current = null

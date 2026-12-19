@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { attribute, color, cross, float, Fn, If, min, modelViewMatrix, positionGeometry, positionWorld, rotateUV, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl'
 import { clamp, remapClamp } from '../utilities/maths.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -8,7 +8,7 @@ export class Snow
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.achievementAchieved = this.game.achievements.groups.get('weatherSnow')?.items[0].achieved
         this.size = this.game.view.optimalArea.radius * 2

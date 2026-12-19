@@ -1,11 +1,11 @@
 import { Events } from './Events.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Quality
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.events = new Events()
 

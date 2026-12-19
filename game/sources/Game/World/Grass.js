@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, cos, float, Fn, max, mix, positionLocal, positionWorld, sin, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { ViewCulling } from '../utilities/ViewCulling.js'
 
@@ -12,7 +12,7 @@ export class Grass
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.spacingUniform = uniform(0)
         this.halfRadiusUniform = uniform(0)

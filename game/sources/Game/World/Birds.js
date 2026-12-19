@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { abs, atan, attribute, cos, float, Fn, positionLocal, sin, time, vec3 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 // Vida ambiente aerea: aves costeiras planando e batendo asas em 1 draw call na GPU
@@ -11,7 +11,7 @@ export class Birds
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
             return

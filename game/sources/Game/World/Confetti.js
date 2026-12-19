@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { cos, Fn, instance, instancedArray, instanceIndex, positionLocal, remapClamp, sin, uniform, uniformArray, vec3 } from 'three/tsl'
 import gsap from 'gsap'
@@ -8,7 +8,7 @@ export class Confetti
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

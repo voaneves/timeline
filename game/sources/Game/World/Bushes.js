@@ -1,12 +1,12 @@
 import { color, uniform } from 'three/tsl'
 import { Foliage } from './Foliage.js'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 
 export class Bushes
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.colorANode = uniform(color('#b4b536'))
         this.colorBNode = uniform(color('#d8cf3b'))

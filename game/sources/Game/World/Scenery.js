@@ -1,5 +1,5 @@
 import { color, float, Fn, PI, positionWorld, texture, uniform, uv, vec3 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { References } from '../References.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -7,7 +7,7 @@ export class Scenery
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.references = new References()
         const model = [...this.game.resources.sceneryModel.scene.children]

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, instancedArray, mix, sin, smoothstep, step, uniform, uv, vec4 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -12,7 +12,7 @@ export class OceanPassage
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.position = new THREE.Vector3(-74.5, 0.05, 58.5)
         this.timeUniform = uniform(0)
 

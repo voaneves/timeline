@@ -1,11 +1,11 @@
 import { color, mix, rangeFogFactor, uniform, vec2, viewportUV } from 'three/tsl'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Fog
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         
         this.colorA = uniform(color('#ff0000'))
         this.colorB = uniform(color('#0000ff'))

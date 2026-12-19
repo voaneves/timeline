@@ -1,12 +1,12 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { cos, float, Fn, fract, fwidth, max, min, mix, positionWorld, sin, smoothstep, vec3, vec4 } from 'three/tsl'
 
 export class Grid
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.setVisual()
     }

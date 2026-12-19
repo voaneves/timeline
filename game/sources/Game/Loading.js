@@ -1,4 +1,4 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 // Tela de carregamento editorial (HTML sobre a arte-chave do jogo): etapa por extenso, percentual,
 // cronômetro, barra fina e dicas rotativas. Ao terminar, entra a tela "pronto" (tutorial básico);
@@ -10,7 +10,7 @@ export class Loading
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.element = document.querySelector('.js-loading')
         if(!this.element)
             return

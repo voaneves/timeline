@@ -1,4 +1,4 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Notifications
 {
@@ -10,7 +10,7 @@ export class Notifications
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.element = this.game.domElement.querySelector('.js-notifications')
         this.items = this.element.querySelector('.js-items')

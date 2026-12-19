@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, mix, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
 import gsap from 'gsap'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 
 export class Bubble
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.visible = false
         this.text = ''

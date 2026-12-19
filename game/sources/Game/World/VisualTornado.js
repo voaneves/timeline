@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { cos, atan, uniform, PI, color, positionLocal, sin, texture, Fn, uv, vec2, vec3, vec4, mix, step, max, smoothstep, remap } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 
 const skewedUv = Fn(([ uv, skew ]) =>
 {
@@ -34,7 +34,7 @@ export class VisualTornado
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

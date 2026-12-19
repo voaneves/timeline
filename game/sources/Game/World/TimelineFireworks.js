@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import gsap from 'gsap'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 
 const BURSTS = 7
 const SPARKS = 90
@@ -15,7 +15,7 @@ export class TimelineFireworks
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.dummy = new THREE.Object3D()
         this.sparks = []
         this.calls = []

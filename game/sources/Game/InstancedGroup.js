@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 const _finalMatrix = new THREE.Matrix4()
 
@@ -7,7 +7,7 @@ export class InstancedGroup
 {
     constructor(references = [], group = null, autoUpdate = true)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.references = references
         this.group = group

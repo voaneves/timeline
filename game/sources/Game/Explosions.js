@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu'
 import { Events } from './Events.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { remapClamp } from './utilities/maths.js'
 
 export class Explosions
 {
     constructor()
     {
-        this.game = new Game()
+        this.game = getGame()
 
         this.events = new Events()
     }

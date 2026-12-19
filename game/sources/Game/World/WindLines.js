@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, color, floor, Fn, modelWorldMatrix, mul, positionGeometry, uniform, vec3, vec4, vertexIndex } from 'three/tsl'
 import gsap from 'gsap'
 import { WindLineGeometry } from '../Geometries/WindLineGeometry.js'
@@ -10,7 +10,7 @@ class WindLine
 {
     constructor(thickness = 0.1, _tangent = vec3(0, 1, -1))
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.available = true
 
@@ -61,7 +61,7 @@ export class WindLines
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(this.game.debug.active)
         {

@@ -1,11 +1,11 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class RayCursor
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.currentIntersect = null
         this.intersects = []

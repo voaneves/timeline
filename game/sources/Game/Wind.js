@@ -1,5 +1,5 @@
 import { vec2, Fn, texture, uniform } from 'three/tsl'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { remapClamp } from './utilities/maths.js'
 
 
@@ -7,7 +7,7 @@ export class Wind
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(this.game.debug.active)
         {

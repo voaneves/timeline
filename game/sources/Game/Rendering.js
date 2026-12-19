@@ -1,14 +1,14 @@
 import * as THREE from 'three/webgpu'
 import { pass, renderOutput } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { cheapDOF } from './Passes/cheapDOF.js'
 
 export class Rendering
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.contextLost = false
         this.consecutiveRenderErrors = 0
         this.maxRenderErrors = 5

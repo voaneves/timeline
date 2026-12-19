@@ -1,10 +1,10 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Title
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.interval = 0.15
         this.reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)

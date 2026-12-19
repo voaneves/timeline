@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import CameraControls from 'camera-controls'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { clamp, lerp, remap, smoothstep } from './utilities/maths.js'
 import { mix, uniform, vec4, Fn, positionGeometry, attribute } from 'three/tsl'
 import gsap from 'gsap'
@@ -19,7 +19,7 @@ export class View
 
     constructor(idealRatio = 1920 / 1080)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         
         this.mode = View.MODE_DEFAULT
         this.position = new THREE.Vector3()

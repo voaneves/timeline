@@ -1,4 +1,4 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { Menu } from './Menu.js'
 import { Modals } from './Modals.js'
 import { ProjectsArea } from './World/Areas/ProjectsArea.js'
@@ -7,7 +7,7 @@ export class ClosingManager
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.game.inputs.addActions([
             { name: 'close', categories: [ 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.Escape', 'Gamepad.cross' ] },

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, Fn, texture, uv, vec4 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { InteractivePoints } from '../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { storageGet, storageSet } from '../utilities/storage.js'
@@ -17,7 +17,7 @@ export class FormationLandmark
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.visited = storageGet(STORAGE_KEY) === '1'
         this.group = new THREE.Group()
         this.group.position.set(MONUMENT_POS.x, 0, MONUMENT_POS.z)

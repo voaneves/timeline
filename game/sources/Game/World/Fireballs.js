@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Fn, mix, positionGeometry, texture, vec3, vec4, normalGeometry, add, color, step, uniform, positionWorld } from 'three/tsl'
 import gsap from 'gsap'
 
@@ -7,7 +7,7 @@ export class Fireballs
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.geometry = new THREE.SphereGeometry(0.5, 12, 6)
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { color, Fn, min, mix, positionLocal, positionWorld, texture, uniform, uv, vec3 } from 'three/tsl'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
@@ -7,7 +7,7 @@ export class Floor
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

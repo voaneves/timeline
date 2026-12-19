@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { color, cos, float, Fn, instancedArray, mix, positionLocal, sin, smoothstep, uniform, uv, varying, vec4 } from 'three/tsl'
 import { mergeGeometries } from '../utilities/geometry.js'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 const smooth01 = (e0, e1, x) =>
@@ -23,7 +23,7 @@ export class HeavenlySky
 {
     constructor(sanctuaryPosition = new THREE.Vector3(-14, 0, -68))
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.anchor = sanctuaryPosition.clone()
         this.timeUniform = uniform(0)
         this.nightMixUniform = uniform(0)

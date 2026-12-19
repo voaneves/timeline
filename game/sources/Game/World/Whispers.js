@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Fn, instanceIndex, positionGeometry, smoothstep, storage, texture, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { hash } from 'three/tsl'
 import gsap from 'gsap'
@@ -11,7 +11,7 @@ export class Whispers
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         const parsedCount = parseInt(import.meta.env.VITE_WHISPERS_COUNT, 10)
         this.count = Number.isFinite(parsedCount) && parsedCount > 0 ? parsedCount : 30

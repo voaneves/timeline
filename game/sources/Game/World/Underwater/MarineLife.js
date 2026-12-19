@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, float, Fn, instancedArray, mix, positionLocal, sin, smoothstep, step, uniform, uv, varying, vec4 } from 'three/tsl'
 import { mergeGeometries } from '../../utilities/geometry.js'
-import { Game } from '../../Game.js'
+import { getGame } from '../../gameInstance.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 
 const jellyDummy = new THREE.Object3D()
@@ -13,7 +13,7 @@ export class MarineLife
 {
     constructor(parentGroup)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.parentGroup = parentGroup
         this.timeUniform = uniform(0)
 

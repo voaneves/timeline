@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { color, float, uv } from 'three/tsl'
 import gsap from 'gsap'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 
 const BEAM_HEIGHT = 11
 const BEAM_OPACITY = 0.5 // era 0.75: o facho aditivo ofuscava as placas de ano
@@ -14,7 +14,7 @@ export class TimelineBeams
 {
     constructor(markers)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.markers = markers
         this.items = markers.map(() => ({ height: 0, width: 1 }))
         this.dummy = new THREE.Object3D()

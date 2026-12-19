@@ -1,4 +1,4 @@
-import { Game } from '../../Game.js'
+import { getGame } from '../../gameInstance.js'
 import { AltarArea } from './AltarArea.js'
 import { LandingArea } from './LandingArea.js'
 import { ProjectsArea } from './ProjectsArea.js'
@@ -11,7 +11,7 @@ export class Areas
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.circuit = null
         this.circuitModel = null
         this.circuitPromise = null

@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu'
 import { Inputs } from './Inputs/Inputs.js'
 import { storageGet, storageSet } from './utilities/storage.js'
 import { color, uniform, vec2 } from 'three/tsl'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { Menu } from './Menu.js'
 import { Modals } from './Modals.js'
 import { Player } from './Player.js'
@@ -14,7 +14,7 @@ export class Reveal
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         
         this.step = -1
         const respawn = this.game.respawns.getDefault()

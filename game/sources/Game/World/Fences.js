@@ -1,11 +1,11 @@
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { InstancedGroup } from '../InstancedGroup.js'
 
 export class Fences
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Base and references
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.fencesModel.scene.children)

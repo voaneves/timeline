@@ -1,4 +1,4 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import gsap from 'gsap'
 import { clamp, remapClamp } from './utilities/maths.js'
 import * as THREE from 'three/webgpu'
@@ -12,7 +12,7 @@ export class Player
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         
         this.state = Player.STATE_DEFAULT
         this.accelerating = 0

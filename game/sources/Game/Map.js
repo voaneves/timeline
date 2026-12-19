@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { FORMATION, sampleRing } from '../data/timelineRoad.js'
 import { seabedHeight } from '../data/underwaterLayout.js'
 import { clamp } from './utilities/maths.js'
@@ -9,7 +9,7 @@ export class Map
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.initiated = false
         this.modal = this.game.modals.items.get('map')

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import gsap from 'gsap'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Player } from '../Player.js'
 import yearFacts from '../../data/yearFacts.js'
 import { TimelineBeams } from './TimelineBeams.js'
@@ -34,7 +34,7 @@ export class TimelineIgnition
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.active = false
     }
 

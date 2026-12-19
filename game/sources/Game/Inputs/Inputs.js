@@ -1,5 +1,5 @@
 import { Events } from '../Events.js'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Gamepad } from './Gamepad.js'
 import { Pointer } from './Pointer.js'
 import Keyboard from './Keyboard.js'
@@ -16,7 +16,7 @@ export class Inputs
 
     constructor(actions = [], filters = [])
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.events = new Events()
 
         this.actions = new Map()

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 
 import { If, vec2, vec3, vec4, mod, Fn, dot, sin, fract, length, mul, float, uv, floor, ceil, smoothstep, int, mix, Loop, viewportUV } from 'three/tsl'
@@ -137,7 +137,7 @@ export class Noises
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.quadMesh = new THREE.QuadMesh()
 		
 		this.resolution = 128

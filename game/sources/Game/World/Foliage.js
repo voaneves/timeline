@@ -3,7 +3,7 @@ import { mergeGeometries } from '../utilities/geometry.js'
 import { float, Fn, instance, mix, normalWorld, positionLocal, rotateUV, screenSize, screenUV, smoothstep, texture, uniform, uv, vec2, screenCoordinate, step, positionWorld } from 'three/tsl'
 import { bayer16 } from 'three/addons/tsl/math/Bayer.js'
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { ViewCulling } from '../utilities/ViewCulling.js'
 
@@ -13,7 +13,7 @@ export class Foliage
 {
     constructor(references, colorANode, colorBNode, seeThrough = false)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.references = references
         this.colorANode = colorANode

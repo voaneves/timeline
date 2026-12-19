@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { lerp, smoothstep } from '../utilities/maths.js'
 import { Events } from '../Events.js'
 import gsap from 'gsap'
@@ -8,7 +8,7 @@ export class Cycles
 {
     constructor(name = 'Cycles', duration = 10, forcedProgress = null, manual = false)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(this.game.debug.active)
         {

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Events } from '../../Events.js'
-import { Game } from '../../Game.js'
+import { getGame } from '../../gameInstance.js'
 import { References } from '../../References.js'
 import { circleIntersectsPolygon } from '../../utilities/maths.js'
 
@@ -8,7 +8,7 @@ export class Area
 {
     constructor(model)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.model = model
         this.isIn = false

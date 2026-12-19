@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, Fn, mix, texture, uv, vec4 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import gsap from 'gsap'
 import { TimelineBeams } from './TimelineBeams.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -55,7 +55,7 @@ export class TimelineRoad
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.group = new THREE.Group()
         this.game.scene.add(this.group)
 

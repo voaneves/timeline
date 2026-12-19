@@ -1,5 +1,5 @@
 import { Events } from './Events.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { storageGet, storageSet } from './utilities/storage.js'
 
 const textEncoder = new TextEncoder()
@@ -21,7 +21,7 @@ export class Server
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.connected = false
         this.initData = null

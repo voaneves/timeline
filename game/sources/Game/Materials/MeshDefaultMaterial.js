@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Fn, color, float, frontFacing, If, max, mix, normalWorld, positionWorld, vec3, vec4 } from 'three/tsl'
 
 export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
@@ -22,7 +22,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
     {
         super()
 
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.depthWrite = parameters.depthWrite ?? true
         this.depthTest = parameters.depthTest ?? true

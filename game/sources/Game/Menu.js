@@ -1,6 +1,6 @@
 import { Events } from './Events.js'
 import { AREA_IDS } from '../data/areas.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Tabs } from './Tabs.js'
 import { storageGetJson } from './utilities/storage.js'
@@ -18,7 +18,7 @@ export class Menu
     
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.state = Menu.CLOSED
         this.element = document.querySelector('.js-menu')
         this.element.setAttribute('role', 'dialog')

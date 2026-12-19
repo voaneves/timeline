@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { color, Fn, instance, positionLocal, uniform, vec3 } from 'three/tsl'
 import { mergeGeometries } from '../utilities/geometry.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -12,7 +12,7 @@ export class Flowers
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { color, Fn, If, mix, positionGeometry, texture, uniform, vec4, viewportCoordinate, screenUV } from 'three/tsl'
 import gsap from 'gsap'
 
@@ -7,7 +7,7 @@ export class Overlay
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.activeTween = null
         this.activeOnInterrupt = null
 

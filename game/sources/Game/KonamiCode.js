@@ -1,12 +1,12 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { VisualVehicle } from './World/VisualVehicle.js'
 
 export class KonamiCode
 {
     constructor(once = false)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         let index = 0
         this.activationCount = 0

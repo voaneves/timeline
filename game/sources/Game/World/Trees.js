@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Foliage } from './Foliage.js'
 import { ViewCulling } from '../utilities/ViewCulling.js'
 import { color, uniform } from 'three/tsl'
@@ -8,7 +8,7 @@ export class Trees
 {
     constructor(name, visual, references, colorA, colorB)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

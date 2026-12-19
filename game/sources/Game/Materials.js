@@ -1,13 +1,13 @@
 import * as THREE from 'three/webgpu'
 import { uv, float, Fn, uniform, color, mix, vec4, texture, luminance } from 'three/tsl'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { MeshDefaultMaterial } from './Materials/MeshDefaultMaterial.js'
 
 export class Materials
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.list = new Map()
 
         if(this.game.debug.active)

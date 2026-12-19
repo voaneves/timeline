@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { Events } from './Events.js'
 import { Player } from './Player.js'
 
@@ -11,7 +11,7 @@ export class WorldManager
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.activeRealm = 'surface'
         this.isUnderwater = false
         this.transitioning = false

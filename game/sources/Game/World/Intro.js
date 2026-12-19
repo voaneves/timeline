@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { float, Fn, max, mix, sin, step, texture, time, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Inputs } from '../Inputs/Inputs.js'
@@ -8,7 +8,7 @@ export class Intro
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.destroyed = false
 
         const respawn = this.game.respawns.getDefault()

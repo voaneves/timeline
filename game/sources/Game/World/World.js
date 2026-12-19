@@ -1,4 +1,4 @@
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Floor } from './Floor.js'
 import { Grid } from './Grid.js'
 import { Grass } from './Grass.js'
@@ -38,7 +38,7 @@ export class World
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.underwaterWorld = null
         this.underwaterWorldPromise = null
 

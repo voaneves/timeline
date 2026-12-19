@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { abs, color, float, fract, Fn, mix, positionWorld, smoothstep, uv, vec2, vec4 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 /**
@@ -14,7 +14,7 @@ export class StuntPark
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.group = new THREE.Group()
         this.game.scene.add(this.group)
 

@@ -1,12 +1,12 @@
 import { uniform } from 'three/tsl'
 import { Events } from './Events.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Ticker
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.elapsed = 0
         this.delta = 1 / 60

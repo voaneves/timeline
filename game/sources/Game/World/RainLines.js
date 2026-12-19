@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { attribute, Fn, fract, mod, step, uniform, vec2, vec3 } from 'three/tsl'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 import { lerp, remapClamp } from '../utilities/maths.js'
@@ -8,7 +8,7 @@ export class RainLines
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.count = Math.pow(2, 11)
         this.speed = 0.25

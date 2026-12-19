@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { Line2 } from 'three/addons/lines/webgpu/Line2.js';
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import gsap from 'gsap'
 import { remapClamp } from './utilities/maths.js';
 
@@ -13,7 +13,7 @@ export class Tornado
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.running = false
         this.strength = 0

@@ -1,5 +1,5 @@
 
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import gsap from 'gsap'
 import { clamp, remap } from './utilities/maths.js'
 
@@ -7,7 +7,7 @@ export class Time
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.defaultScale = 2
         this._scale = this.defaultScale

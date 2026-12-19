@@ -1,6 +1,6 @@
 import { abs, atan, float, Fn, If, max, positionGeometry, step, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { clamp, smallestAngle } from '../utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from '../Events.js'
@@ -13,7 +13,7 @@ export class Nipple
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.events = new Events()
         this.position = new THREE.Vector3()

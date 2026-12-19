@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Howl, Howler } from 'howler'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { remapClamp, clamp } from './utilities/maths.js'
 import gsap from 'gsap'
 import { Events } from './Events.js'
@@ -10,7 +10,7 @@ export class Audio
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.initiated = false
         this.groups = new Map()

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { color, Fn, max, mix, step, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import gsap from 'gsap'
 import { Inputs } from './Inputs/Inputs.js'
@@ -15,7 +15,7 @@ export class InteractivePoints
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(this.game.debug.active)
         {

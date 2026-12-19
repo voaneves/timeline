@@ -1,10 +1,10 @@
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class Options
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.element = this.game.menu.items.get('options').contentElement
 
         this.setLanguage()

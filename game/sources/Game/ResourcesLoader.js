@@ -1,13 +1,13 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 
 export class ResourcesLoader
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.loaders = new Map()
         this.cache = new Map()
     }

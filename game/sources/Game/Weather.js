@@ -1,12 +1,12 @@
 import gsap from 'gsap'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { lerp, remapClamp } from './utilities/maths.js'
 
 export class Weather
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // Debug
         if(this.game.debug.active)

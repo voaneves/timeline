@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { color, float, Fn, hash, instancedArray, instanceIndex, materialNormal, max, mix, mod, modelViewMatrix, normalWorld, positionGeometry, rotateUV, sin, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl'
 import { remap } from '../utilities/maths.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -12,7 +12,7 @@ export class Leaves
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         // if(this.game.yearCycles.properties.leaves.value < 0.25)
         //     return

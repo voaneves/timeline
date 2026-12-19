@@ -50,6 +50,7 @@ import { WorldManager } from './WorldManager.js'
 import { Hud } from './Hud.js'
 import { I18n } from './I18n.js'
 import { Loading } from './Loading.js'
+import { setGame } from './gameInstance.js'
 
 export class Game
 {
@@ -65,6 +66,7 @@ export class Game
             return Game.instance
 
         Game.instance = this
+        setGame(this)
 
         this.init().catch((error) => this.handleFatalError(error))
     }

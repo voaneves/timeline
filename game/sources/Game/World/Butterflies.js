@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { abs, atan, attribute, cos, float, Fn, positionLocal, sin, time, vec3 } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 // Vida ambiente em terra: poucas borboletas rondando as areas, em um draw call e animadas na GPU
@@ -12,7 +12,7 @@ export class Butterflies
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
             return

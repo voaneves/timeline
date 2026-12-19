@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { attribute, color, cos, float, Fn, max, mix, positionLocal, sin, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
-import { Game } from '../../Game.js'
+import { getGame } from '../../gameInstance.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { ABYSS, PLAZA_CLEAR, SEABED_DUNES, SLOPE } from '../../../data/underwaterLayout.js'
 
@@ -12,7 +12,7 @@ export class KelpForest
 {
     constructor(parentGroup)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.parentGroup = parentGroup
 
         this.spacingUniform = uniform(0)

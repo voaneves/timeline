@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color } from 'three/tsl'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
 
 // Poeira leve atras das rodas traseiras ao frear em velocidade na superficie (1 draw call)
@@ -10,7 +10,7 @@ export class BrakeDust
 
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
             return

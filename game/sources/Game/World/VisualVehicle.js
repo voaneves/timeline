@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Game } from '../Game.js'
+import { getGame } from '../gameInstance.js'
 import { Track } from '../Tracks.js'
 import { Trails } from '../Trails.js'
 import { clamp, remapClamp } from '../utilities/maths.js'
@@ -15,7 +15,7 @@ export class VisualVehicle
 {
     constructor(model)
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         
         this.model = model
 

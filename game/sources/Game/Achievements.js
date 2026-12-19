@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu'
 import achievementsData from '../data/achievements.js'
 import { migrateAchievements } from '../data/achievementsMigration.js'
 import { AREA_IDS } from '../data/areas.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { timeToReadableString } from './utilities/time.js'
 import { uniform } from 'three/tsl'
 import { Events } from './Events.js'
@@ -12,7 +12,7 @@ export class Achievements
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
         this.events = new Events()
 
