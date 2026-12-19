@@ -61,7 +61,9 @@ export class Server
             // Try connect
             setInterval(() =>
             {
-                if(!this.connected)
+                // Um socket por vez: sem isso, um CONNECTING lento ganhava um irmao a cada 2 s
+                const pending = this.socket && this.socket.readyState === WebSocket.CONNECTING
+                if(!this.connected && !pending)
                     this.connect()
             }, 2000)
         }
@@ -69,18 +71,25 @@ export class Server
 
     connect()
     {
-        this.socket = new WebSocket(import.meta.env.VITE_SERVER_URL)
-        this.socket.binaryType = 'arraybuffer'
+        const socket = new WebSocket(import.meta.env.VITE_SERVER_URL)
+        socket.binaryType = 'arraybuffer'
+        this.socket = socket
 
-        this.socket.addEventListener('open', () =>
+        socket.addEventListener('open', () =>
         {
+            if(this.socket !== socket)
+            {
+                socket.close()
+                return
+            }
+
             this.connected = true
             document.documentElement.classList.remove('is-server-offline')
             document.documentElement.classList.add('is-server-online')
             this.events.trigger('connected')
 
             // On message
-            this.socket.addEventListener('message', (message) =>
+            socket.addEventListener('message', (message) =>
             {
                 this.onReceive(message)
             })
@@ -104,8 +113,11 @@ export class Server
             }
 
             // On close
-            this.socket.addEventListener('close', () =>
+            socket.addEventListener('close', () =>
             {
+                if(this.socket !== socket)
+                    return
+
                 document.documentElement.classList.add('is-server-offline')
                 document.documentElement.classList.remove('is-server-online')
                 this.connected = false

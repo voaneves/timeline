@@ -93,19 +93,19 @@ export class SocialArea extends Area
             const position = this.fwa.positions[i % this.fwa.positions.length]
             this.game.world.confetti.pop(position)
             
-            setTimeout(pop, 500 + Math.random() * 1500)
+            this.fwa.popTimeout = setTimeout(pop, 500 + Math.random() * 1500)
         }
-        setTimeout(pop, 2000)
+        this.fwa.popTimeout = setTimeout(pop, 2000)
         
         // Interactive points
         this.game.interactivePoints.temporaryHide()
 
         // Input => start
-        this.this.game.inputs.addActions([
+        this.game.inputs.addActions([
             { name: 'startFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.k' ] },
             { name: 'winFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.j' ] },
         ])
-        this.this.game.inputs.events.on('startFWA', (action) =>
+        this.game.inputs.events.on('startFWA', (action) =>
         {
             if(action.active)
             {
