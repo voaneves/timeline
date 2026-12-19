@@ -103,7 +103,7 @@ window.addEventListener('storage', (event) =>
 {
     if(event.key === COLOR_KEY)
         syncSchemeMeta()
-    else if(event.key === LANG_STORAGE_KEY)
+    else if(event.key === LANG_STORAGE_KEY && initialLang() !== lang)
         void applyLang(initialLang())
 })
 

@@ -84,6 +84,9 @@ export const renderTextoBody = (lang = DEFAULT_LANG) =>
         .map(([ year, facts ]) => ({ year: Number(year), facts }))
         .sort((a, b) => b.year - a.year)
 
+    // Mesmo criterio de syncToggleAllButton em texto.js: expandido = todos os grupos renderizados abertos
+    const renderedGroups = YEAR_GROUPS.filter((group) => yearEntries.some((entry) => entry.year >= group.min && entry.year <= group.max))
+    const allYearsOpen = renderedGroups.length > 0 && renderedGroups.every((group) => group.open)
     const yearGroupsHtml = YEAR_GROUPS.map((group) =>
     {
         const items = yearEntries.filter((entry) => entry.year >= group.min && entry.year <= group.max)
@@ -224,7 +227,7 @@ export const renderTextoBody = (lang = DEFAULT_LANG) =>
     <section id="ano-a-ano" class="vn-container page-section" aria-labelledby="heading-years">
         <div class="section-header-row">
             <h2 id="heading-years" class="vn-type-h2 section-heading">${esc(t(safeLang, 'text.yearByYear'))}</h2>
-            <button class="vn-btn vn-btn--ghost vn-btn--sm years-toggle-all" type="button" data-action="toggle-years" aria-expanded="false">
+            <button class="vn-btn vn-btn--ghost vn-btn--sm years-toggle-all" type="button" data-action="toggle-years" aria-expanded="${allYearsOpen}">
                 <span class="years-toggle__expand">${esc(t(safeLang, 'text.years.expandAll'))}</span>
                 <span class="years-toggle__collapse">${esc(t(safeLang, 'text.years.collapseAll'))}</span>
             </button>
