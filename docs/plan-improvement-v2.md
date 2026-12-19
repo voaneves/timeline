@@ -279,7 +279,7 @@ A fase 11 deixou adiados os restos de P3-2, os GLB de P3-3, 7.3, 2.6 e 2.8. Esta
 - [x] **12.1 (P3-2)** Acabar com o ciclo de imports de `Game.getInstance()`: módulo-folha `Game/gameInstance.js` (`setGame`/`getGame`); os componentes deixam de importar `Game.js`.
 - [ ] **12.2 (P3-2)** Padronizar o idioma dos comentários em pt-BR (a maioria do código já está assim).
 - [x] **12.3 (7.3)** Decidir o terreno: fica em 192 m, com `terrain.size` como fonte única (UV, minimapa, leito).
-- [ ] **12.4 (P3-3, V-14)** Pontes de madeira: pranchas e juntas sem soltar nem atravessar o guarda-corpo.
+- [x] **12.4 (P3-3, V-14)** Pontes de madeira: pranchas e juntas sem soltar nem atravessar o guarda-corpo. Nas duas malhas de ponte do `scenery*.glb` (Cube.156 e Cube.211, esta usada por duas pontes) saíram o corrimão superior caído na areia, o corrimão inclinado e as duas peças soltas fora do pilar; os corrimãos superiores que faltavam são cópias dos inferiores, 0,6 m acima. Cada lado ficou com 3 trilhos embaixo e 3 em cima; colisores sem mudança; `verify:glb` sem erro nem aviso; conferido no navegador.
 - [x] **12.5 (P3-3, V-18)** Oficina: spawn dentro do tapete. `respawnProjects` foi de (-72, -11.8), na areia ao lado, para (-70.6, -15.0), sobre o tapete (x -71.85..-69.39, z -16.86..-13.83), nos dois `respawnsReferences*.glb` e no builder arquivado; conferido no navegador, sem empurrar a mesa.
 - [ ] **12.6 (2.6)** Músicas reencodadas para 128–160 kbps.
 - [ ] **12.7 (2.8)** Texturas KTX2/ETC1S em produção.
