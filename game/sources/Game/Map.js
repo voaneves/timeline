@@ -82,7 +82,7 @@ export class Map
         })
     }
 
-    // Micro-notification when an area is discovered for the first time
+    // Micro-notificação ao descobrir uma área pela primeira vez
     setDiscovery()
     {
         this.game.achievements.events.on('areaDiscovered', (id) =>
@@ -507,7 +507,7 @@ export class Map
             ...this.specialLocations
         ].filter((item) => item.element && item.element.style.display !== 'none')
 
-        // Reset offsets & auto flip classes before measuring clean baseline rects
+        // Zera os offsets e as classes de inversão automática antes de medir os retângulos-base limpos
         for(const item of visibleItems)
         {
             const el = item.element
@@ -577,7 +577,7 @@ export class Map
             box.el.classList.toggle('is-auto-below', nextBelow && !box.el.classList.contains('is-label-below'))
             box.el.classList.toggle('is-auto-above', !nextBelow && box.el.classList.contains('is-label-below'))
 
-            // Also handle default above pins flipped below or vice versa
+            // Trata também o padrão acima dos pinos invertido para baixo, ou vice-versa
             if(box.el.classList.contains('is-label-below') && !nextBelow)
             {
                 box.el.classList.add('is-auto-above')
@@ -602,7 +602,7 @@ export class Map
             return true
         }
 
-        // Pass 1: initial measure, edge flip & strict safe clamping
+        // Passo 1: medição inicial, inversão nas bordas e limite rígido de área segura
         const boxes = visibleItems.map((item) =>
         {
             const box = measureBox(item)
@@ -621,7 +621,7 @@ export class Map
             clampBox(box)
         }
 
-        // Pass 2: collision resolution between visible labels
+        // Passo 2: resolução de colisão entre os rótulos visíveis
         boxes.sort((a, b) => (a.pinY - b.pinY) || (a.pinX - b.pinX))
         const gapX = 6
         const gapY = 5
@@ -708,7 +708,7 @@ export class Map
                     if(ov && tryFlip(a) && !ov)
                         continue
 
-                    // Separate horizontally or vertically within clamped bounds (transfer residual to sibling if wall-blocked)
+                    // Separa na horizontal ou na vertical dentro dos limites (transfere o resto ao vizinho se bater na parede)
                     if(ov.ox <= ov.oy * 2.2)
                     {
                         const aCx = a.left + a.shiftX + a.w * 0.5
@@ -873,7 +873,7 @@ export class Map
 
     setInputs()
     {
-        // Inputs keyboard
+        // Entradas do teclado
         this.game.inputs.addActions([
             { name: 'map', categories: [ 'modal', 'menu', 'wandering', 'cinematic' ], keys: [ 'Keyboard.m', 'Keyboard.KeyM' ] },
         ])

@@ -85,7 +85,7 @@ export class Modals
             }
             this.current = null
             
-            // Pending => Open pending
+            // Pendente => Abre o pendente
             if(this.pending)
             {
                 const next = this.pending
@@ -185,7 +185,7 @@ export class Modals
         if(!item)
             return
 
-        // Already visible => Set pending
+        // Já visível => Define pendente
         if(this.state === Modals.OPEN || this.state === Modals.OPENING)
         {
             if(item === this.current)
@@ -194,18 +194,18 @@ export class Modals
             this.pending = name
             this.close()
         }
-        // Already closing => Set (or change) pending
+        // Já fechando => Define (ou troca) o pendente
         else if(this.state === Modals.CLOSING)
         {
             this.pending = name
         }
-        // Currently closed => Open immediately
+        // Fechado no momento => Abre imediatamente
         else if(this.state === Modals.CLOSED)
         {
             this.cancelOpenRafs()
             this.clearTransitionFallback()
 
-            // Sound
+            // Som
             const sound = this.game.audio.groups.get('click')
             if(sound)
                 sound.play(true)
@@ -243,11 +243,11 @@ export class Modals
                     this.element.classList.add('is-visible')
                     this.transitionFallbackTimer = setTimeout(() => this.onTransitionEnded(), 450)
 
-                    // Tabs resize
+                    // Redimensiona as abas
                     if(item.tabs)
                         item.tabs.resize()
 
-                    // Focus
+                    // Foco
                     const focusTarget = item.mainFocus ?? item.element.querySelector('.js-close')
                     focusTarget?.focus({ preventScroll: true })
                 })
@@ -263,7 +263,7 @@ export class Modals
         this.cancelOpenRafs()
         this.clearTransitionFallback()
 
-        // Sound
+        // Som
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(false)
@@ -289,7 +289,7 @@ export class Modals
 
         this.items.forEach((item) => 
         {
-            // Is preopened
+            // Está pré-aberto
             if(typeof item.element.dataset.preopen !== 'undefined')
             {
                 this.open(item.name)               

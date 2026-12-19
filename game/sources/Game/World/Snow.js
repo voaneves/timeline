@@ -19,7 +19,7 @@ export class Snow
         
         this.subdivisionSize = this.size / this.subdivisions
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -52,7 +52,7 @@ export class Snow
         this.waterDropEdgeHigh = uniform(0.235)
         this.waterDropAmplitude = uniform(1)
 
-        // Base elevation
+        // Elevação base
         const rainRatio = remapClamp(this.game.weather.rain.value, 0.05, 0.3, 0, 1) * remapClamp(this.game.weather.temperature.value, 0, -5, 0, 1)
         const meltRatio = remapClamp(this.game.weather.temperature.value, 0, 10, 0, -1)
 
@@ -62,11 +62,11 @@ export class Snow
         {
             const elevation = this.elevation.toVar()
 
-            // Terrain
+            // Terreno
             // const terrainUv = this.game.terrain.worldPositionToUvNode(position.xy)
             const terrainData = this.game.terrain.terrainNode(position.xy)
 
-            // Noise
+            // Ruído
             const noiseUv1 = position.mul(this.noise1Frequency).xy
             const noise1 = texture(this.game.noises.perlin, noiseUv1).r
 
@@ -75,7 +75,7 @@ export class Snow
 
             elevation.addAssign(noise1.mul(noise2).smoothstep(0, 1).mul(this.noiseMultiplier))
 
-            // Wheel tracks
+            // Marcas de rodas
             const groundDataColor = texture(
                 this.game.tracks.renderTarget.texture,
                 position.xy.sub(- this.game.tracks.halfSize).sub(this.roundedPosition).add(this.tracksDelta).div(this.game.tracks.size)
@@ -86,7 +86,7 @@ export class Snow
             const tracksHeight = min(wheelsTracksHeight, chassisTracksHeight)
             elevation.mulAssign(tracksHeight)
 
-            // Water elevation
+            // Elevação da água
             elevation.addAssign(terrainData.b.remap(0, 1, 0, -2))
 
             return elevation
@@ -139,7 +139,7 @@ export class Snow
         )
         this.snowElevation.texture = this.snowElevation.renderTarget.texture
 
-        // Quad mesh
+        // Malha quad
         this.snowElevation.quadMesh = new THREE.QuadMesh(material)
         
         // // Debug
@@ -167,7 +167,7 @@ export class Snow
 
         const halfSubdivisionSize = this.subdivisionSize * 0.5
         const quad = [
-            // Triangle 1
+            // Triângulo 1
             halfSubdivisionSize,
             - halfSubdivisionSize,
 
@@ -177,7 +177,7 @@ export class Snow
             - halfSubdivisionSize,
             halfSubdivisionSize,
 
-            // Triangle 2
+            // Triângulo 2
             - halfSubdivisionSize,
             halfSubdivisionSize,
 
@@ -279,12 +279,12 @@ export class Snow
 
         this.material.positionNode = Fn(() =>
         {
-            // Offset position
+            // Deslocamento da posição
             const newPosition = positionGeometry.toVar()
             newPosition.x.addAssign(this.roundedPosition.x)
             newPosition.z.addAssign(this.roundedPosition.y)
 
-            // Rotate quad
+            // Gira o quad
             const pivotCenter = vec3(pivot.x, 0, pivot.y)
             pivotCenter.x.addAssign(this.roundedPosition.x)
             pivotCenter.z.addAssign(this.roundedPosition.y)
@@ -312,7 +312,7 @@ export class Snow
 
             newPosition.xz.assign(rotateUV(newPosition.xz, rotation, pivotCenter.xz))
 
-            // Position / Normal
+            // Posição / Normal
             const positionA = newPosition
             const positionB = positionA.add(vec3(this.normalNeighbourShift, 0, 0))
             const positionC = positionA.add(vec3(0, 0, this.normalNeighbourShift.negate()))
@@ -321,7 +321,7 @@ export class Snow
             positionB.y.assign(elevationFromTexture(positionB.xz))
             positionC.y.assign(elevationFromTexture(positionC.xz))
 
-            // Terrain data
+            // Dados do terreno
             // const terrainUv = this.game.terrain.worldPositionToUvNode(positionA.xz)
             const terrainData = this.game.terrain.terrainNode(positionA.xz)
             const terrainColor = this.game.terrain.colorNode(terrainData)
@@ -330,14 +330,14 @@ export class Snow
             const newNormal = cross(positionA.sub(positionB), positionA.sub(positionC)).normalize()
             computeNormal.assign(modelViewMatrix.mul(vec4(newNormal, 0)))
 
-            // Push down further more in water (after calculating normal)
+            // Empurra ainda mais para baixo na água (depois de calcular a normal)
             const waterDrop = terrainData.b.remapClamp(this.waterDropEdgeLow, this.waterDropEdgeHigh, 0, this.waterDropAmplitude.negate())
             positionA.y.addAssign(waterDrop)
 
-            // Delta to floor
+            // Delta até o chão
             deltaY.assign(positionA.y.sub(terrainData.b.mul(-2)))
 
-            // World UV
+            // UV do mundo
             worldUv.assign(positionA.xz)
             
             return positionA
@@ -368,17 +368,17 @@ export class Snow
             const glitterPerlin = perlin.remapClamp(0, 0.5, 0, 1)
             glitter.mulAssign(glitterPerlin)
             
-            // Scarcity
+            // Escassez
             glitter.assign(glitter.pow(this.glitterScarcity))
 
-            // Intensity
+            // Intensidade
             glitter.mulAssign(this.glitterIntensity)
 
-            // Output
+            // Saída
             return vec4(baseOutput.rgb.add(glitter), baseOutput.a)
         })()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addBinding(this.material, 'wireframe')
@@ -426,17 +426,17 @@ export class Snow
 
         if(this.elevation.value > -0.9)
         {
-            // Apply weather
+            // Aplica o clima
             this.mesh.visible = true
 
-            // Achievement
+            // Conquista
             if(!this.achievementAchieved && this.game.reveal.step === 2 && this.elevation.value > 0)
             {
                 this.achievementAchieved = true
                 this.game.achievements.setProgress('weatherSnow', 1)
             }
 
-            // Glitter
+            // Brilho
             // this.glitterPositionDelta.value = 1 + (this.game.view.camera.position.x + this.game.view.camera.position.z) * this.glitterViewMultiplier + this.game.ticker.elapsedScaled * 0.4
             // this.glitterPositionDelta.value = 123.456 + (this.game.view.camera.position.x + this.game.view.camera.position.z) * this.glitterViewMultiplier
             
@@ -444,11 +444,11 @@ export class Snow
             // this.glitterTimeMultiplier = 0.001
             this.glitterVariation.value += this.game.ticker.deltaScaled * this.glitterTimeMultiplier + this.game.view.delta.length() * this.glitterViewMultiplier
 
-            // Rounded position
+            // Posição arredondada
             this.roundedPosition.value.x = Math.round(this.game.view.optimalArea.position.x / this.subdivisionSize) * this.subdivisionSize
             this.roundedPosition.value.y = Math.round(this.game.view.optimalArea.position.z / this.subdivisionSize) * this.subdivisionSize
 
-            // Tracks delta
+            // Delta das marcas
             this.tracksDelta.value.set(
                 this.roundedPosition.value.x - this.game.tracks.focusPoint.x,
                 this.roundedPosition.value.y - this.game.tracks.focusPoint.y
@@ -458,7 +458,7 @@ export class Snow
             // this.snowElevation.quadMesh.render(this.game.rendering.renderer)
             // this.game.rendering.renderer.setRenderTarget(null)
             
-            // Render
+            // Renderização
             const rendererState = THREE.RendererUtils.resetRendererState(this.game.rendering.renderer)
 
             this.game.rendering.renderer.setPixelRatio(1)

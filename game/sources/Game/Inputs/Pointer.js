@@ -65,7 +65,7 @@ export class Pointer
             this.mode = Pointer.MODE_TOUCH
             this.upcomingTouches = [ ..._event.touches ]
             
-            // Calculate average
+            // Calcula a média
             let x = 0
             let y = 0
 
@@ -89,7 +89,7 @@ export class Pointer
             this.upcomingDown = true
             this.upcomingTouches = [ ..._event.touches ]
 
-            // Calculate average
+            // Calcula a média
             let x = 0
             let y = 0
 
@@ -141,14 +141,14 @@ export class Pointer
 
     update()
     {
-        // Update from upcoming
+        // Atualiza a partir dos próximos
         this.delta.x = this.upcoming.x - this.current.x
         this.delta.y = this.upcoming.y - this.current.y
 
         this.current.x = this.upcoming.x
         this.current.y = this.upcoming.y
 
-        // Pinch from upcoming touches
+        // Pinça a partir dos próximos toques
         if(this.upcomingTouches.length >= 2)
         {
             let maxDistance = 0
@@ -201,7 +201,7 @@ export class Pointer
 
         this.touches = [ ...this.upcomingTouches ]
 
-        // Define what has changed and trigger events
+        // Define o que mudou e dispara os eventos
         this.hasMoved = this.delta.x !== 0 || this.delta.y !== 0
         
         if(this.upcomingDown !== this.isDown)

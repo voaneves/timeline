@@ -23,7 +23,7 @@ export class DayCycles extends Cycles
 
     getKeyframesDescriptions()
     {
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addBinding(this, 'duration', { min: 1, max: 60 * 10, step: 1 })
@@ -50,13 +50,13 @@ export class DayCycles extends Cycles
 
         return [
             [
-                { properties: presets.day, stop: 0.0 }, // day
-                { properties: presets.day, stop: 0.15 }, // day
-                { properties: presets.dusk, stop: 0.25 }, // Dusk
-                { properties: presets.night, stop: 0.35 }, // Night
-                { properties: presets.night, stop: 0.6 }, // Night
-                { properties: presets.dawn, stop: 0.8 }, // Dawn
-                { properties: presets.day, stop: 0.9 }, // day
+                { properties: presets.day, stop: 0.0 }, // dia
+                { properties: presets.day, stop: 0.15 }, // dia
+                { properties: presets.dusk, stop: 0.25 }, // Entardecer
+                { properties: presets.night, stop: 0.35 }, // Noite
+                { properties: presets.night, stop: 0.6 }, // Noite
+                { properties: presets.dawn, stop: 0.8 }, // Amanhecer
+                { properties: presets.day, stop: 0.9 }, // dia
             ]
         ]
     }

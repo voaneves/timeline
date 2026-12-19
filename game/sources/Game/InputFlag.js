@@ -6,7 +6,7 @@ export class InputFlag
 {
     constructor(element)
     {
-        // Setup
+        // Configuração
         this.element = element
         this.buttonElement = this.element.querySelector('.js-flag-button')
         this.currentElement = this.buttonElement.querySelector('.js-flag')
@@ -26,7 +26,7 @@ export class InputFlag
         this.setCountries()
         this.setSearch()
 
-        // DOM events
+        // Eventos do DOM
         this.removeElement.addEventListener('click', (event) =>
         {
             event.preventDefault()
@@ -45,7 +45,7 @@ export class InputFlag
             this.close()
         })
 
-        // Country code
+        // Código do país
         let countryCode = ''
 
         const localCountryCode = storageGet('countryCode')
@@ -113,7 +113,7 @@ export class InputFlag
             const sanitizedValue = value.trim()
             let found = false
 
-            // Empty search => All countries
+            // Busca vazia => todos os países
             if(sanitizedValue === '')
             {
                 found = true
@@ -123,7 +123,7 @@ export class InputFlag
                 })
             }
 
-            // Non-empty search => Search each terms
+            // Busca preenchida => procura cada termo
             else
             {
                 this.countries.forEach((country) =>
@@ -165,11 +165,11 @@ export class InputFlag
 
     open()
     {
-        // Already
+        // Já aberto
         if(this.isOpen)
             return
 
-        // Not yet in DOM > Add
+        // Ainda fora do DOM > Adiciona
         if(!this.inDOM)
             this.addToDOM()
 
@@ -183,7 +183,7 @@ export class InputFlag
 
     close()
     {
-        // Already
+        // Já fechado
         if(!this.isOpen)
             return
 
@@ -210,7 +210,7 @@ export class InputFlag
             storageRemove('countryCode')
         }
 
-        // Trigger event
+        // Dispara o evento
         this.events.trigger('change', [ country ])
 
         this.close()

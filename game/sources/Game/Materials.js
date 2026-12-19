@@ -109,7 +109,7 @@ export class Materials
         }
     }
 
-    // Create materials functions
+    // Cria as funções de material
     createEmissive(_name = 'material', _color = '#ffffff', _intensity = 3, debugPanel = null)
     {
         const baseColor = uniform(color(_color))
@@ -217,7 +217,7 @@ export class Materials
                 {
                     const test = {}
 
-                    // Pure
+                    // Puro
                     const pureColor = material.color.clone()
                     const maxLength = Math.max(pureColor.r, Math.max(pureColor.g, pureColor.b))
                     if(maxLength > 1)
@@ -231,7 +231,7 @@ export class Materials
                     boxPure.receiveShadow = true
                     this.previews.group.add(boxPure)
                 
-                    // Box
+                    // Caixa
                     const box = new THREE.Mesh(this.previews.boxGeometry, material)
                     box.position.y = 0.75
                     box.position.x = this.list.size * 3
@@ -240,7 +240,7 @@ export class Materials
                     box.receiveShadow = true
                     this.previews.group.add(box)
 
-                    // Sphere
+                    // Esfera
                     const sphere = new THREE.Mesh(this.previews.sphereGeometry, material)
                     sphere.position.z = 6
                     sphere.position.y = 0.75
@@ -254,7 +254,7 @@ export class Materials
             })
         }
         
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addBinding(this.previews.group, 'visible', { label: 'previewsVisibile' })
@@ -271,14 +271,14 @@ export class Materials
 
     getFromName(name, baseMaterial)
     {
-        // Return existing material
+        // Retorna o material existente
         if(this.list.has(name))
             return this.list.get(name)
 
-        // Create new
+        // Cria um novo
         const material = this.createFromMaterial(baseMaterial)
 
-        // Save
+        // Salva
         this.save(name, material)
         return material
     }
@@ -287,10 +287,10 @@ export class Materials
     {
         if(baseMaterial.isMeshLambertNodeMaterial || baseMaterial.isMeshStandardMaterial)
         {
-            // Shadow
+            // Sombra
             // material.shadowSide = THREE.BackSide
 
-            // Color
+            // Cor
             let baseColor = null
             
             if(baseMaterial.map)
@@ -298,7 +298,7 @@ export class Materials
             else
                 baseColor = color(baseMaterial.color)
             
-            // Alpha
+            // Alfa
             let alphaNode = null
             
             if(baseMaterial.alphaMap)
@@ -306,13 +306,13 @@ export class Materials
             else
                 alphaNode = float(baseMaterial.opacity)
 
-            // Transparent
+            // Transparente
             let transparent = baseMaterial.transparent
 
-            // Premultiplied alpha
+            // Alfa pré-multiplicado
             let premultipliedAlpha = false
 
-            // Exceptions
+            // Exceções
             if(
                 baseMaterial.name === 'projectsLabels' ||
                 baseMaterial.name === 'blackboardLabels'

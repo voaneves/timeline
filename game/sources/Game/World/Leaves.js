@@ -21,7 +21,7 @@ export class Leaves
         this.count = Math.pow(2, power)
         // this.count = Math.pow(2, 12)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -78,25 +78,25 @@ export class Leaves
         this.positionBuffer = instancedArray(this.count, 'vec3')
         this.velocityBuffer = instancedArray(this.count, 'vec3')
 
-        // Base rotation buffer
+        // Buffer de rotação base
         const baseRotationArray = new Float32Array(this.count)
         for(let i = 0; i < this.count; i++)
             baseRotationArray[i] = Math.random() * Math.PI * 2
         const baseRotationBuffer = instancedArray(baseRotationArray, 'float').toAttribute()
         
-        // Scale
+        // Escala
         const scaleArray = new Float32Array(this.count)
         for(let i = 0; i < this.count; i++)
             scaleArray[i] = Math.random() * 0.5 + 0.5
         const scaleBuffer = instancedArray(scaleArray, 'float').toAttribute()
         
-        // Weight
+        // Peso
         const weightArray = new Float32Array(this.count)
         for(let i = 0; i < this.count; i++)
             weightArray[i] = Math.random() * 0.1 + 0.1
         const weightBuffer = instancedArray(weightArray, 'float')
 
-        // Color buffer
+        // Buffer de cor
         const colorA = uniform(color(0x95513a))// 0x999257
         const colorB = uniform(color(0xf56a3a))// 0xcc8214
         const colorNode = Fn(() =>
@@ -105,7 +105,7 @@ export class Leaves
             return vec3(mix(colorA, colorB, mixStrength))
         })()
 
-        // Normal buffer
+        // Buffer de normais
         const normalArray = new Float32Array(this.count * 3)
         for(let i = 0; i < this.count; i++)
         {
@@ -124,13 +124,13 @@ export class Leaves
             transparent: true
         })
 
-        // Position
+        // Posição
         this.material.positionNode = Fn(() =>
         {
             // Normal
             materialNormal.assign(modelViewMatrix.mul(vec4(normalBuffer, 0)))
 
-            // Position
+            // Posição
             const leavePosition = this.positionBuffer.toAttribute()
 
             // Folhas sobre agua funda (mar aberto) encolhem a zero: so ficam na ilha (V-19)
@@ -154,10 +154,10 @@ export class Leaves
 
         this.size = float(this.game.view.optimalArea.radius * 2)
 
-        // Init
+        // Inicialização
         const init = Fn(() =>
         {
-            // Position
+            // Posição
             const position = this.positionBuffer.element(instanceIndex)
             
             position.assign(vec3(
@@ -174,18 +174,18 @@ export class Leaves
 
         this.game.rendering.renderer.computeAsync(initCompute)
 
-        // Update
+        // Atualização
         const update = Fn(() =>
         {
             const position = this.positionBuffer.element(instanceIndex)
             const velocity = this.velocityBuffer.element(instanceIndex)
             const weight = weightBuffer.element(instanceIndex)
 
-            // Terrain
+            // Terreno
             // const terrainUv = this.game.terrain.worldPositionToUvNode(position.xz)
             const terrainData = this.game.terrain.terrainNode(position.xz)
             
-            // Push from vehicle
+            // Empurrão do veículo
             const vehicleDelta = position.sub(this.vehiclePosition)
 
             const pushSideways = vec3(vehicleDelta.x, 0, vehicleDelta.z).normalize().mul(this.pushSidewaysMultiplier)
@@ -199,7 +199,7 @@ export class Leaves
 
             velocity.addAssign(vehiclePush)
 
-            // Wind
+            // Vento
             const noiseUv = position.xz.mul(this.windFrequency).add(this.game.wind.direction.mul(this.game.wind.localTime)).xy
             const noise = texture(this.game.noises.perlin, noiseUv).r
 
@@ -207,7 +207,7 @@ export class Leaves
             velocity.x.addAssign(this.game.wind.direction.x.mul(windStrength))
             velocity.z.addAssign(this.game.wind.direction.y.mul(windStrength))
 
-            // Explosion
+            // Explosão
             const explosionDelta = position.xz.sub(this.explosion.xy)
             const distanceToExplosion = explosionDelta.length()
             const explosionMultiplier = distanceToExplosion.remapClamp(this.explosion.z.mul(0.5), this.explosion.z.mul(1), 0.2, 0)
@@ -233,23 +233,23 @@ export class Leaves
             // force.setLength(strength * this.game.ticker.deltaScaled * this.game.tornado.strength * 30)
             // this.chassis.physical.body.applyImpulse(force)
 
-            // Upward fly
+            // Voo para cima
             const upwardDim = position.y.remapClamp(0, 6, 1, 0)
             velocity.y = velocity.xz.length().min(2).mul(this.upwardMultiplier).mul(upwardDim)
 
-            // Damping
-            const groundDamping = terrainData.b.remapClamp(0.4, 0, this.waterDamping, this.defaultDamping) // Low on water
-            const inTheAirDamping = step(0.05, position.y).mul(this.defaultDamping) // High in the air
+            // Amortecimento
+            const groundDamping = terrainData.b.remapClamp(0.4, 0, this.waterDamping, this.defaultDamping) // Baixo na água
+            const inTheAirDamping = step(0.05, position.y).mul(this.defaultDamping) // Alto no ar
             const damping = max(groundDamping, inTheAirDamping).mul(this.game.ticker.deltaScaledUniform)
             velocity.mulAssign(float(1).sub(damping))
 
-            // Gravity
+            // Gravidade
             velocity.y = velocity.y.sub(this.gravity.mul(weight))
 
-            // Apply velocity
+            // Aplica a velocidade
             position.addAssign(velocity.mul(this.game.ticker.deltaScaledUniform))
 
-            // Clamp to floor / water
+            // Limita ao chão / água
             const floorY = terrainData.b.remapClamp(0.02, 0.13, 0, this.game.water.surfaceElevationUniform).add(0.02)
             position.y.assign(max(position.y, floorY))
 
@@ -260,7 +260,7 @@ export class Leaves
         })()
         this.updateCompute = update.compute(this.count)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, colorA.value, 'colorA')
@@ -295,8 +295,8 @@ export class Leaves
     {
         this.explosion.value.x = coordinates.x // X
         this.explosion.value.y = coordinates.z // Z
-        this.explosion.value.z = radius // Radius
-        this.explosion.value.w = 20 // Strength
+        this.explosion.value.z = radius // Raio
+        this.explosion.value.w = 20 // Força
     }
 
     update()
@@ -307,7 +307,7 @@ export class Leaves
         this.vehiclePosition.value.copy(this.game.physicalVehicle.position)
         this.game.rendering.renderer.computeAsync(this.updateCompute)
 
-        this.explosion.value.w = 0 // Reset potential explosion
+        this.explosion.value.w = 0 // Reinicia a explosão potencial
 
     }
 }

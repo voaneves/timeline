@@ -14,7 +14,7 @@ export class SocialArea extends Area
 
         this.center = this.references.items.get('center')[0].position
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -81,7 +81,7 @@ export class SocialArea extends Area
     {
         this.fwa = {}
 
-        // Confetti
+        // Confete
         let i = 0
         this.fwa.positions = [
             new THREE.Vector3(23.5, 0, -18.5),
@@ -97,10 +97,10 @@ export class SocialArea extends Area
         }
         this.fwa.popTimeout = setTimeout(pop, 2000)
         
-        // Interactive points
+        // Pontos interativos
         this.game.interactivePoints.temporaryHide()
 
-        // Input => start
+        // Input => inicia
         this.game.inputs.addActions([
             { name: 'startFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.k' ] },
             { name: 'winFWA', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.j' ] },
@@ -109,7 +109,7 @@ export class SocialArea extends Area
         {
             if(action.active)
             {
-                // View
+                // Vista
                 this.game.view.zoom.baseRatio = 0.55
                 this.game.view.zoom.ratio = 0.55
                 this.game.view.zoom.smoothedRatio = 0.55
@@ -120,7 +120,7 @@ export class SocialArea extends Area
                     this.game.view.setMode(View.MODE_FREE)
                 }, 1000)
 
-                // Weather
+                // Clima
                 this.game.weather.override.start(
                     {
                         humidity: 0,
@@ -131,7 +131,7 @@ export class SocialArea extends Area
                     0
                 )
         
-                // Day cycles
+                // Ciclos do dia
                 this.game.dayCycles.override.start(
                     {
                         progress: 0.87
@@ -139,7 +139,7 @@ export class SocialArea extends Area
                     0
                 )
                 
-                // Buttons
+                // Botões
                 document.querySelector('.js-menu-trigger').style.display = 'none'
                 document.querySelector('.js-map-trigger').style.display = 'none'
             }

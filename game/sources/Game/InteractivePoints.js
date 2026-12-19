@@ -67,10 +67,10 @@ export class InteractivePoints
         // const size = 2.25
         this.geometries = {}
 
-        // Bottom
+        // Base
         this.geometries.plane = new THREE.PlaneGeometry(2, 2)
 
-        // Label
+        // Rótulo
         this.geometries.label = new THREE.PlaneGeometry(1, 1, 1, 1)
         this.geometries.label.translate(0.5, 0, 0)
     }
@@ -84,7 +84,7 @@ export class InteractivePoints
         this.backColor = uniform(color('#0c243d'))
         this.frontColor = uniform(color('#ffffff'))
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, this.backColor.value, 'backColor')
@@ -99,7 +99,7 @@ export class InteractivePoints
 
         const iconOutput = Fn(([iconAlpha]) =>
         {
-            // Discard
+            // Descarte
             iconAlpha.lessThan(0.5).discard()
 
             return vec4(vec3(this.frontColor), 1)
@@ -107,7 +107,7 @@ export class InteractivePoints
 
         material.outputNode = iconOutput(texture(this.game.resources.interactivePointsKeyIconEnterTexture, vec2(uv().x, uv().y.oneMinus())).r)
 
-        // Mesh
+        // Malha
         const mesh = new THREE.Mesh(
             this.geometries.plane,
             material
@@ -154,7 +154,7 @@ export class InteractivePoints
             }
         })
 
-        // Save
+        // Salva
         this.keyIcon = mesh
     }
 
@@ -193,7 +193,7 @@ export class InteractivePoints
         // newPosition.y = 2.25
 
         /**
-         * Group
+         * Grupo
          */
         const group = new THREE.Group()
         group.rotation.reorder('YXZ')
@@ -205,13 +205,13 @@ export class InteractivePoints
         group.visible = (realm === (this.game.worldManager?.activeRealm ?? 'surface'))
         this.game.scene.add(group)
 
-        // Materials
+        // Materiais
         const materials = []
 
         /**
-         * Label
+         * Rótulo
          */
-        // Canvas (fixed width so the texture can be redrawn when the language changes)
+        // Canvas (largura fixa para a textura poder ser redesenhada quando o idioma muda)
         const getText = typeof text === 'function' ? text : () => text
         const height = 64
         const canvasWidth = 1024
@@ -270,19 +270,19 @@ export class InteractivePoints
 
             const text = texture(labelTexture, vec2(_uv.x.mul(contentRatio), _uv.y)).r
             
-            // Discard
+            // Descarte
             _uv.x.greaterThan(1).discard()
             _uv.x.lessThan(0).discard()
 
-            // Fogged back color
+            // Cor de trás com neblina
             const foggedBackColor = this.game.fog.strength.mix(this.backColor, this.game.fog.color)
 
-            // Final color
+            // Cor final
             const finalColor = mix(foggedBackColor, this.frontColor, text)
             return vec4(vec3(finalColor), 1)
         })()
 
-        // Mesh
+        // Malha
         const label = new THREE.Mesh(
             this.geometries.label,
             labelMaterial
@@ -300,7 +300,7 @@ export class InteractivePoints
         }
         updateLabelSize()
 
-        // Redraw on language change
+        // Redesenha ao trocar de idioma
         if(typeof text === 'function')
         {
             this.game.i18n.events.on('change', () =>
@@ -312,7 +312,7 @@ export class InteractivePoints
         }
 
         /**
-         * Diamond
+         * Losango
          */
         // Material
         const diamondMaterial = new THREE.MeshLambertNodeMaterial({ transparent: true, depthTest: true })
@@ -327,22 +327,22 @@ export class InteractivePoints
             const _uv = uv()
             const distance = max(_uv.x.sub(0.5).abs(), _uv.y.sub(0.5).abs()).mul(2)
 
-            // Line
+            // Linha
             const lineDistance = threshold.sub(distance).sub(lineOffset).abs()
             const line = step(lineDistance, lineThickness.mul(0.5))
 
-            // Discard
+            // Descarte
             distance.greaterThan(threshold).discard()
 
-            // Fogged back color
+            // Cor de trás com neblina
             const foggedBackColor = this.game.fog.strength.mix(this.backColor, this.game.fog.color)
 
-            // Final color
+            // Cor final
             const finalColor = mix(foggedBackColor, this.frontColor, line)
             return vec4(vec3(finalColor), 1)
         })()
 
-        // Mesh
+        // Malha
         const diamond = new THREE.Mesh(
             this.geometries.plane,
             diamondMaterial
@@ -410,9 +410,9 @@ export class InteractivePoints
         })
 
         /**
-         * Methods
+         * Métodos
          */
-        // Hide
+        // Oculta
         item.hide = () =>
         {
             if(item.state === InteractivePoints.STATE_HIDDEN)
@@ -438,7 +438,7 @@ export class InteractivePoints
 
             gsap.to(labelOffset, { value: 1, ease: 'power2.in', duration: 0.6, overwrite: true })
 
-            // Active item
+            // Item ativo
             if(this.activeItem && this.activeItem === item)
                 this.activeItem = null
 
@@ -447,7 +447,7 @@ export class InteractivePoints
                 item.hideCallback()
         }
 
-        // Open
+        // Abre
         item.reveal = () =>
         {
             if(item.state === InteractivePoints.STATE_OPEN)
@@ -475,14 +475,14 @@ export class InteractivePoints
             
             gsap.to(labelOffset, { value: 0, ease: 'power2.out', duration: 0.6, delay: 0.2, overwrite: true })
 
-            // Materials
+            // Materiais
             for(const material of item.materials)
             {
                 material.depthTest = false
                 material.needsUpdate = true
             }
 
-            // Reveal
+            // Revela
             this.sounds.reveal.play()
 
             // Callback
@@ -490,7 +490,7 @@ export class InteractivePoints
                 item.revealCallback()
         }
 
-        // Close
+        // Fecha
         item.conceal = () =>
         {
             if(item.state === InteractivePoints.STATE_CONCEALED)
@@ -511,7 +511,7 @@ export class InteractivePoints
             {
                 label.visible = false
 
-                // Materials
+                // Materiais
                 for(const material of item.materials)
                 {
                     material.depthTest = true
@@ -529,7 +529,7 @@ export class InteractivePoints
 
             gsap.to(labelOffset, { value: align === InteractivePoints.ALIGN_LEFT ? - 1 : 1, ease: 'power2.in', duration: 0.6, overwrite: true })
             
-            // Reveal
+            // Revela
             this.sounds.conceal.play()
 
             // Callback
@@ -537,7 +537,7 @@ export class InteractivePoints
                 item.concealCallback()
         }
 
-        // Interact
+        // Interage
         item.interact = () =>
         {
             gsap.to(threshold, { value: 0.6, ease: 'power2.out', duration: 0.1, overwrite: true, onComplete: () =>
@@ -550,7 +550,7 @@ export class InteractivePoints
                 item.interactCallback()
         }
 
-        // Show
+        // Exibe
         item.show = () =>
         {
             if(item.isIn)
@@ -562,11 +562,11 @@ export class InteractivePoints
         }
 
         /**
-         * Default state
+         * Estado padrão
          */
         if(state === InteractivePoints.STATE_CONCEALED)
         {
-            // Points not revealed yet => Force hidden and wait
+            // Pontos ainda não revelados => Força oculto e espera
             if(!this.revealed || this.temporaryHidden)
             {
                 item.state = InteractivePoints.STATE_HIDDEN
@@ -575,7 +575,7 @@ export class InteractivePoints
                     item.recoveryState = state
             }
 
-            // Points already revealed => Activate
+            // Pontos já revelados => Ativa
             else
             {
                 item.state = state
@@ -591,7 +591,7 @@ export class InteractivePoints
         }
 
         /**
-         * Debug
+         * Depuração
          */
         if(this.game.debug.active)
         {
@@ -607,13 +607,13 @@ export class InteractivePoints
 
     update()
     {
-        // Player testing (not cursor intersect)
+        // Teste pelo jogador (não pela interseção do cursor)
         const distanceTraveled = Math.hypot(
             this.playerPosition.value.x - this.game.player.position2.x,
             this.playerPosition.value.y - this.game.player.position2.y
         )
 
-        // Only update is moved enough
+        // Só atualiza se moveu o suficiente
         if(distanceTraveled > 0.2 || this.needsTest)
         {
             this.needsTest = false
@@ -651,14 +651,14 @@ export class InteractivePoints
 
             if(activeItem)
             {
-                // Activate item change => Deactivate old
+                // Troca do item ativo => Desativa o antigo
                 if(activeItem !== this.activeItem && this.activeItem !== null)
                 {
                     this.activeItem.isIn = false
                     this.activeItem.conceal()
                 }
 
-                // Activate new active item
+                // Ativa o novo item ativo
                 if(!activeItem.isIn || this.activeItem === null)
                 {
                     this.activeItem = activeItem

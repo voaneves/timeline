@@ -25,7 +25,7 @@ export class KonamiCode
 
         const callback = (event) =>
         {
-            // Ignore typing inside form fields
+            // Ignora digitação dentro de campos de formulário
             const target = event.target
             if(target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))
             {
@@ -93,7 +93,7 @@ export class KonamiCode
             [ 'vehicle', vehicleFile, 'gltf' ],
         ])
 
-        // The scene is consumed (and disposed on destroy): don't keep it in the loader cache
+        // A cena é consumida (e descartada no destroy): não mantém no cache do loader
         this.game.resourcesLoader.cache.delete(vehicleFile)
             
         this.game.world.visualVehicle.destroy()
@@ -110,7 +110,7 @@ export class KonamiCode
 
         this.activationCount++
 
-        // Achievement
+        // Conquista
         this.game.achievements.setProgress('konami', 1)
     }
 }

@@ -29,11 +29,11 @@ class CheapDOFNode extends Node
 	{
 		const outputNode = Fn( () =>
 		{
-			// Strength
+			// Intensidade
 			const strength = uv().y.sub(0.5).abs().smoothstep(this.start, this.end).mul(this.strength)
 			// return vec4(vec3(strength), 1)
 
-			// Hash blur
+			// Blur com hash
 			const blurOutput = hashBlur(this.textureNode, strength.mul(this.amount), {
 				repeats: this.repeats,
 				premultipliedAlpha: true

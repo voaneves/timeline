@@ -32,7 +32,7 @@ export class Objects
          */
         if(_visualDescription && _visualDescription.model)
         {
-            // Default parameters
+            // Parâmetros padrão
             const visualDescription = {
                 updateMaterials: true,
                 castShadow: true,
@@ -46,11 +46,11 @@ export class Objects
             visual.object3D = _visualDescription.model
             visual.parent = visualDescription.parent
 
-            // Update materials
+            // Atualiza os materiais
             if(visualDescription.updateMaterials)
                 this.game.materials.updateObject(visualDescription.model)
 
-            // Update shadows
+            // Atualiza as sombras
             if(visualDescription.castShadow || visualDescription.receiveShadow)
             {
                 visualDescription.model.traverse(_child =>
@@ -67,16 +67,16 @@ export class Objects
                 })
             }
 
-            // Add to scene
+            // Adiciona à cena
             if(visualDescription.parent !== null)
                 visualDescription.parent.add(visual.object3D)
 
-            // Save
+            // Salva
             object.visual = visual
         }
 
         /**
-         * Physical
+         * Física
          */
         if(_physicalDescription)
         {
@@ -84,7 +84,7 @@ export class Objects
         }
 
         /**
-         * Save physical in visual and vis versa
+         * Salva o físico no visual e vice-versa
          */
         if(object.physical)
         {
@@ -96,12 +96,12 @@ export class Objects
         }
 
         /**
-         * Save
+         * Salva
          */
         this.key++
         this.list.set(this.key, object)
 
-        // If sleeping, not enabled or fixed apply transform directly
+        // Se estiver dormindo, desativado ou fixo, aplica a transformação direto
         if(object.visual && object.physical)
         {
             if(_physicalDescription.sleeping || !_physicalDescription.enabled || object.physical.type === 'fixed')
@@ -125,7 +125,7 @@ export class Objects
 
         if(physical)
         {
-            // Define type
+            // Define o tipo
             if(typeof _physicalDescription.type === 'undefined')
             {
                 _physicalDescription.type = 'fixed'
@@ -136,15 +136,15 @@ export class Objects
                     _physicalDescription.type = 'kinematicPositionBased'
             }
 
-            // Restitution
+            // Restituição
             if(typeof _model.userData.restitution !== 'undefined')
                 _physicalDescription.restitution = _model.userData.restitution
 
-            // Friction
+            // Atrito
             if(typeof _model.userData.friction !== 'undefined')
                 _physicalDescription.friction = _model.userData.friction
 
-            // Category
+            // Categoria
             if(typeof _model.userData.category !== 'undefined')
                 _physicalDescription.category = _model.userData.category
 
@@ -218,10 +218,10 @@ export class Objects
                 if(typeof _child.userData.category !== 'undefined')
                     collider.category = _child.userData.category
 
-                // Collider found
+                // Collider encontrado
                 if(collider.shape)
                 {
-                    // Save
+                    // Salva
                     colliders.push(collider)
 
                     // Remove
@@ -230,7 +230,7 @@ export class Objects
             }
         }
         
-        // Add
+        // Adiciona
         return [
             { ..._visualDescription, model: _model },
             physical ? { ..._physicalDescription, colliders: colliders } : null
@@ -239,7 +239,7 @@ export class Objects
 
     addFromModel(_model, _visualDescription = {}, _physicalDescription = {})
     {
-        // Add
+        // Adiciona
         return this.add(...this.getFromModel(_model, _visualDescription, _physicalDescription))
     }
 
@@ -263,12 +263,12 @@ export class Objects
         object.physical.body.resetForces()
         object.physical.body.resetTorques()
 
-        // Wait a second and reactivate
+        // Espera um segundo e reativa
         this.game.ticker.wait(1, () =>
         {
             object.physical.body.setEnabled(isEnabled)
 
-            // Sleep
+            // Dorme
             if(object.physical.initialState.sleeping)
                 object.physical.body.sleep()
 
@@ -338,7 +338,7 @@ export class Objects
         {
             const position = _object.physical ? _object.physical.body.translation(this.tempPosition) : null
 
-            // Apply physical to visual
+            // Aplica o físico ao visual
             if(
                 _object.visual &&
                 _object.physical &&
@@ -371,7 +371,7 @@ export class Objects
                     this.resetObject(_object)
                 }
 
-                // Far from view => Reset
+                // Longe da vista => Reinicia
                 if(objectsNeedDistanceTest)
                 {
                     const distanceToView = Math.hypot(this.roundedViewPosition.x - position.x, this.roundedViewPosition.z - position.z)

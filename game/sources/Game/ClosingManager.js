@@ -14,7 +14,7 @@ export class ClosingManager
             { name: 'pause', categories: [ 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Gamepad.start' ] }
         ])
         
-        // Close input => Go through everything that can be closed (top-most layer only)
+        // Input de fechar => Percorre tudo que pode ser fechado (só a camada do topo)
         this.game.inputs.events.on('close', (action) =>
         {
             if(!action.active)
@@ -23,19 +23,19 @@ export class ClosingManager
             if(this.game.reveal?.ignition?.active)
                 return
 
-            // Whispers flag select => Close
+            // Seleção de bandeira dos sussurros => Fecha
             if(this.game.world.whispers?.menu.inputFlag.isOpen)
                 this.game.world.whispers.menu.inputFlag.close()
 
-            // Circuit flag select => Close
+            // Seleção de bandeira do circuito => Fecha
             else if(this.game.world.areas?.circuit?.menu?.inputFlag?.isOpen)
                 this.game.world.areas.circuit.menu.inputFlag.close()
             
-            // Modal open or opening => Close
+            // Modal aberto ou abrindo => Fecha
             else if(this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING)
                 this.game.modals.close()
             
-            // Menu open or opening => Close
+            // Menu aberto ou abrindo => Fecha
             else if(this.game.menu.state === Menu.OPEN || this.game.menu.state === Menu.OPENING)
                 this.game.menu.close()
 
@@ -47,11 +47,11 @@ export class ClosingManager
             else if(this.game.world.areas?.circuit?.active)
                 this.game.world.areas.circuit.stopActiveGame(true)
 
-            // Projects => Close
+            // Projetos => Fecha
             else if(this.game.world.areas?.projects && (this.game.world.areas?.projects.state === ProjectsArea.STATE_OPEN || this.game.world.areas?.projects.state === ProjectsArea.STATE_OPENING))
                 this.game.world.areas.projects.close()
 
-            // Nothing opened and used the keyboard Escape key => Open default menu
+            // Nada aberto e usou a tecla Escape do teclado => Abre o menu padrão
             else if(
                 action.activeKeys.has('Keyboard.Escape') &&
                 !this.game.worldManager?.transitioning &&
@@ -60,7 +60,7 @@ export class ClosingManager
                 this.game.menu.open()
         })
 
-        // Pause input => Close menu or open menu  intro
+        // Input de pausa => Fecha o menu ou abre o menu  intro
         this.game.inputs.events.on('pause', (action) =>
         {
             if(action.active)
@@ -84,7 +84,7 @@ export class ClosingManager
 
         }
 
-        // On modal open => Close menu & active cinematics
+        // Ao abrir modal => Fecha o menu e as cinemáticas ativas
         this.game.modals.events.on('open', () =>
         {
             closeActiveCinematics()
@@ -92,7 +92,7 @@ export class ClosingManager
                 this.game.menu.close()
         })
 
-        // On menu open => Close modal & active cinematics
+        // Ao abrir menu => Fecha o modal e as cinemáticas ativas
         this.game.menu.events.on('open', () =>
         {
             closeActiveCinematics()
@@ -100,7 +100,7 @@ export class ClosingManager
                 this.game.modals.close()
         })
 
-        // On modal close => Go to wandering or racing (only if neither menu, modal, transition, nor ignition is active)
+        // Ao fechar modal => Vai para wandering ou racing (só se nenhum menu, modal, transição ou ignição estiver ativo)
         const modalMenuCloseCallback = () =>
         {
             const modalActive = this.game.modals.state === Modals.OPEN || this.game.modals.state === Modals.OPENING

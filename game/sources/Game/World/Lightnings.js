@@ -14,7 +14,7 @@ export class Lightnings
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -32,7 +32,7 @@ export class Lightnings
         this.group = new THREE.Group()
         this.game.scene.add(this.group)
 
-        // Debug
+        // Depuração
         this.hitChancesBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this,
@@ -67,7 +67,7 @@ export class Lightnings
     {
         this.sounds = {}
 
-        // Near
+        // Perto
         {
             const paths = [
                 'sounds/thunder/near/THUNDER_GEN-HDF-23300.mp3',
@@ -103,7 +103,7 @@ export class Lightnings
             }
         }
 
-        // Distant
+        // Distante
         {
             const paths = [
                 'sounds/thunder/distant/Thunder32GentleCr SIG014001.mp3',
@@ -166,7 +166,7 @@ export class Lightnings
 
         const finalPosition = varying(vec3())
 
-        // Position node
+        // Nó de posição
         this.anticipationParticles.positionNode = Fn(([_startTime]) =>
         {
             const localTime = this.game.ticker.elapsedScaledUniform.sub(_startTime)
@@ -178,7 +178,7 @@ export class Lightnings
             return finalPosition
         })
 
-        // Scale node
+        // Nó de escala
         this.anticipationParticles.scaleNode = Fn(([_startTime]) =>
         {
             const localTime = this.game.ticker.elapsedScaledUniform.sub(_startTime)
@@ -189,7 +189,7 @@ export class Lightnings
             return finalScale
         })
 
-        // Create
+        // Cria
         this.anticipationParticles.create = (coordinates, rng) =>
         {
             // Uniforms
@@ -227,7 +227,7 @@ export class Lightnings
         this.arc = {}
         this.arc.duration = 3
 
-        // Geometry
+        // Geometria
         const points = []
         const pointsCount = 15
         const height = 15
@@ -250,7 +250,7 @@ export class Lightnings
         const easeOutUniform = uniform(5)
         const driftAmplitudeUniform = uniform(1)
 
-        // Vertex Node
+        // Nó de vértice
         this.arc.vertexNode = Fn(([_startTime]) =>
         {
             const ratio = attribute('ratio')
@@ -282,7 +282,7 @@ export class Lightnings
             return cameraProjectionMatrix.mul(viewPosition)
         })
 
-        // Create
+        // Cria
         this.arc.create = (coordinates, rng) =>
         {
             // Uniforms
@@ -347,7 +347,7 @@ export class Lightnings
         this.explosionParticles.positionAttribute = instancedArray(positionArray, 'vec3').toAttribute()
         this.explosionParticles.scaleAttribute = instancedArray(scaleArray, 'float').toAttribute()
 
-        // Geometry
+        // Geometria
         this.explosionParticles.geometry = new THREE.PlaneGeometry()
 
         // Uniforms
@@ -355,7 +355,7 @@ export class Lightnings
         const radiusUniform = uniform(3)
         const easeOutUniform = uniform(8)
 
-        // Position node
+        // Nó de posição
         this.explosionParticles.positionNode = Fn(([_startTime]) =>
         {
             const localTime = this.game.ticker.elapsedScaledUniform.sub(_startTime)
@@ -367,7 +367,7 @@ export class Lightnings
             return newPosition
         })
 
-        // Scale node
+        // Nó de escala
         this.explosionParticles.scaleNode = Fn(([_startTime]) =>
         {
             const localTime = this.game.ticker.elapsedScaledUniform.sub(_startTime)
@@ -376,7 +376,7 @@ export class Lightnings
             return finalScale
         })
 
-        // Create
+        // Cria
         this.explosionParticles.create = (coordinates, rng) =>
         {
             const startTime = uniform(this.game.ticker.elapsedScaled)
@@ -430,27 +430,27 @@ export class Lightnings
     {
         const disposables = []
         
-        // Anticipation
+        // Antecipação
         disposables.push(this.anticipationParticles.create(coordinates, rng))
 
         gsap.delayedCall(this.anticipationParticles.duration, () =>
         {
-            // Sound
+            // Som
             this.sounds.near[Math.floor(Math.random() * this.sounds.near.length)].play(coordinates)
 
-            // Game explosion
+            // Explosão do jogo
             const vehicleHit = this.game.explosions.explode(coordinates, 7, 4, true)
 
             if(this.game.reveal.step === 2 && vehicleHit)
                 this.game.achievements.setProgress('lightning', 1)
             
-            // Arc
+            // Arco
             disposables.push(this.arc.create(coordinates, rng))
 
-            // Explosion particles
+            // Partículas de explosão
             disposables.push(this.explosionParticles.create(coordinates, rng))
 
-            // Wait and destroy
+            // Espera e destrói
             const duration = Math.max(this.arc.duration, this.explosionParticles.duration)
             gsap.delayedCall(duration, () =>
             {
@@ -475,11 +475,11 @@ export class Lightnings
 
             const rng = alea(this.currentSecond)
 
-            // Normal lightning
+            // Raio normal
             if(rng() < this.hitChances)
                 this.createRandom(rng)
 
-            // Distant thunder
+            // Trovão distante
             else
             {
                 const rng = alea(this.currentSecond + 999)

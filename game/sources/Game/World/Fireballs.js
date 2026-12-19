@@ -15,7 +15,7 @@ export class Fireballs
         this.emissiveColorB = uniform(color('orange'))
         this.emissiveStrength = uniform(8)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -38,7 +38,7 @@ export class Fireballs
         const progress = uniform(0.5)
         material.outputNode = Fn(() =>
         {
-            // Noise
+            // Ruído
             const noiseUvX = positionGeometry.yz.mul(0.8)
             const noiseUvY = positionGeometry.xz.mul(0.8).add(0.8)
             const noiseUvZ = positionGeometry.xy.mul(0.8).add(1.6)
@@ -56,11 +56,11 @@ export class Fireballs
                 noiseZ.mul(blending.z),
             ).remap(0.15, 0.9, 0, 1).toVar()
             
-            noise.mulAssign(positionWorld.y.mul(2).clamp(0, 1)) // Apply floor attenuation
+            noise.mulAssign(positionWorld.y.mul(2).clamp(0, 1)) // Aplica a atenuação pelo chão
             
-            noise.subAssign(progress) // Apply progress
+            noise.subAssign(progress) // Aplica o progresso
 
-            // Emissive
+            // Emissivo
             const emissiveColor = mix(
                 this.emissiveColorA,
                 this.emissiveColorB,
@@ -68,20 +68,20 @@ export class Fireballs
             )
             emissiveColor.mulAssign(this.emissiveStrength)
 
-            // Goo
-            const gooColor = this.game.fog.strength.mix(vec3(0), this.game.fog.color) // Fog
+            // Gosma
+            const gooColor = this.game.fog.strength.mix(vec3(0), this.game.fog.color) // Neblina
 
-            // Mix
+            // Mistura
             const gooMask = step(noise, 0.1)
             const finalColor = mix(emissiveColor, gooColor, gooMask)
 
-            // Discard
+            // Descarte
             noise.lessThan(0).discard()
 
             return vec4(vec3(finalColor), 1)
         })()
 
-        // Mesh
+        // Malha
         const mesh = new THREE.Mesh(this.geometry, material)
         mesh.position.copy(coordinates)
         mesh.rotation.reorder('XYZ')
@@ -89,16 +89,16 @@ export class Fireballs
         mesh.rotation.y = Math.random() * Math.PI * 2
         this.game.scene.add(mesh)
 
-        // Animate
+        // Anima
         const scale = { value: 0 }
         gsap.fromTo(scale, { value: 0.5 }, { value: fireRadius, duration: 0.6, delay: 0, ease: 'power3.out', onUpdate: () => { mesh.scale.setScalar(scale.value) } })
         gsap.fromTo(mesh.rotation, { z: 0 }, { z: - 1 , duration: 2.25, delay: 0, ease: 'linear' })
         gsap.fromTo(progress, { value: 0.15 }, { value: 1, duration: 2, delay: 0.25, ease: 'linear' })
 
-        // Trigger explosion
+        // Dispara a explosão
         this.game.explosions.explode(coordinates, explosionRadius, 8)
 
-        // Dispose
+        // Descarta
         gsap.delayedCall(2.25, () =>
         {
             mesh.removeFromParent()

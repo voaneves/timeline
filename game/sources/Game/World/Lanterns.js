@@ -7,22 +7,22 @@ export class Lanterns
     {
         this.game = getGame()
 
-        // Base and references
+        // Base e referências
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.lanternsModel.scene.children)
 
-        // Setup base
+        // Configura a base
         for(const child of base.children)
         {
-            child.name = child.name.replace(/[0-9]+$/i, '') // Set clear name to retrieve it later as instances
+            child.name = child.name.replace(/[0-9]+$/i, '') // Define um nome claro para recuperá-lo depois como instances
             child.castShadow = true
             child.receiveShadow = true
             child.frustumCulled = false
         }
 
-        // Update materials 
+        // Atualiza os materiais 
         this.game.materials.updateObject(base)
         
-        // Objects
+        // Objetos
         this.objects = []
         for(const reference of references)
         {
@@ -54,10 +54,10 @@ export class Lanterns
             )
         }
 
-        // Instanced group
+        // Grupo instanced
         this.instancedGroup = new InstancedGroup(references, base)
 
-        // Tick update
+        // Atualização por tick
         this.game.ticker.events.on('tick', () =>
         {
             for(const object of this.objects)

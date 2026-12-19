@@ -47,7 +47,7 @@ export class Tabs
             )
         }
 
-        // Default
+        // Padrão
         if(defaultItem)
             this.goTo(defaultItem.name)
     }
@@ -82,23 +82,23 @@ export class Tabs
 
     goTo(itemName)
     {
-        // Same
+        // Igual
         if(itemName === this.items.current?.name)
             return
 
-        // Couldn't find content
+        // Conteúdo não encontrado
         const contentItem = this.items.list.get(itemName)
         if(!contentItem)
             return
 
-        // Old content
+        // Conteúdo antigo
         if(this.items.current)
         {
             this.items.current.contentElement.classList.remove('is-active')
             this.items.current.navigationElement.classList.remove('is-active')
         }
 
-        // New content
+        // Conteúdo novo
         this.items.current = contentItem
         this.items.current.contentElement.classList.add('is-active')
         this.items.current.navigationElement.classList.add('is-active')

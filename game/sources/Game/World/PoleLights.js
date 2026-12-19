@@ -10,7 +10,7 @@ export class PoleLights
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -19,11 +19,11 @@ export class PoleLights
             })
         }
 
-        // Base and references
+        // Base e referências
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.poleLightsModel.scene.children)
         this.references = references
         
-        // Setup base
+        // Configuração da base
         for(const child of base.children)
         {
             child.name = child.name.replace(/[0-9]+$/i, '') // Set clear name to retrieve it later as instances
@@ -31,10 +31,10 @@ export class PoleLights
             child.receiveShadow = true
         }
 
-        // Update materials 
+        // Atualiza materiais 
         this.game.materials.updateObject(base)
 
-        // Create instanced group
+        // Cria o grupo instanciado
         this.instancedGroup = new InstancedGroup(this.references, base, false)
 
         this.glass = this.instancedGroup.meshes.find(mesh => mesh.instance.name === 'glass').instance

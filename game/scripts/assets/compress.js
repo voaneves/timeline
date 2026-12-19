@@ -55,7 +55,7 @@ const hasToktx = () =>
 }
 
 /**
- * Models
+ * Modelos
  */
 {
     const files = (await glob(`${directory}/**/*.glb`)).map(toPosix).filter(p => !/-(draco|ktx|compressed)\.glb$/.test(p))
@@ -91,7 +91,7 @@ const hasToktx = () =>
 }
 
 /**
- * Textures
+ * Texturas
  */
 {
     if(!hasToktx())
@@ -133,7 +133,7 @@ const hasToktx = () =>
 }
 
 /**
- * UI images
+ * Imagens da interface
  */
 {
     const files = (await glob(`${directory}/ui/**/*.{png,jpg}`)).map(toPosix)

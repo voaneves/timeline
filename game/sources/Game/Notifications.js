@@ -60,10 +60,10 @@ export class Notifications
 
     show(html = '', type = '', duration = 3, clickCallback = null, id = null)
     {
-        // Pending
+        // Pendente
         if(this.current)
         {
-            // Test if last has same ID to avoid spam
+            // Testa se o último tem o mesmo ID para evitar spam
             if(id !== null)
             {
                 const withSameId = this.pendings.find(([a, b, c, d, lastId]) => lastId === id)
@@ -74,7 +74,7 @@ export class Notifications
                 }
             }
 
-            // Limit the queue: drop the oldest pending when it grows too much
+            // Limita a fila: descarta a pendente mais antiga quando ela cresce demais
             if(this.pendings.length >= Notifications.MAX_PENDINGS)
                 this.pendings.shift()
 
@@ -100,7 +100,7 @@ export class Notifications
         item.element.append(item.timeBar)
 
         // Remove the item once its leave transition ends (with a timeout fallback
-        // for when `transitionend` never fires: hidden tab, reduced motion, etc.)
+        // para quando `transitionend` nunca dispara: aba oculta, movimento reduzido etc.)
         item.removed = false
         item.remove = () =>
         {

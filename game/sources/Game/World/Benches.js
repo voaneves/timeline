@@ -7,19 +7,19 @@ export class Benches
     {
         this.game = getGame()
 
-        // Base and references
+        // Base e referências
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.benchesModel.scene.children)
         base.castShadow = true
         base.receiveShadow = true
         base.frustumCulled = true
 
-        // Descriptions > To extract colliders
+        // Descrições > Para extrair colliders
         const descriptions = this.game.objects.getFromModel(base, {}, {})
         
-        // Update materials 
+        // Atualiza materiais 
         this.game.materials.updateObject(base)
 
-        // Objects
+        // Objetos
         this.objects = []
         for(const reference of references)
         {
@@ -48,10 +48,10 @@ export class Benches
         }
 
 
-        // Instanced group
+        // Grupo instanciado
         this.instancedGroup = new InstancedGroup(references, base)
 
-        // Tick update
+        // Atualização por tick
         this.game.ticker.events.on('tick', () =>
         {
             for(const object of this.objects)

@@ -257,25 +257,27 @@ export default ({ mode }) =>
         : (compressed || env.VITE_COMPRESSED_MODELS === '1' || env.VITE_COMPRESSED_MODELS === 'true')
 
     return {
-        root: 'sources/', // Sources files (typically where index.html is)
-        envDir: '../',  // Directory where the env file is located
+        root: 'sources/', // Fontes (onde fica o index.html)
+        envDir: '../',  // Pasta do arquivo .env
         publicDir: '../static/', // Path from "root" to static assets (files that are served as they are)
-        base: './', // Public path (what's after the domain)
+        base: './', // Caminho público (o que vem depois do domínio)
         define:
         {
+            // Normalizados para '1' ou '': o código testa com `!!` ou `=== '1'`, e 'false'/'0' no .env não ligam nada
+            'import.meta.env.VITE_COMPRESSED': JSON.stringify(compressed ? '1' : ''),
             'import.meta.env.VITE_COMPRESSED_MODELS': JSON.stringify(compressedModels ? '1' : ''),
         },
         server:
         {
             // https: true,
-            host: true, // Open to local network and display URL
+            host: true, // Abre para a rede local e mostra a URL
             open: false
         },
         build:
         {
-            outDir: '../dist', // Output in the dist/ folder
-            emptyOutDir: true, // Empty the folder first
-            sourcemap: false, // Add sourcemap
+            outDir: '../dist', // Saída na pasta dist/
+            emptyOutDir: true, // Esvazia a pasta antes
+            sourcemap: false, // Gera sourcemap
             rolldownOptions:
             {
                 // Duas paginas: o jogo e a versao em texto

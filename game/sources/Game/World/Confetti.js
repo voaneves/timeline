@@ -10,7 +10,7 @@ export class Confetti
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -32,7 +32,7 @@ export class Confetti
 
         this.createPool()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, this.colorsUniform.array[0], 'color0')
@@ -81,22 +81,22 @@ export class Confetti
 
             material.positionNode = Fn(() =>
             {
-                // Realize nodes so that the shadow updates too
+                // Realiza os nós para que a sombra também atualize
                 instance(instanceMatrix).toStack()
 
                 const basePosition = positionLocal
 
-                // Progress
+                // Progresso
                 const progressStart = rest.mul(randomProgressBuffer)
                 const progressEnd = progressStart.add(confetti.amplitudeUniform)
                 const progress = remapClamp(confetti.progressUniform, progressStart, progressEnd, 0, 1).toVar()
                 progress.assign(progress.oneMinus().pow(3).oneMinus())
 
-                // Scale
+                // Escala
                 const scale = progress.sub(0.5).mul(2).abs().oneMinus().mul(20).min(1)
                 basePosition.mulAssign(scale)
 
-                // Position
+                // Posição
                 const baseX = sin(angleBuffer)
                 const baseZ = cos(angleBuffer)
 
@@ -107,7 +107,7 @@ export class Confetti
 
                 const finalPosition = vec3(basePosition.x.add(x), basePosition.y.add(y), basePosition.z.add(z))
 
-                // Projection
+                // Projeção
                 return finalPosition
             })()
 

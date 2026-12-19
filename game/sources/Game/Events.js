@@ -29,7 +29,7 @@ export class Events
         if(!(buckets instanceof Map))
             return this
 
-        // Remove specific
+        // Remove específico
         if(typeof _callback === 'function')
         {
             for(const callbacks of buckets.values())
@@ -41,7 +41,7 @@ export class Events
             }
         }
 
-        // Remove all
+        // Remove todos
         else
         {
             delete this.callbacks[_name]

@@ -9,18 +9,18 @@ export class ExplosiveCrates
     {
         this.game = getGame()
 
-        // Base and references
+        // Base e referências
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.explosiveCratesModel.scene.children)
         this.references = references
         
-        // Setup base
+        // Configura a base
         base.castShadow = true
         base.receiveShadow = true
 
-        // Update materials 
+        // Atualiza os materiais 
         this.game.materials.updateObject(base)
 
-        // Create instanced group
+        // Cria o grupo instanciado
         this.instancedGroup = new InstancedGroup(this.references, base)
 
         this.items = []
@@ -66,7 +66,7 @@ export class ExplosiveCrates
 
         this.setSounds()
 
-        // Tick update
+        // Atualização do tick
         this.game.ticker.events.on('tick', () =>
         {
             for(const crate of this.items)
@@ -81,7 +81,7 @@ export class ExplosiveCrates
     {
         this.sounds = {}
 
-        // Click sound
+        // Som de clique
         this.sounds.triggerClick = this.game.audio.register({
             path: 'sounds/clicks/Source Metal Clicks Delicate Light Sharp Clip Mid 07.mp3',
             autoplay: false,
@@ -137,7 +137,7 @@ export class ExplosiveCrates
 
         gsap.delayedCall(0.4, () =>
         {
-            // Sound
+            // Som
             this.sounds.explosions[Math.floor(Math.random() * this.sounds.explosions.length)].play(crate.reference.position)
 
             // Explode
@@ -152,12 +152,12 @@ export class ExplosiveCrates
                     other.disturbed = true
             }
 
-            // Disable
+            // Desativa
             this.game.objects.disable(crate.object)
-            crate.object.visual.object3D.position.y += 100 // Hide the instance reference
+            crate.object.visual.object3D.position.y += 100 // Oculta a referência da instância
             crate.object.visual.object3D.needsUpdate = true
 
-            // Achievements
+            // Conquistas
             this.game.achievements.setProgress('explosiveCrates', crate.id)
         })
     }
@@ -178,7 +178,7 @@ export class ExplosiveCrates
         
         this.instancedGroup.needsUpdate = true
 
-        // Disable every other object to prevent explosion trigger
+        // Desativa todos os outros objetos para evitar disparo de explosão
         this.game.objects.list.forEach((object) =>
         {
             // console.log(this.game.objects)
@@ -195,7 +195,7 @@ export class ExplosiveCrates
                 {
                     object.physical.body.setEnabled(true)
 
-                    // Sleep
+                    // Dorme
                     if(object.physical.initialState.sleeping)
                         object.physical.body.sleep()
 

@@ -113,7 +113,7 @@ export class Intro
 
         this.circle.mesh = mesh
 
-        // Hide
+        // Esconde
         this.circle.hide = (callback = null) =>
         {
             const dummy = { scale: 1 }
@@ -146,15 +146,15 @@ export class Intro
     {
         this.text = {}
 
-        // Geometry
+        // Geometria
         const scale = 1.3
         const geometry = new THREE.PlaneGeometry(2 * scale, 1 * scale)
 
-        // Texture
+        // Textura
         this.text.textures = new Map()
         this.text.updateTexture = async () =>
         {
-            // Define name
+            // Define o nome
             let name = 'mouseKeyboard'
             
             if(this.game.inputs.mode === Inputs.MODE_GAMEPAD)
@@ -173,7 +173,7 @@ export class Intro
                 name = 'touch'
             }
 
-            // Load, set and save texture
+            // Carrega, define e salva a textura
             let cachedTexture = this.text.textures.get(name)
             if(!cachedTexture)
             {
@@ -200,7 +200,7 @@ export class Intro
 
                         this.text.textures.set(name, loadedTexture)
 
-                        // Update material and mesh
+                        // Atualiza o material e a malha
                         material.outputNode = Fn(() =>
                         {
                             texture(loadedTexture, vec2(uv().x, uv().y.oneMinus())).r.lessThan(0.5).discard()
@@ -213,7 +213,7 @@ export class Intro
             }
             else
             {
-                // Update material and mesh
+                // Atualiza o material e a malha
                 material.outputNode = Fn(() =>
                 {
                     texture(cachedTexture, vec2(uv().x, uv().y.oneMinus())).r.lessThan(0.5).discard()
@@ -246,13 +246,13 @@ export class Intro
     {
         this.soundButton = {}
 
-        // Texture
+        // Textura
         const texture = this.game.resources.soundTexture
         
         if(this.game.audio.mute.active)
             texture.offset.x = 0.5
 
-        // Geometry
+        // Geometria
         const scale = 0.5
         const geometry = new THREE.PlaneGeometry(50 / 38 * scale, 1 * scale)
 
@@ -265,13 +265,13 @@ export class Intro
             outputNode: vec4(vec3(1).mul(intensity), 1)
         })
 
-        // Mesh
+        // Malha
         const mesh = new THREE.Mesh(geometry, material)
         mesh.position.x = 0.38
         mesh.position.y = - 1
         this.label.add(mesh)
 
-        // Intersect
+        // Interseção
         const position = this.label.position.clone()
         position.x += 0.38
         position.y += - 1
@@ -362,17 +362,17 @@ export class Intro
         this.destroyed = true
         this.label.removeFromParent()
 
-        // Geometries
+        // Geometrias
         this.circle.mesh.geometry.dispose()
         this.soundButton.mesh.geometry.dispose()
         this.text.mesh.geometry.dispose()
 
-        // Materials
+        // Materiais
         this.circle.mesh.material.dispose()
         this.soundButton.mesh.material.dispose()
         this.text.mesh.material.dispose()
 
-        // Textures
+        // Texturas
         this.game.resources.soundTexture.dispose()
 
         this.text.textures.forEach((value, key) =>
@@ -380,7 +380,7 @@ export class Intro
             value.dispose()
         })
         
-        // Events
+        // Eventos
         this.game.ticker.events.off('tick', this.update)
         this.game.inputs.gamepad.events.off('typeChange', this.text.updateTexture)
         this.game.inputs.events.off('modeChange', this.text.updateTexture)

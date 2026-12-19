@@ -47,7 +47,7 @@ export class Wind
             this.update()
         }, 9)
 
-        // Debug
+        // Depuração
         this.strengthBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this.strength,
@@ -71,7 +71,7 @@ export class Wind
 
     update()
     {
-        // Apply weather
+        // Aplica o clima
         this.strengthBinding.update()
         this.localTime.value += this.game.ticker.deltaScaled * this.timeFrequency * this.strength.value
     }

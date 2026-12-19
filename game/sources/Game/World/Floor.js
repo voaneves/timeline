@@ -9,7 +9,7 @@ export class Floor
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -42,12 +42,12 @@ export class Floor
         }
         updateGridMetrics()
 
-        // Geometry
+        // Geometria
         let geometry = new THREE.PlaneGeometry(this.size, this.size, this.subdivisions, this.subdivisions)
         geometry.rotateX(-Math.PI * 0.5)
         geometry.deleteAttribute('normal')
 
-        // Terrain data
+        // Dados do terreno
         const terrainData = this.game.terrain.terrainNode(positionWorld.xz)
         const slabHighColor = uniform(color('#f7e5c2'))
         const slabLowColor = uniform(color('#b3957a'))
@@ -80,7 +80,7 @@ export class Floor
             hasLightBounce: false,
             wireframe: false
         })
-        // Displacement
+        // Deslocamento
         material.positionNode = Fn(() =>
         {
             const uvDim = min(min(uv().x, uv().y).mul(20), 1)
@@ -91,13 +91,13 @@ export class Floor
             return newPosition
         })()
 
-        // Mesh
+        // Malha
         this.mesh = new THREE.Mesh(geometry, material)
         this.mesh.receiveShadow = true
         // this.mesh.castShadow = true
         this.game.scene.add(this.mesh)
 
-        // Resize
+        // Redimensiona
         this.game.viewport.events.on('throttleChange', () =>
         {
             updateGridMetrics()
@@ -122,7 +122,7 @@ export class Floor
 
     setPhysical()
     {
-        // Extract heights from geometry
+        // Extrai as alturas da geometria
         const positionAttribute = this.geometry.attributes.position
         const totalCount = positionAttribute.count
         const rowsCount = Math.sqrt(totalCount)
@@ -184,7 +184,7 @@ export class Floor
         this.mesh.position.x = Math.round(this.game.view.optimalArea.position.x / this.cellSize) * this.cellSize
         this.mesh.position.z = Math.round(this.game.view.optimalArea.position.z / this.cellSize) * this.cellSize
 
-        // Bedrock
+        // Rocha-base
         if(
             Math.abs(this.game.player.position.x) > this.game.terrain.size / 2 - this.bedRock.halfWidth ||
             Math.abs(this.game.player.position.z) > this.game.terrain.size / 2 - this.bedRock.halfWidth

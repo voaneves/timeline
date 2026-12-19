@@ -13,10 +13,10 @@ export class Scenery
         const model = [...this.game.resources.sceneryModel.scene.children]
         for(const child of model)
         {
-            // Add
+            // Adiciona
             if(typeof child.userData.prevent === 'undefined' || child.userData.prevent === false)
             {
-                // Objects
+                // Objetos
                 this.game.objects.addFromModel(
                     child,
                     {
@@ -46,7 +46,7 @@ export class Scenery
     {
         this.road = {}
 
-        // Mesh and material
+        // Malha e material
         const roadRefs = this.references.items.get('road')
         const mesh = roadRefs?.[0]
         if(!mesh)
@@ -68,10 +68,10 @@ export class Scenery
             const hash = texture(this.game.noises.hash, hashUv).r.mul(2).add(this.road.glitterVariation).mod(2).sub(1).abs()
             glitter.addAssign(hash)
 
-            // Scarcity
+            // Escassez
             glitter.assign(glitter.pow(this.road.glitterScarcity))
 
-            // Intensity
+            // Intensidade
             glitter.mulAssign(this.road.glitterIntensity)
             
             const perlinUv = positionWorld.xz.mul(this.road.glitterPerlinFrequency)
@@ -81,7 +81,7 @@ export class Scenery
             const middle = uv().y.mul(PI).sin()
             glitter.mulAssign(middle)
             
-            // Output
+            // Saída
             const baseColor = this.road.color.toVar()
             baseColor.addAssign(glitter)
 
@@ -100,7 +100,7 @@ export class Scenery
         // this.road.body = mesh.userData.object.physical.body
         // this.road.body.setEnabled(false)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.game.debug.panel.addFolder({

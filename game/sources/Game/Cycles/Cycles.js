@@ -30,7 +30,7 @@ export class Cycles
         this.intervalEvents = new Map()
         this.events = new Events()
 
-        // Debug
+        // Depuração
         this.newAbsoluteProgressBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this,
@@ -117,7 +117,7 @@ export class Cycles
             }
         }
 
-        // Add fake steps to fix non 0-1 stops
+        // Adiciona passos falsos para corrigir stops fora de 0-1
         const firstStep = steps[0]
         const lastStep = steps[steps.length - 1]
 
@@ -142,15 +142,15 @@ export class Cycles
 
     update(firstFrame = false)
     {
-        // New absolute progress
+        // Novo progresso absoluto
         this.newAbsoluteProgressBinding.update()
         this.progressDelta = this.newAbsoluteProgress - this.absoluteProgress // Delta
         this.absoluteProgress = this.newAbsoluteProgress
 
-        // New progress
+        // Novo progresso
         const newProgress = ((this.absoluteProgress % 1) + 1) % 1
 
-        // Test punctual events
+        // Testa eventos pontuais
         this.punctualEvents.forEach((punctualEvent) =>
         {
             if(newProgress >= punctualEvent.progress && this.progress < punctualEvent.progress)
@@ -165,7 +165,7 @@ export class Cycles
             }
         })
 
-        // Test interval events
+        // Testa eventos de intervalo
         this.intervalEvents.forEach((intervalEvent) =>
         {
             const inInterval = newProgress > intervalEvent.startProgress && newProgress < intervalEvent.endProgress
@@ -194,10 +194,10 @@ export class Cycles
             }
         })
 
-        // Progress
+        // Progresso
         this.progress = ((newProgress % 1) + 1) % 1
 
-        // Progress override
+        // Sobrescrita do progresso
         if(this.override.strength > 0 && this.override.progress !== null)
             this.progress = lerp(this.progress, this.override.progress, this.override.strength)
 
@@ -217,10 +217,10 @@ export class Cycles
         else
             this.scrub.delta = null
 
-        // Properties
+        // Propriedades
         for(const keyframe of this.keyframesList)
         {
-            // Indices
+            // Índices
             let indexPrev = -1
             let index = 0
 
@@ -234,18 +234,18 @@ export class Cycles
 
             const indexNext = (indexPrev + 1) % keyframe.steps.length
 
-            // Steps
+            // Passos
             const stepPrevious = keyframe.steps[indexPrev]
             const stepNext = keyframe.steps[indexNext]
 
-            // Mix ratio
+            // Taxa de mistura
             let mixRatio = 0
             // if(keyframe.interpolation === 'linear')
             //     mixRatio = remap(this.progress, stepPrevious.stop, stepNext.stop, 0, 1)
             // else if(keyframe.interpolation === 'smoothstep')
                 mixRatio = smoothstep(this.progress, stepPrevious.stop, stepNext.stop)
 
-            // Interpolate properties
+            // Interpola as propriedades
             for(const key in this.properties)
             {
                 const property = this.properties[key]
@@ -274,7 +274,7 @@ export class Cycles
         
         this.override.start = (values = {}, duration = 5) =>
         {
-            // Properties
+            // Propriedades
             for(const propertyKey in this.properties)
             {
                 const property = this.properties[propertyKey]
@@ -285,11 +285,11 @@ export class Cycles
                     property.overrideValue = null
             }
 
-            // Progress
+            // Progresso
             if(typeof values.progress !== 'undefined')
                 this.override.progress = values.progress
 
-            // Transition
+            // Transição
             if(duration === 0)
                 this.override.strength = 1
             else
@@ -298,7 +298,7 @@ export class Cycles
 
         this.override.end = (duration = 5) =>
         {
-            // Transition
+            // Transição
             if(duration === 0)
                 this.override.strength = 0
             else

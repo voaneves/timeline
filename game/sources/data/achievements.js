@@ -2,7 +2,7 @@ import { AREA_IDS } from './areas.js'
 import projectsData from './projects.js'
 
 // [ group, title, description, total, unique ]
-// title / description: { 'pt-BR': '...', en: '...' }
+// título / descrição: { 'pt-BR': '...', en: '...' }
 export default [
     [ 'landingLeave', { 'pt-BR': 'Pé na estrada!', en: 'Hit the road!' }, { 'pt-BR': 'Saia da área inicial.', en: 'Leave the starting area.' }, 1 ],
     [ 'areas', { 'pt-BR': 'Explorador da Ilha', en: 'Island Explorer' }, { 'pt-BR': `Visite todas as <strong>${AREA_IDS.length}</strong> áreas da ilha.`, en: `Visit all <strong>${AREA_IDS.length}</strong> areas of the island.` }, AREA_IDS.length, true ],

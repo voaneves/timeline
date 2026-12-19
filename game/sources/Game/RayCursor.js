@@ -56,7 +56,7 @@ export class RayCursor
 
     testIntersects(actionTrigger)
     {
-        // Start
+        // Início
         if(actionTrigger === 'start' || actionTrigger === 'change')
         {
             if(actionTrigger === 'start')
@@ -72,11 +72,11 @@ export class RayCursor
 
             const intersects = this.intersects.filter((intersect) =>
             {
-                // Test active
+                // Testa se está ativo
                 if(!intersect.active)
                     return false
 
-                // Test too far
+                // Testa se está longe demais
                 const distance = Math.hypot(
                     this.game.view.focusPoint.position.x - intersect.position.x,
                     this.game.view.focusPoint.position.z - intersect.position.z
@@ -97,7 +97,7 @@ export class RayCursor
                 )
                 this.raycaster.setFromCamera(ndcPointer, this.game.view.camera)
 
-                // Each intersect
+                // A cada interseção
                 for(const intersect of intersects)
                 {
                     let isIntersecting = false
@@ -111,7 +111,7 @@ export class RayCursor
                     if(intersect.shape instanceof THREE.Mesh)
                         isIntersecting = this.raycaster.intersectObject(intersect.shape).length
 
-                    // Intersect status changed
+                    // Status de interseção mudou
                     if(isIntersecting !== intersect.isIntersecting)
                     {
                         intersect.isIntersecting = isIntersecting
@@ -131,14 +131,14 @@ export class RayCursor
                         }
                     }
 
-                    // Save global intersect status
+                    // Salva o status global de interseção
                     if(isIntersecting)
                     {
                         isAnyIntersecting = true
                     }
                 }
 
-                // Global intersect status changed
+                // Status global de interseção mudou
                 if(isAnyIntersecting !== this.isAnyIntersecting)
                 {
                     this.isAnyIntersecting = isAnyIntersecting
@@ -165,14 +165,14 @@ export class RayCursor
             }
         }
 
-        // End
+        // Fim
         else if(actionTrigger === 'end')
         {
             const intersects = this.intersects.filter(intersect => intersect.active)
 
             const distance = Math.hypot(this.deltaCursor.x, this.deltaCursor.y)
             
-            // Each intersect
+            // A cada interseção
             for(const intersect of intersects)
             {
                 if(intersect.isIntersecting)

@@ -17,7 +17,7 @@ export function getFocusableElements(container)
 }
 
 /**
- * Keeps Tab/Shift+Tab navigation trapped within an open overlay container.
+ * Mantém a navegação por Tab/Shift+Tab presa dentro de um contêiner de overlay aberto.
  */
 export function trapTabNavigation(event, container)
 {
@@ -41,7 +41,7 @@ export function trapTabNavigation(event, container)
 }
 
 /**
- * Marks direct children of `.game` (except menu, modals, and live notifications) inert while an overlay is active.
+ * Marca como inert os filhos diretos de `.game` (exceto menu, modais e notificações ao vivo) enquanto um overlay está ativo.
  */
 export function syncGameBackgroundInert(game)
 {
@@ -49,7 +49,7 @@ export function syncGameBackgroundInert(game)
     if(!host)
         return
 
-    // State 3 === CLOSED for both Menu and Modals
+    // Estado 3 === CLOSED tanto para Menu quanto para Modals
     const anyOverlayActive =
         (game.menu && game.menu.state !== 3) ||
         (game.modals && game.modals.state !== 3)
@@ -72,7 +72,7 @@ export function syncGameBackgroundInert(game)
 }
 
 /**
- * Restores keyboard focus to the opener element when an overlay closes, unless another overlay took focus.
+ * Devolve o foco do teclado ao elemento que abriu o overlay quando ele fecha, a menos que outro overlay tenha tomado o foco.
  */
 export function restoreOpenerFocus(opener, container)
 {

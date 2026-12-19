@@ -185,14 +185,14 @@ export class Game
 
     async init()
     {
-        // Setup
+        // Configuração
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
         document.documentElement.classList.add('is-started')
         this.i18n = new I18n()
         this.loading = new Loading()
 
-        // First batch for intro
+        // Primeiro lote para a intro
         this.scene = new THREE.Scene()
         this.debug = new Debug()
         await this.debug.init()
@@ -250,10 +250,10 @@ export class Game
         this.explosions = new Explosions()
         this.world = new World()
 
-        // Load and init RAPIER
+        // Carrega e inicializa o RAPIER
         const rapierPromise = import('@dimforge/rapier3d')
 
-        // Load rest of resources
+        // Carrega o restante dos recursos
         const resourcesPromise = this.resourcesLoader.load(
             [
                 [ 'foliageTexture',                        `foliage/foliageSDF.${compressedTextureExtension}${cb}`,                              compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; } ],
@@ -331,7 +331,7 @@ export class Game
             this.reveal.updateStep(0)
         })
 
-        // Debug achievement
+        // Conquista de depuração
         if(this.debug.active)
         {
             this.achievements.setProgress('debug', 1)
@@ -340,20 +340,20 @@ export class Game
 
     reset()
     {
-        // Interactive buttons
+        // Botões interativos
         this.inputs.interactiveButtons.clearItems()
 
         // Encerrar eventual minigame ativo no Parque
         this.world.areas?.circuit?.stopActiveGame?.(true)
         this.world.areas?.circuit?.hud?.hideResult?.()
 
-        // Player respawn
+        // Reaparecimento do jogador
         this.player.respawn(null, () =>
         {
-            // Objects reset
+            // Reinício dos objetos
             this.objects.resetAll()
 
-            // Explosive crates
+            // Caixas explosivas
             if(this.world.explosiveCrates)
                 this.world.explosiveCrates.reset()
 
@@ -361,23 +361,23 @@ export class Game
             if(this.world.areas.social)
                 this.world.areas.social.statue.down = false
             
-            // Benches
+            // Bancos
             if(this.world.benches)
                 this.world.benches.instancedGroup.needsUpdate = true
             
-            // Fences
+            // Cercas
             if(this.world.fences)
                 this.world.fences.instancedGroup.needsUpdate = true
             
-            // Bricks
+            // Tijolos
             if(this.world.bricks)
                 this.world.bricks.instancedGroup.needsUpdate = true
             
-            // Lanterns
+            // Lanternas
             if(this.world.lanterns)
                 this.world.lanterns.instancedGroup.needsUpdate = true
 
-            // Achievement
+            // Conquista
             gsap.delayedCall(2, () =>
             {
                 this.achievements.setProgress('reset', 1)

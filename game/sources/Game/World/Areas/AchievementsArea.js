@@ -39,14 +39,14 @@ export class AchievementsArea extends Area
         const waterColorA = uniform(color(this.game.terrain.colors[1].value))
         const waterColorB = uniform(color(this.game.terrain.colors[2].value))
 
-        // Still color and foam
+        // Cor parada e espuma
         {
             const colorNode = Fn(() =>
             {
                 const baseUv = uv().toVar()
                 const baseColor = color()
 
-                // Water color
+                // Cor da água
                 {
                     const xMix = baseUv.x.sub(0.5).mul(2).abs().pow3().max(0)
                     
@@ -54,7 +54,7 @@ export class AchievementsArea extends Area
                     baseColor.assign(waterColor)
                 }
 
-                // Foam
+                // Espuma
                 {
                     const newUv = baseUv.toVar()
                     newUv.x.assign(newUv.x.sub(0.5).abs().mul(2))
@@ -84,13 +84,13 @@ export class AchievementsArea extends Area
             mesh.material = material
         }
 
-        // Drop foam
+        // Espuma da queda
         {
             const colorNode = Fn(() =>
             {
                 const baseUv = uv().toVar()
 
-                // Foam
+                // Espuma
                 {
                     const uv3 = baseUv.sub(vec2(0, this.game.ticker.elapsedScaledUniform.mul(0.11))).mul(vec2(0.7, 0.6))
                     const noise3 = texture(this.game.noises.voronoi, uv3).r
@@ -117,7 +117,7 @@ export class AchievementsArea extends Area
             mesh.material = material
         }
 
-        // Particles
+        // Partículas
         {
             const reference = this.references.items.get('waterfallParticles')[0]
             reference.removeFromParent()
@@ -206,7 +206,7 @@ export class AchievementsArea extends Area
     {
         this.pillar = this.references.items.get('pillar')[0]
 
-        // Glyphs
+        // Glifos
         {
             const count = this.game.achievements.globalProgress.totalCount
 
@@ -257,14 +257,14 @@ export class AchievementsArea extends Area
 
             material.outputNode = Fn(() =>
             {
-                // Glyph
+                // Glifo
                 const glyphUv = uv().toVar()
                 glyphUv.x.addAssign(instanceIndex)
                 glyphUv.x.divAssign(32)
                 const glyph = texture(this.game.resources.achievementsGlyphsTexture, glyphUv).r
                 glyph.lessThan(0.5).discard()
 
-                // Emissive
+                // Emissivo
                 const emissiveOutput = mix(
                     emissiveAchievedMaterial.outputNode,
                     emissiveDefaultMaterial.outputNode,
@@ -327,7 +327,7 @@ export class AchievementsArea extends Area
             this.game.achievements.setProgress('areas', 'achievements')
         })
 
-        // Behind waterfall
+        // Atrás da cachoeira
         const zoneReference = this.references.items.get('waterfallZone')[0]
         const position = zoneReference.position.clone()
         const radius = zoneReference.scale.x

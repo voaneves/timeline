@@ -365,7 +365,7 @@ export const pt = {
     'controls.key.numKeys': 'TECLAS NUM.',
     'controls.key.leftDrag': 'CLIQUE ESQ. (ARRASTAR)',
 
-    // Menu Home CTAs & Tabs
+    // CTAs e abas da Home do menu
     'home.cta.map': 'Abrir Mapa',
     'home.cta.career': 'Linha do Tempo',
     'home.cta.projects': 'Projetos',
@@ -405,7 +405,7 @@ export const pt = {
     'menu.home.cta.contactSub': 'Canais diretos e redes',
     'menu.footer.hint': 'Q / E alternam seções · ESC retoma a direção',
 
-    // Mapa legenda & extras
+    // Legenda do mapa e extras
     'map.hint': 'Clique em qualquer ponto para teleportar',
     'map.inspector.go': 'Teleportar ↵',
     'map.inspector.dive': 'Mergulhar ↵',
@@ -845,7 +845,7 @@ export const en = {
     'underwater.course.done': 'Underwater slalom finished in {time}!',
     'underwater.course.best': 'New underwater slalom record: {time}!',
 
-    // HUD & Quick navigation
+    // HUD e navegação rápida
     'hud.menuTip': 'Menu (Esc)',
     'hud.mapTip': 'Map (M)',
     'hud.audioTip': 'Toggle audio (L)',
@@ -875,7 +875,7 @@ export const en = {
     'controls.key.numKeys': 'NUM KEYS',
     'controls.key.leftDrag': 'LEFT CLICK (DRAG)',
 
-    // Menu Home CTAs & Tabs
+    // CTAs e abas da Home do menu
     'home.cta.map': 'Open Map',
     'home.cta.career': 'Timeline',
     'home.cta.projects': 'Projects',
@@ -915,7 +915,7 @@ export const en = {
     'menu.home.cta.contactSub': 'Direct channels & socials',
     'menu.footer.hint': 'Q / E switch tabs · ESC resumes driving',
 
-    // Map legend & extras
+    // Legenda do mapa e extras
     'map.hint': 'Click any pin to fast-travel',
     'map.inspector.go': 'Fast travel ↵',
     'map.inspector.dive': 'Dive ↵',
@@ -957,13 +957,13 @@ export const en = {
     'prompt.timeMachineBack': 'Back to 1994',
     'map.parkTrophies': 'Park Trophies: {count} / 5',
 
-    // Cinematic bar (Workshop)
+    // Barra cinematográfica (Oficina)
     'cinematic.prev': 'Previous',
     'cinematic.next': 'Next',
     'cinematic.open': 'Open link',
     'cinematic.close': 'Exit',
 
-    // Career Timeline Editorial Card
+    // Card editorial da linha do tempo da carreira
     'career.badge': 'Timeline',
     'career.chapter': 'Chapter {current} / {total}',
     'career.driveHint': 'Drive along the track to move through time',
@@ -980,7 +980,7 @@ export const en = {
     'stunt.spin180': '🌀 180° AIR DRIFT! +{pts}',
     'stunt.megaAir': '🚀 MEGA AIR {time}s! +{pts}',
 
-    // Extras & Music Stage
+    // Extras e Palco Musical
     'prompt.musicStage': 'Play Chord',
     'personal.music.toast': 'Cmaj9 Chord · Piano & Acoustic Guitar',
     'circuit.notTop10': 'Sorry, you didn\'t make it into the top 10.',
@@ -995,7 +995,7 @@ export const en = {
     'cinematic.map': 'Map',
     'menu.home.cta.careerSubProgress': '{count} / 6 chapters read · 1994 – 2026',
 
-    // Text version (@voaneves/brand)
+    // Versão em texto (@voaneves/brand)
     'text.skip': 'Skip to content',
     'text.brandAria': 'VOANEVES — open 3D portfolio',
     'text.navAria': 'Page sections',

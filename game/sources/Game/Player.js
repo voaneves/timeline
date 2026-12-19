@@ -109,9 +109,9 @@ export class Player
             }
         })
 
-        // Wheels on floor
+        // Rodas no chão
         {
-            // Default pebbles
+            // Pedrinhas padrão
             this.game.audio.register({
                 group: 'wheelsOnFloor',
                 path: 'sounds/vehicle/floor/wheels-on-pebbles-road.mp3',
@@ -132,7 +132,7 @@ export class Player
                 }
             })
 
-            // Brake pebbles
+            // Pedrinhas do freio
             this.game.audio.register({
                 group: 'wheelsOnFloor',
                 path: 'sounds/vehicle/floor/Source Stone Loop Small Rubbing Pebbles On Concrete 02.mp3',
@@ -162,9 +162,9 @@ export class Player
             })
         }
 
-        // Engine and speed
+        // Motor e velocidade
         {
-            // Engine
+            // Motor
             this.game.audio.register({
                 path: 'sounds/vehicle/engine/muscle car engine loop idle.mp3',
                 autoplay: true,
@@ -185,7 +185,7 @@ export class Player
                 }
             })
 
-            // Spin and wind
+            // Giro e vento
             this.game.audio.register({
                 path: 'sounds/vehicle/spin/41051 Glass stone turning loop 09-full.mp3',
                 autoplay: true,
@@ -263,14 +263,14 @@ export class Player
             }
         })
 
-        // Honk
+        // Buzina
         this.game.inputs.events.on('honk', (action) =>
         {
             if(action.active)
                 this.honk()
         })
 
-        // Suspensions & Jump
+        // Suspensões e pulo
         this.game.inputs.events.on('suspensions', (action) =>
         {
             if(action.active && !this.wasJumpActionActive)
@@ -306,7 +306,7 @@ export class Player
         for(const name of hydraulicNames)
             this.game.inputs.events.on(name, onHydraulicChange)
 
-        // Nipple tap jump
+        // Pulo por toque no nipple
         this.game.inputs.nipple.events.on('tap', () =>
         {
             this.game.inputs.nipple.jump()
@@ -408,7 +408,7 @@ export class Player
 
         this.game.physicalVehicle.events.on('rightSideUp', () =>
         {
-            // Reset delay
+            // Atraso de reset
             if(this.unstuck.delay)
                 this.unstuck.delay.kill()
         })
@@ -422,19 +422,19 @@ export class Player
                 if(this.state !== Player.STATE_DEFAULT)
                     return
 
-                // Still upside down => Flip back
+                // Ainda de cabeça para baixo => Vira de volta
                 if(this.game.physicalVehicle.upsideDown.active)
                 {
                     this.game.physicalVehicle.flip.jump()
                     
-                    // Sound
+                    // Som
                     this.sounds.suspensions.play(4)
 
-                    // Achievement
+                    // Conquista
                     if(this.game.physicalVehicle.upsideDown.ratio > 0.75)
                         this.game.achievements.setProgress('upsideDown', 1)
 
-                    // Again in case it didn't work
+                    // De novo, caso não tenha funcionado
                     waitAndTest()
                 }
             })
@@ -442,7 +442,7 @@ export class Player
 
         this.game.physicalVehicle.events.on('upsideDown', (ratio) =>
         {
-            // Reset delay
+            // Atraso de reset
             if(this.unstuck.delay)
                 this.unstuck.delay.kill()
 
@@ -593,10 +593,10 @@ export class Player
             if(typeof callback === 'function')
                 callback()
 
-            // Find respawn
+            // Encontra o respawn
             let respawn = respawnName ? this.game.respawns.getByName(respawnName) : this.game.respawns.getClosest(this.position)
 
-            // Update physical vehicle
+            // Atualiza o veículo físico
             this.game.physicalVehicle.moveTo(
                 respawn.position,
                 respawn.rotation
@@ -647,7 +647,7 @@ export class Player
         this.honkBounce.index = Math.floor(Math.random() * 4)
         this.honkBounce.timer = 0.15
 
-        // Achievement
+        // Conquista
         this.game.achievements.addProgress('honk')
     }
 
@@ -698,7 +698,7 @@ export class Player
             return
 
         /**
-         * Accelerating
+         * Acelerando
          */
         if(this.game.inputs.actions.get('forward').active)
             this.accelerating += this.game.inputs.actions.get('forward').value
@@ -707,13 +707,13 @@ export class Player
             this.accelerating -= this.game.inputs.actions.get('backward').value
 
         /**
-         * Boosting
+         * Impulsionando
          */
         if(this.game.inputs.actions.get('boost').active)
             this.boosting = 1
 
         /**
-         * Braking
+         * Freando
          */
         if(this.game.inputs.actions.get('brake').active)
         {
@@ -723,15 +723,15 @@ export class Player
         }
 
         /**
-         * Steering
+         * Direção
          */
-        // Left / right actions
+        // Ações esquerda / direita
         if(this.game.inputs.actions.get('right').active)
             this.steering -= 1
         if(this.game.inputs.actions.get('left').active)
             this.steering += 1
 
-        // Gamepad joystick
+        // Joystick do gamepad
         if(this.steering === 0 && this.game.inputs.gamepad.joysticks.left.active)
             this.steering = - this.game.inputs.gamepad.joysticks.left.safeX
 
@@ -769,14 +769,14 @@ export class Player
 
     updatePostPhysics()
     {
-        // Position
+        // Posição
         this.position.copy(this.game.physicalVehicle.position)
         this.position2 = new THREE.Vector2(this.position.x, this.position.z)
         
-        // View > Focus point
+        // Visão > Ponto de foco
         this.game.view.focusPoint.trackedPosition.copy(this.position)
 
-        // View > Speed lines
+        // Visão > Linhas de velocidade
         if(this.boosting && this.accelerating && this.game.physicalVehicle.speed > 15)
             this.game.view.speedLines.strength = 1
         else
@@ -784,21 +784,21 @@ export class Player
 
         this.game.view.speedLines.worldTarget.copy(this.position)
 
-        // Tracks > Focus point
+        // Trilhas > Ponto de foco
         this.game.tracks.focusPoint.set(this.position.x, this.position.z)
 
-        // Inputs touch joystick
+        // Entradas do joystick de toque
         this.rotationY = Math.atan2(this.game.physicalVehicle.forward.z, this.game.physicalVehicle.forward.x)
         this.game.inputs.nipple.setCoordinates(this.position.x, this.position.y, this.position.z, this.rotationY)
 
-        // Sound
+        // Som
         if(this.game.physicalVehicle.wheels.justTouchedCount > 1)
         {
             this.sounds.spring1.play(this.game.physicalVehicle.wheels.justTouchedCount)
             this.sounds.spring2.play(this.game.physicalVehicle.wheels.justTouchedCount)
         }
 
-        // Time played
+        // Tempo jogado
         this.timePlayed.all += this.game.ticker.delta
         this.timePlayed.session += this.game.ticker.delta
 
@@ -808,7 +808,7 @@ export class Player
             this.game.achievements.setProgress('fullDay', 1)
         }
 
-        // Sea achievement & surface containment + stuck hint
+        // Conquista do mar, contenção na superfície e dica de preso
         const distanceToCenter = this.position2.length()
         if(distanceToCenter > 120)
             this.game.achievements.setProgress('sea', 1)
@@ -854,7 +854,7 @@ export class Player
             this.waterStuckTime = 0
         }
 
-        // Go high achievements
+        // Conquistas de altura
         if(!this.game.worldManager?.isUnderwater)
         {
             const elevation = Math.floor(this.position.y)
@@ -868,7 +868,7 @@ export class Player
         // if(this.game.achievements.groups.get('speed') && speedKmPerHour > this.game.achievements.groups.get('speed').progress)
         //     this.game.achievements.setProgress('speed', speedKmPerHour)
 
-        // Distance driven (batch localStorage writes every 10m + flush on blur/pagehide)
+        // Distância percorrida (agrupa as gravações no localStorage a cada 10m e descarrega em blur/pagehide)
         this.distanceDriven.value += this.game.physicalVehicle.xzSpeed * this.game.ticker.deltaScaled
         const flooredDistanceDriven = Math.floor(this.distanceDriven.value)
         this.distanceDriven.floored = flooredDistanceDriven
@@ -879,7 +879,7 @@ export class Player
             this.distanceDriven.lastSaved = flooredDistanceDriven
         }
         
-        // Achievement
+        // Conquista
         const distanceDrivenKm = Math.floor(this.distanceDriven.value / 1000)
 
         if(this.game.achievements.groups.get('distanceDriven') && distanceDrivenKm > this.game.achievements.groups.get('distanceDriven').progress)

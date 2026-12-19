@@ -27,7 +27,7 @@ export class Fog
             this.update()
         }, 10)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.game.debug.panel.addFolder({
@@ -40,7 +40,7 @@ export class Fog
 
     update()
     {
-        // Apply day cycles values
+        // Aplica os valores dos ciclos do dia
         const amplitude = this.game.view.optimalArea.farDistance - this.game.view.optimalArea.nearDistance
         this.colorA.value.copy(this.game.dayCycles.properties.fogColorA.value)
         this.colorB.value.copy(this.game.dayCycles.properties.fogColorB.value)

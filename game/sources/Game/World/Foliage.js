@@ -41,7 +41,7 @@ export class Foliage
         {
             const plane = new THREE.PlaneGeometry(0.8, 0.8)
 
-            // Position
+            // Posição
             const spherical = new THREE.Spherical(
                 1 - Math.pow(rng(), 3),
                 Math.PI * 2 * rng(),
@@ -79,11 +79,11 @@ export class Foliage
             
             plane.setAttribute('normal', new THREE.BufferAttribute(normalArray, 3))
 
-            // Save
+            // Salva
             planes.push(plane)
         }
 
-        // Merge all planes
+        // Junta todos os planos
         this.geometry = mergeGeometries(planes)
     }
 
@@ -115,10 +115,10 @@ export class Foliage
         {
             let alpha = float(1)
 
-            // See through around the vehicle
+            // Transparência ao redor do veículo
             if(this.seeThrough)
             {
-                // Distance to vehicle fade
+                // Esmaecimento pela distância ao veículo
                 const toVehicle = screenUV.sub(this.material.seeThroughPosition)
                 toVehicle.mulAssign(vec2(screenSize.x.div(screenSize.y), 1))
                 const distanceToVehicle = toVehicle.length()
@@ -144,7 +144,7 @@ export class Foliage
             return alpha
         })()
         
-        // Instance
+        // Instância
         const colorNode = Fn(() =>
         {
             const mixStrength = normalWorld.dot(this.game.lighting.directionUniform).smoothstep(0, 1)
@@ -158,7 +158,7 @@ export class Foliage
         })
         // this.material.instance.outputNode = vec4(colorNode, 1)
     
-        // Position
+        // Posição
         this.material.instance.positionNode = Fn( ( { object } ) =>
         {
             instance(this.instanceMatrix).toStack()
@@ -166,7 +166,7 @@ export class Foliage
             return positionLocal//.add(vec3(wind.x, 0, wind.y).mul(multiplier))
         })()
 
-        // Received shadow position
+        // Posição de recebimento de sombra
         this.material.shadowOffset = uniform(1)
         this.material.instance.receivedShadowPositionNode = positionLocal.add(this.game.lighting.directionUniform.mul(this.material.shadowOffset))
 
@@ -185,7 +185,7 @@ export class Foliage
 
             const object = new THREE.Object3D()
             
-            // Rotate randomly but always facing the camera default angle
+            // Gira aleatoriamente, mas sempre voltado para o ângulo padrão da câmera
             const angle = Math.PI * 2 * rng()
             object.up.set(Math.sin(angle), Math.cos(angle), 0)
             object.lookAt(towardCamera)

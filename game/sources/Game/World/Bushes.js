@@ -12,7 +12,7 @@ export class Bushes
         this.colorBNode = uniform(color('#d8cf3b'))
         this.foliage = new Foliage(this.game.resources.bushesReferences.scene.children, this.colorANode, this.colorBNode)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.game.debug.panel.addFolder({

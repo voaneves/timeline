@@ -26,9 +26,9 @@ export class LineGeometry extends THREE.BufferGeometry
 
             const point = points[i]
             const nextPoint = points[Math.min(i + 1, count - 1)]
-            // TODO: handle latest point
+            // TODO: tratar o último ponto
 
-            // Position
+            // Posição
             positions[i6 + 0] = point.x
             positions[i6 + 1] = point.y
             positions[i6 + 2] = point.z
@@ -37,7 +37,7 @@ export class LineGeometry extends THREE.BufferGeometry
             positions[i6 + 4] = point.y
             positions[i6 + 5] = point.z
 
-            // Direction
+            // Direção
             const direction = nextPoint.clone().sub(point).normalize()
 
             directions[i6 + 0] = direction.x
@@ -48,11 +48,11 @@ export class LineGeometry extends THREE.BufferGeometry
             directions[i6 + 4] = direction.y
             directions[i6 + 5] = direction.z
 
-            // Progress
+            // Progresso
             ratios[i2 + 0] = i / (count - 1)
             ratios[i2 + 1] = i / (count - 1)
 
-            // Index
+            // Índice
             indices[i6 + 0] = i2 + 2
             indices[i6 + 1] = i2
             indices[i6 + 2] = i2 + 1
@@ -61,7 +61,7 @@ export class LineGeometry extends THREE.BufferGeometry
             indices[i6 + 5] = i2 + 2
         }
 
-        // Attributes
+        // Atributos
         this.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
         this.setAttribute('direction', new THREE.Float32BufferAttribute(directions, 3))
         this.setAttribute('ratio', new THREE.Float32BufferAttribute(ratios, 1))

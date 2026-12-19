@@ -79,7 +79,7 @@ export class InstancedGroup
         base.position.set(0, 0, 0)
         base.rotation.set(0, 0, 0)
 
-        // References
+        // Referências
         const references = InstancedGroup.getReferencesFromChildren(instances)
         
         return [ base, references ]

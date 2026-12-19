@@ -62,7 +62,7 @@ export class Terrain
 
         update()
 
-        // // Debug
+        // // Depuração
         // canvas.style.position = 'fixed'
         // canvas.style.zIndex = 999
         // canvas.style.top = 0
@@ -96,7 +96,7 @@ export class Terrain
             const textureUv = worldPositionToUvNode(position)
             const data = texture(this.game.resources.terrainTexture, textureUv)
 
-            // Wheel tracks
+            // Marcas dos pneus
             const groundDataColor = texture(
                 this.game.tracks.renderTarget.texture,
                 position.sub(- this.game.tracks.halfSize).sub(this.tracksDelta).div(this.game.tracks.size)
@@ -108,10 +108,10 @@ export class Terrain
         
         this.colorNode = Fn(([terrainData]) =>
         {
-            // Dirt and water
+            // Terra e água
             const baseColor = texture(this.gradientTexture, vec2(0, terrainData.b.oneMinus()))
 
-            // Grass
+            // Grama
             baseColor.assign(mix(baseColor, this.grassColorUniform, terrainData.g))
 
             return baseColor.rgb
@@ -125,7 +125,7 @@ export class Terrain
     
     update()
     {
-        // Tracks delta
+        // Delta das trilhas
         this.tracksDelta.value.set(
             this.game.tracks.focusPoint.x,
             this.game.tracks.focusPoint.y

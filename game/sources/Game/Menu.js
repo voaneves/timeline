@@ -229,7 +229,7 @@ export class Menu
             item.isOpen = false
             item.events = new Events()
 
-            // Tabs
+            // Abas
             const tabsElement = item.contentElement.querySelector('.js-tabs')
 
             if(tabsElement)
@@ -419,11 +419,11 @@ export class Menu
 
         const item = this.items.get(_name)
 
-        // Not found
+        // Não encontrado
         if(!item)
             return
 
-        // Same
+        // Igual
         if(
             (this.state === Menu.OPEN || this.state === Menu.OPENING) &&
             item === this.current
@@ -433,12 +433,12 @@ export class Menu
         if((this.state === Menu.CLOSED || this.state === Menu.CLOSING) && !this.element.contains(document.activeElement))
             this.opener = document.activeElement?.matches(':focus-visible') ? document.activeElement : null
         
-        // Sound
+        // Som
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(true)
 
-        // Leaving item
+        // Saindo do item
         if(this.current)
         {
             this.current.navigationElement.classList.remove('is-active')
@@ -450,7 +450,7 @@ export class Menu
             this.current.isOpen = false
         }
 
-        // Entering item
+        // Entrando no item
         item.navigationElement.classList.add('is-active')
         item.previewElement.classList.add('is-visible')
         item.contentElement.classList.add('is-visible')
@@ -474,11 +474,11 @@ export class Menu
             }
         }
 
-        // Input filters
+        // Filtros de input
         this.game.inputs.filters.clear()
         this.game.inputs.filters.add('menu')
 
-        // Need open
+        // Precisa estar aberto
         if(this.state === Menu.CLOSED || this.state === Menu.CLOSING)
         {
             this.cancelOpenRafs()
@@ -487,7 +487,7 @@ export class Menu
             this.element.inert = false
             syncGameBackgroundInert(this.game)
 
-            // Events
+            // Eventos
             this.events.trigger('open')
             this.current.events.trigger('open')
             this.updateTelemetry()
@@ -525,7 +525,7 @@ export class Menu
         this.cancelOpenRafs()
         this.clearTransitionFallback()
 
-        // Sound
+        // Som
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(false)
@@ -548,7 +548,7 @@ export class Menu
     {
         this.items.forEach((item) => 
         {
-            // Is preopened
+            // Está pré-aberto
             if(typeof item.navigationElement.dataset.preopen !== 'undefined')
             {
                 this.open(item.name)

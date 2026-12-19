@@ -37,7 +37,7 @@ export class AltarArea extends Area
         this.setData()
         this.setAchievement()
 
-        // Standalone => local persistence
+        // Standalone => persistência local
         if(this.game.server.isStandalone)
         {
             const parsed = parseInt(storageGet(AltarArea.STORAGE_KEY, '0'), 10)
@@ -46,7 +46,7 @@ export class AltarArea extends Area
             this.updateText(stored)
             this.progressUniform.value = (stored % 5) / 5
 
-            // First draw when value is 0 (same value => skipped)
+            // Primeiro desenho quando o valor é 0 (mesmo valor => ignorado)
             if(stored === 0)
             {
                 this.value = null
@@ -55,7 +55,7 @@ export class AltarArea extends Area
         }
         else
         {
-            // Offline counter
+            // Contador offline
             if(!this.game.server.connected)
                 this.updateText('...')
                 
@@ -65,7 +65,7 @@ export class AltarArea extends Area
             })
         }
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, this.color.value, 'color')
@@ -106,7 +106,7 @@ export class AltarArea extends Area
         this.height = 6
         this.beamAttenuation = uniform(2)
 
-        // Cylinder
+        // Cilindro
         const cylinderGeometry = new THREE.CylinderGeometry(radius, radius, this.height, 32, 1, true)
         cylinderGeometry.translate(0, this.height * 0.5, 0)
         
@@ -116,22 +116,22 @@ export class AltarArea extends Area
         {
             const baseUv = uv()
 
-            // Noise
+            // Ruído
             const noiseUv = vec2(baseUv.x.mul(6).add(baseUv.y.mul(-2)), baseUv.y.mul(1).sub(this.game.ticker.elapsedScaledUniform.mul(0.2)))
             const noise = texture(this.game.noises.perlin, noiseUv).r
             noise.addAssign(baseUv.y.mul(this.beamAttenuation.add(1)))
 
-            // Emissive
+            // Emissivo
             const emissiveColor = this.color.mul(this.emissive)
 
-            // Mist
+            // Névoa
             const skyMistColor = this.game.fog.strength.mix(color('#dff6ff'), this.game.fog.color)
 
-            // Mix
+            // Mistura
             const mistMask = step(0.65, noise)
             const finalColor = mix(emissiveColor, skyMistColor, mistMask)
 
-            // Discard
+            // Descarte
             noise.greaterThan(1).discard()
             
             return vec4(finalColor, 1)
@@ -142,7 +142,7 @@ export class AltarArea extends Area
         this.game.scene.add(cylinder)
         this.objects.hideable.push(cylinder)
 
-        // Bottom (Estrela Celestial)
+        // Base (Estrela Celestial)
         const bottomGeometry = new THREE.PlaneGeometry(radius * 2, radius * 2, 1, 1)
 
         const celestialStarTexture = this.game.resources.celestialStarTexture
@@ -194,7 +194,7 @@ export class AltarArea extends Area
         // Uniforms
         const progress = uniform(0)
         
-        // Attributes
+        // Atributos
         const positionArray = new Float32Array(count * 3)
         const scaleArray = new Float32Array(count)
         const randomArray = new Float32Array(count)
@@ -229,7 +229,7 @@ export class AltarArea extends Area
             const emissiveColor = this.color.mul(this.emissive)
             const finalColor = mix(skyMistColor, emissiveColor, step(distanceToCenter, 0.35))
 
-            // Discard
+            // Descarte
             distanceToCenter.greaterThan(0.5).discard()
 
             return vec4(finalColor, 1)
@@ -249,10 +249,10 @@ export class AltarArea extends Area
             return finalScale
         })()
         
-        // Geometry
+        // Geometria
         const particlesGeometry = new THREE.PlaneGeometry(0.2, 0.2)
 
-        // Mesh
+        // Malha
         const particles = new THREE.Mesh(particlesGeometry, particlesMaterial)
         particles.count = count
         particles.position.copy(this.position)
@@ -320,14 +320,14 @@ export class AltarArea extends Area
 
         material.outputNode = Fn(() =>
         {
-            // Glyph
+            // Glifo
             const glyphUv = uv().toVar()
             glyphUv.x.addAssign(instanceIndex)
             glyphUv.x.divAssign(32)
             const glyph = texture(this.game.resources.achievementsGlyphsTexture, glyphUv).r
             glyph.lessThan(0.5).discard()
 
-            // Emissive
+            // Emissivo
             const emissiveOutput = mix(
                 emissiveBMaterial.outputNode,
                 emissiveAMaterial.outputNode,
@@ -386,7 +386,7 @@ export class AltarArea extends Area
         this.context = canvas.getContext('2d')
         this.context.font = this.font
 
-        // Geometry
+        // Geometria
         const geometry = new THREE.PlaneGeometry(size, size * ratio, 1, 1)
 
         // Material
@@ -398,13 +398,13 @@ export class AltarArea extends Area
             const emissiveColor = this.color.mul(this.emissive)
             const finalColor = mix(skyMistColor, emissiveColor, textData.g)
 
-            // Discard
+            // Descarte
             textData.r.add(textData.g).lessThan(0.5).discard()
 
             return vec4(finalColor, 1)
         })()
 
-        // Mesh
+        // Malha
         this.mesh = new THREE.Mesh(geometry, material)
         this.references.items.get('counter')[0].add(this.mesh)
     }
@@ -460,7 +460,7 @@ export class AltarArea extends Area
 
         storageSet(AltarArea.STORAGE_KEY, value)
 
-        // Celestial breeze every 5 visits
+        // Brisa celestial a cada 5 visitas
         if(value % 5 === 0)
         {
             this.game.tornado.start()
@@ -483,10 +483,10 @@ export class AltarArea extends Area
             })
         }
 
-        // Server message event
+        // Evento de mensagem do servidor
         this.game.server.events.on('message', (data) =>
         {
-            // Init and insert
+            // Inicializa e insere
             if(data.type === 'init' || data.type === 'cataclysmUpdate')
             {
                 this.updateText(data.cataclysmCount)
@@ -494,7 +494,7 @@ export class AltarArea extends Area
             }
         })
 
-        // Init message already received
+        // Mensagem inicial já recebida
         if(this.game.server.initData)
         {
             this.updateText(this.game.server.initData.cataclysmCount)
@@ -506,10 +506,10 @@ export class AltarArea extends Area
     {
         let formatedValue = null
 
-        // Displaying number value
+        // Exibindo valor numérico
         if(typeof value === 'number')
         {
-            // Same value
+            // Mesmo valor
             if(value === this.value)
                 return
                 
@@ -517,7 +517,7 @@ export class AltarArea extends Area
             formatedValue = value.toLocaleString('en-US')
         }
 
-        // Displaying text value
+        // Exibindo valor de texto
         else
         {
             formatedValue = value

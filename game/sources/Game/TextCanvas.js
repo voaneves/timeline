@@ -81,7 +81,7 @@ export class TextCanvas
 
     draw()
     {
-        // Clear
+        // Limpa
         this.context.fillStyle = '#000000'
         this.context.fillRect(0, 0, this.width, this.height)
 

@@ -8,7 +8,7 @@ export default class Keyboard
 
         this.pressed = []
 
-        // Trigger up when tab visibility changes to visible
+        // Dispara o "soltar" quando a aba volta a ficar visível
         window.addEventListener('blur', () =>
         {
             for(const key of this.pressed)
@@ -17,15 +17,15 @@ export default class Keyboard
             this.pressed = []
         })
 
-        // Key down event
+        // Evento de tecla pressionada
         addEventListener('keydown', (_event) =>
         {
             // Ignore browser modifier chords (Ctrl+R, Ctrl+W, Cmd+..., Alt+...). No game action may use a modifier:
-            // Ctrl+W closes the tab and pages cannot prevent it
+            // Ctrl+W fecha a aba e as páginas não conseguem impedir
             if(_event.ctrlKey || _event.metaKey || _event.altKey)
                 return
 
-            // On input, but not Escape key
+            // Em campo de entrada, mas não a tecla Escape
             if(document.activeElement?.matches?.('input, textarea, [contenteditable]') && _event.code !== 'Escape')
                 return
 
@@ -39,16 +39,16 @@ export default class Keyboard
             this.events.trigger('down', [ _event.code, _event.key ])
         })
 
-        // Key up event
+        // Evento de tecla solta
         addEventListener('keyup', (_event) =>
         {
-            // Code
+            // Código
             const indexCode = this.pressed.indexOf(_event.code)
 
             if(indexCode !== -1)
                 this.pressed.splice(indexCode, 1)
 
-            // Key
+            // Tecla
             const indexKey = this.pressed.indexOf(_event.key)
 
             if(indexKey !== -1)

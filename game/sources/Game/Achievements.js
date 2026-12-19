@@ -136,10 +136,10 @@ export class Achievements
             
             if(this.globalProgress.achievedCount >= this.globalProgress.totalCount)
             {
-                // Achieve
+                // Conquista
                 if(!this.globalProgress.achieved)
                 {
-                    // Not already ended
+                    // Ainda não encerrado
                     if(!storageGet('achievementsTimeEnd'))
                     {
                         this.globalProgress.timeEnd = this.game.player.timePlayed.all
@@ -180,7 +180,7 @@ export class Achievements
         this.rewards.default = null
         this.rewards.count = this.rewards.elements.length
 
-        // Items
+        // Itens
         let i = 0
         for(const rewardElement of this.rewards.elements)
         {
@@ -212,7 +212,7 @@ export class Achievements
             i++
         }
 
-        // Current
+        // Atual
         this.rewards.current = this.rewards.default
 
         const rawRewardName = storageGet('achievementsReward')
@@ -225,7 +225,7 @@ export class Achievements
         }
         this.rewards.current.element.classList.add('is-active')
 
-        // Set method
+        // Método de definição
         this.rewards.set = (itemName) =>
         {
             const item = this.rewards.items.get(itemName)
@@ -240,13 +240,13 @@ export class Achievements
                 this.rewards.current = item
                 this.rewards.current.element.classList.add('is-active')
 
-                // Sound
+                // Som
                 this.sounds.paint.play()
 
-                // Event
+                // Evento
                 this.events.trigger('rewardActiveChange', [ this.rewards.current ])
 
-                // Save
+                // Salva
                 storageSet('achievementsReward', item.name)
 
                 return true
@@ -255,14 +255,14 @@ export class Achievements
             return false
         }
 
-        // Update
+        // Atualização
         this.rewards.update = () =>
         {
             this.rewards.items.forEach(item =>
             {
                 const paintLabel = this.game.i18n.t(`achievements.paint.${item.name}`)
 
-                // Unlock
+                // Desbloqueia
                 if(this.globalProgress.achievedCount >= item.threshold)
                 {
                     if(item.locked)
@@ -274,7 +274,7 @@ export class Achievements
                     if(item.tooltipElement)
                         item.tooltipElement.innerHTML = `<strong>${paintLabel}</strong>`
                 }
-                // Lock
+                // Bloqueia
                 else
                 {
                     if(!item.locked)
@@ -291,7 +291,7 @@ export class Achievements
                     if(item.tooltipElement)
                         item.tooltipElement.innerHTML = `<span>${this.game.i18n.t('achievements.unlockAt.label')}</span> <strong>${item.threshold}</strong>`
 
-                    // Current should be locked (shouldn't happen but you never know)
+                    // O atual deveria estar bloqueado (não deveria acontecer, mas nunca se sabe)
                     if(item === this.rewards.current)
                     {
                         this.rewards.set(this.rewards.default.name)
@@ -312,10 +312,10 @@ export class Achievements
         
         for(const [ name, title, description, total, unique = false ] of achievementsData)
         {
-            // Get if exists or create
+            // Obtém se existir, senão cria
             const group = this.groups.get(name) ?? this.createGroup(name)
 
-            // One of the achievements is "unique" => Make progress as a Set
+            // Uma das conquistas é "unique" => Faz o progresso como um Set
             if(unique && !(group.progress instanceof Set))
             {
                 group.progress = new Set()
@@ -325,13 +325,13 @@ export class Achievements
 
     createGroup(name)
     {
-        // Create
+        // Cria
         const group = {
             progress: 0,
             items: []
         }
 
-        // Set progress method
+        // Método de definição de progresso
         group.setProgress = (_progress, _silent = false) =>
         {
             let oldProgress = group.progress instanceof Set ? group.progress.size : group.progress
@@ -358,7 +358,7 @@ export class Achievements
             return progressDelta
         }
 
-        // Add progress method
+        // Método de adição de progresso
         group.addProgress = (_progress = 1) =>
         {
             if(!Number.isFinite(_progress))
@@ -366,7 +366,7 @@ export class Achievements
             return group.setProgress(group.progress + _progress)
         }
 
-        // Update items of group
+        // Atualiza os itens do grupo
         group.updateItems = (_silent) =>
         {
             const groupProgress = group.progress instanceof Set ? group.progress.size : group.progress
@@ -375,13 +375,13 @@ export class Achievements
             {
                 const progress = Math.min(groupProgress, achievement.total)
 
-                // Progress
+                // Progresso
                 achievement.progressCurrentElement.textContent = progress
 
-                // Bar
+                // Barra
                 achievement.barFillElement.style.transform = `scaleX(${progress / achievement.total})`
 
-                // Achieved
+                // Conquistado
                 if(!achievement.achieved && progress === achievement.total)
                 {
                     achievement.achieve(_silent)
@@ -389,7 +389,7 @@ export class Achievements
             }
         }
 
-        // Reset
+        // Reinicia
         group.reset = () =>
         {
             if(group.progress instanceof Set)
@@ -406,10 +406,10 @@ export class Achievements
             }
         }
 
-        // Save
+        // Salva
         this.groups.set(name, group)
 
-        // Return
+        // Retorna
         return group
     }
 
@@ -460,7 +460,7 @@ export class Achievements
             
             itemsElement.append(achievement.itemElement)
 
-            // Achieve
+            // Conquista
             achievement.achieve = (_silent = true) =>
             {
                 achievement.achieved = true
@@ -471,7 +471,7 @@ export class Achievements
                     this.globalProgress.update()
                     this.rewards.update()
 
-                    // Confetti
+                    // Confete
                     if(this.game.world.confetti)
                     {
                         this.game.world.confetti.pop(this.game.player.position.clone())
@@ -479,10 +479,10 @@ export class Achievements
                         this.game.world.confetti.pop(this.game.player.position.clone().add(new THREE.Vector3(1, -1, -1.5)))
                     }
 
-                    // Sound
+                    // Som
                     this.sounds.achieve.play()
 
-                    // Notification
+                    // Notificação
                     const html = /* html */`
                         <div class="top">
                             <div class="title">${this.game.i18n.pick(title)}</div>

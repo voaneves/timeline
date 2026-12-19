@@ -55,7 +55,7 @@ export class PhysicsVehicle
             high: 40 / this.scale
         }
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.physics.debugPanel.addFolder({
@@ -110,9 +110,9 @@ export class PhysicsVehicle
             friction: 0.4,
             rotation: new THREE.Quaternion().setFromAxisAngle(new THREE.Euler(0, 1, 0), Math.PI * 0),
             colliders: [
-                { shape: 'cuboid', mass: 2.5, parameters: [ 1.3 * s, 0.4 * s, 0.85 * s ], position: { x: 0, y: -0.1 * s, z: 0 }, centerOfMass: { x: 0, y: -0.5 * s, z: 0 } }, // Main
-                { shape: 'cuboid', mass: 0, parameters: [ 0.5 * s, 0.15 * s, 0.65 * s ], position: { x: 0, y: 0.4 * s, z: 0 } }, // Top
-                { shape: 'cuboid', mass: 0, parameters: [ 1.45 * s, 0.36 * s, 0.88 * s ], position: { x: 0.1 * s, y: -0.05 * s, z: 0 }, category: 'bumper' }, // Bumper
+                { shape: 'cuboid', mass: 2.5, parameters: [ 1.3 * s, 0.4 * s, 0.85 * s ], position: { x: 0, y: -0.1 * s, z: 0 }, centerOfMass: { x: 0, y: -0.5 * s, z: 0 } }, // Principal
+                { shape: 'cuboid', mass: 0, parameters: [ 0.5 * s, 0.15 * s, 0.65 * s ], position: { x: 0, y: 0.4 * s, z: 0 } }, // Topo
+                { shape: 'cuboid', mass: 0, parameters: [ 1.45 * s, 0.36 * s, 0.88 * s ], position: { x: 0.1 * s, y: -0.05 * s, z: 0 }, category: 'bumper' }, // Para-choque
             ],
             canSleep: false,
             waterGravityMultiplier: 0,
@@ -127,14 +127,14 @@ export class PhysicsVehicle
 
     setWheels()
     {
-        // Setup
+        // Configuração
         this.wheels = {}
         this.wheels.inContactCount = 0
         this.wheels.justTouchedCount = 0
         this.wheels.items = []
         this.lastGroundedTime = 0
 
-        // Create wheels
+        // Cria as rodas
         for(let i = 0; i < 4; i++)
         {
             const wheel = {}
@@ -147,16 +147,16 @@ export class PhysicsVehicle
             wheel.currentStiffness = this.suspensionsStiffness.low
             wheel.lastTouchTime = this.game.ticker.elapsed
 
-            // Default wheel with random parameters
+            // Roda padrão com parâmetros aleatórios
             this.controller.addWheel(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), 1, 1)
 
-            // Base position
+            // Posição base
             wheel.basePosition = new THREE.Vector3()
 
             this.wheels.items.push(wheel)
         }
 
-        // Settings
+        // Ajustes
         this.wheels.settings = {
             offset: { x: 0.90 * this.scale, y: 0, z: 0.75 * this.scale },
             radius: 0.4 * this.scale,
@@ -204,7 +204,7 @@ export class PhysicsVehicle
 
         this.wheels.updateSettings()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addBlade({ view: 'separator' })
@@ -404,10 +404,10 @@ export class PhysicsVehicle
 
         this.flip.test = () =>
         {
-            // Every wheel stop touching
+            // Todas as rodas deixam de tocar
             if(this.wheels.inContactCount === 0)
             {
-                // Wasn't in the air => Start
+                // Não estava no ar => Começa
                 if(!inAir)
                 {
                     inAir = true
@@ -420,10 +420,10 @@ export class PhysicsVehicle
                 }
             }
 
-            // 4 wheels are touching
+            // As 4 rodas estão tocando
             if(this.wheels.inContactCount >= 4)
             {
-                // Was in the air => stop
+                // Estava no ar => para
                 if(inAir)
                 {
                     inAir = false
@@ -467,7 +467,7 @@ export class PhysicsVehicle
             const impulse = new THREE.Vector3(0, 1, 0).multiplyScalar(this.flip.force * this.chassis.mass)
             this.chassis.physical.body.applyImpulse(impulse)
 
-            // Upside down
+            // De cabeça para baixo
             if(upwarddAbsolute > sidewardAbsolute && upwarddAbsolute > forwardAbsolute)
             {
                 const torqueX = 0.8 * this.chassis.mass
@@ -475,7 +475,7 @@ export class PhysicsVehicle
                 torque.applyQuaternion(this.chassis.physical.body.rotation())
                 this.chassis.physical.body.applyTorqueImpulse(torque)
             }
-            // On the side
+            // De lado
             else
             {
                 const torqueX = sidewardDot * 0.4 * this.chassis.mass
@@ -679,12 +679,12 @@ export class PhysicsVehicle
             return
         }
 
-        // Engine force
+        // Força do motor
         const topSpeed = lerp(this.topSpeed, this.topSpeedBoost, this.game.player.boosting)
         const overflowSpeed = Math.max(0, this.speed - topSpeed)
         let engineForce = (this.game.player.accelerating * (1 + this.game.player.boosting * this.boostMultiplier)) * this.engineForceAmplitude / (1 + overflowSpeed) * this.game.ticker.deltaScaled
 
-        // Brake
+        // Freio
         let brake = this.game.player.braking
 
         if(!this.game.player.braking && Math.abs(this.game.player.accelerating) < 0.1)
@@ -704,10 +704,10 @@ export class PhysicsVehicle
 
         brake *= this.brakeAmplitude * this.game.ticker.deltaScaled
 
-        // Steer
+        // Direção
         const steer = this.game.player.steering * this.steeringAmplitude
 
-        // Update wheels
+        // Atualiza as rodas
         this.controller.setWheelSteering(0, steer)
         this.controller.setWheelSteering(1, steer)
 
@@ -729,7 +729,7 @@ export class PhysicsVehicle
             this.controller.setWheelSuspensionRestLength(i, wheel.currentRestLength)
             this.controller.setWheelSuspensionStiffness(i, wheel.currentStiffness)
 
-            // Ice slip
+            // Escorregada no gelo
             const groundObject = this.controller.wheelGroundObject(i)
 
             if(groundObject && this.game.world.waterSurface)
@@ -741,7 +741,7 @@ export class PhysicsVehicle
             }
         }
 
-        // Update controller
+        // Atualiza o controlador
         const delta = this.game.quality.level === 1 ? 1/60 : Math.min(1/60, this.game.ticker.deltaAverage)
         this.controller.updateVehicle(delta)
     }
@@ -762,7 +762,7 @@ export class PhysicsVehicle
 
     updatePostPhysics()
     {
-        // Various measures
+        // Medidas diversas
         const newPosition = this._newPosition.copy(this.chassis.physical.body.translation())
         this.velocity.copy(newPosition).sub(this.position)
         if(this.velocity.lengthSq() > 1e-10)

@@ -175,7 +175,7 @@ export class Noises
 
 	setVoronoi()
 	{
-		// Render target
+		// Alvo de renderização
         const renderTarget = new THREE.RenderTarget(
             this.resolution,
             this.resolution,
@@ -196,7 +196,7 @@ export class Noises
             0
         )
 
-		// Render
+		// Renderização
 		this.quadMesh.material = material
 		
 		const rendererState = THREE.RendererUtils.resetRendererState(this.game.rendering.renderer)
@@ -211,7 +211,7 @@ export class Noises
 
 	setPerlin()
 	{
-		// Render target
+		// Alvo de renderização
         const renderTarget = new THREE.RenderTarget(
             this.resolution,
             this.resolution,
@@ -236,7 +236,7 @@ export class Noises
 			0
         )
 
-		// Render
+		// Renderização
 		this.quadMesh.material = material
 		
 		const rendererState = THREE.RendererUtils.resetRendererState(this.game.rendering.renderer)
@@ -251,7 +251,7 @@ export class Noises
 
 	setHash()
 	{
-		// Render target
+		// Alvo de renderização
         const renderTarget = new THREE.RenderTarget(
             this.resolution,
             this.resolution,
@@ -278,7 +278,7 @@ export class Noises
 			0
         )
 
-		// Render
+		// Renderização
 		this.quadMesh.material = material
 		
 		const rendererState = THREE.RendererUtils.resetRendererState(this.game.rendering.renderer)

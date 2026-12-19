@@ -39,7 +39,7 @@ export class Title
             
             const line = []
             
-            // Create base line (with potential overlapping)
+            // Cria a linha base (com possível sobreposição)
             const isUnderwater = !!this.game.worldManager?.isUnderwater
             const vehicleEmoji = isUnderwater ? '🫧' : '🚜'
             const sceneryEmoji = isUnderwater ? '🐠' : '🌳'
@@ -57,7 +57,7 @@ export class Title
                 }
             }
 
-            // Move items away from each other
+            // Afasta os itens uns dos outros
             for(let i = 0; i < line.length - 1; i++)
             {
                 const leftItem = line[i]
@@ -78,7 +78,7 @@ export class Title
                 }
             }
 
-            // Formated final title
+            // Título final formatado
             let title = Array(this.length).fill(' ')
             for(let i = 0; i < line.length; i++)
             {

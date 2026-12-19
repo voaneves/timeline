@@ -141,29 +141,29 @@ export class VisualVehicle
             }
         })
 
-        // Chassis
+        // Chassi
         this.parts.chassis.rotation.reorder('YXZ')
         this.parts.chassis.scale.setScalar(this.game.physicalVehicle.scale)
         this.game.materials.updateObject(this.parts.chassis)
         this.game.scene.add(this.parts.chassis)
 
-        // Blinker left
+        // Pisca esquerdo
         if(this.parts.blinkerLeft)
             this.parts.blinkerLeft.visible = false
 
-        // Blinker right
+        // Pisca direito
         if(this.parts.blinkerRight)
             this.parts.blinkerRight.visible = false
 
-        // Stop lights
+        // Luzes de freio
         if(this.parts.stopLights)
             this.parts.stopLights.visible = false
 
-        // Back lights
+        // Luzes traseiras
         if(this.parts.backLights)
             this.parts.backLights.visible = false
 
-        // Wheel
+        // Roda
         this.game.materials.updateObject(this.parts.wheelContainer)
     }
 
@@ -177,7 +177,7 @@ export class VisualVehicle
         this.paints.choices.white = this.game.materials.createGradient('whiteGradient', '#fffaf0', '#d4cfc4', this.game.materials.debugPanel?.addFolder({ title: 'whiteGradient' }))
         this.paints.choices.black = this.game.materials.createGradient('blackGradient', '#4a5568', '#1a202c', this.game.materials.debugPanel?.addFolder({ title: 'blackGradient' }))
         
-        // Flames
+        // Chamas
         {
             const material = this.paints.choices.red.clone()
             const baseOutput = material.outputNode
@@ -187,7 +187,7 @@ export class VisualVehicle
 
             material.outputNode = Fn(() =>
             {
-                // Flames
+                // Chamas
                 {
                     const newUv = uv(1).toVar()
                     const uv3 = newUv.sub(vec2(0, this.game.ticker.elapsedScaledUniform.mul(-0.075))).mul(vec2(0.96 * 1.3, 0.35 * 1.3))
@@ -211,7 +211,7 @@ export class VisualVehicle
 
             this.paints.choices.flames = material
 
-            // Debug
+            // Depuração
             if(this.game.debug.active && this.game.materials.debugPanel)
             {
                 const debugPanel = this.game.materials.debugPanel.addFolder({
@@ -249,7 +249,7 @@ export class VisualVehicle
 
             this.paints.choices.celestial = material
 
-            // Debug
+            // Depuração
             if(this.game.debug.active && this.game.materials.debugPanel)
             {
                 const debugPanel = this.game.materials.debugPanel.addFolder({
@@ -278,7 +278,7 @@ export class VisualVehicle
             }
         }
         
-        // From achievemnts
+        // Das conquistas
         this.paints.changeTo(this.game.achievements.rewards.current.name)
 
         this.game.achievements.events.on('rewardActiveChange', (reward) =>
@@ -362,17 +362,17 @@ export class VisualVehicle
 
     setWheels()
     {
-        // Setup
+        // Configuração
         this.wheels = {}
         this.wheels.items = []
         this.wheels.steering = 0
 
-        // Create wheels
+        // Cria as rodas
         for(let i = 0; i < 4; i++)
         {
             const wheel = {}
 
-            // Clone group
+            // Clona o grupo
             wheel.container = this.parts.wheelContainer.clone(true)
             this.parts.chassis.add(wheel.container)
 
@@ -386,13 +386,13 @@ export class VisualVehicle
                     wheel.painted = child
             })
             
-            // Cylinder (actual wheel)
+            // Cilindro (a roda de fato)
             wheel.cylinder.position.set(0, 0, 0)
             
             if(i === 0 || i === 2)
                 wheel.container.rotation.y = Math.PI
 
-            // Add new track
+            // Adiciona nova marca
             wheel.groundTrack = this.game.tracks.add(new Track(0.5, 'r'))
 
             this.wheels.items.push(wheel)
@@ -513,7 +513,7 @@ export class VisualVehicle
         this.boostAnimation.speed = 1.2
         this.boostAnimation.mixUniform = uniform(0)
 
-        // Energy
+        // Energia
         if(this.parts.energy)
         {
             const emissiveOutput = this.game.materials.getFromName('emissiveBlueRadialGradient').outputNode
@@ -535,11 +535,11 @@ export class VisualVehicle
     {
         const physicalVehicle = this.game.physicalVehicle
         
-        // Chassis
+        // Chassi
         this.parts.chassis.position.copy(physicalVehicle.position)
         this.parts.chassis.quaternion.copy(physicalVehicle.quaternion)
         
-        // Wheels
+        // Rodas
         const dtWheel = Math.min(0.05, this.game.ticker.deltaScaled || 0.016)
         this.wheels.steering += ((this.game.player.steering * physicalVehicle.steeringAmplitude) - this.wheels.steering) * (1 - Math.exp(-dtWheel * 16))
 
@@ -596,11 +596,11 @@ export class VisualVehicle
                 visualWheel.groundTrack.update(physicalWheel.contactPoint, physicalWheel.inContact)
         }
 
-        // Main ground track
+        // Marca principal no chão
         if(this.game.tracks.enabled)
             this.mainGroundTrack.update(physicalVehicle.position, physicalVehicle.position.y < 1.5)
 
-        // Antenna
+        // Antena
         if(this.antenna)
         {
             const angle = Math.atan2(this.antenna.target.x - physicalVehicle.position.x, this.antenna.target.z - physicalVehicle.position.z)
@@ -614,7 +614,7 @@ export class VisualVehicle
             this.antenna.headAxle.rotation.z += this.game.ticker.deltaScaled * antennaRotationSpeed
         }
 
-        // Stop/back lights
+        // Luzes de freio/traseiras
         if(this.submarineKit?.active)
         {
             if(this.parts.stopLights)
@@ -641,13 +641,13 @@ export class VisualVehicle
 
             if(this.parts.backLights)
             {
-                // Backward
+                // Ré
                 if(this.game.player.accelerating < 0)
                 {
                     this.parts.backLights.visible = true
                     this.parts.backLights.material = this.backLights.material
                 }
-                // Backward
+                // Ré
                 else
                 {
                     this.parts.backLights.visible = false
@@ -655,14 +655,14 @@ export class VisualVehicle
             }
         }
 
-        // Boost trails
+        // Rastros do turbo
         const trailAlpha = physicalVehicle.goingForward && this.game.player.boosting && this.game.player.accelerating > 0 ? 1 : 0
         this.boostTrails.leftReference.getWorldPosition(this.boostTrails.left.position)
         this.boostTrails.left.alpha = trailAlpha
         this.boostTrails.rightReference.getWorldPosition(this.boostTrails.right.position)
         this.boostTrails.right.alpha = trailAlpha
 
-        // Boost animation
+        // Animação do turbo
         this.boostAnimation.mix += (this.game.player.boosting ? 1 : - 1) * this.game.ticker.deltaScaled * this.boostAnimation.speed
         this.boostAnimation.mix = clamp(this.boostAnimation.mix, 0, 1)
         // this.boostAnimation.mixUniform.value = remapClamp(this.boostAnimation.mix, 0, 0.2, 0, 1)
@@ -674,7 +674,7 @@ export class VisualVehicle
             this.parts.cell2.position.y = remapClamp(this.boostAnimation.mix, 0.4, 1, 0.2, 0)
         }
 
-        // Screen position
+        // Posição na tela
         const vector = scratchScreenPosition
         vector.setFromMatrixPosition(this.parts.chassis.matrixWorld)
         vector.project(this.game.view.camera)

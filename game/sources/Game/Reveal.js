@@ -159,16 +159,16 @@ export class Reveal
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const speedMultiplier = location.hash.match(/skip/i) || reducedMotion ? 4 : 1
 
-        // Step 0
+        // Etapa 0
         if(step === 0)
         {
-            // Intro loader => Hide circle
+            // Loader de introdução => Esconde o círculo
             this.game.world.intro.circle.hide(() =>
             {
-                // Grid
+                // Grade
                 this.game.world.grid.show()
 
-                // Reveal
+                // Revelação
                 this.distance.value = 0
 
                 gsap.to(
@@ -196,25 +196,25 @@ export class Reveal
                     }
                 )
 
-                // Intro loader => Show label and sound button
+                // Loader de introdução => Mostra o rótulo e o botão de som
                 this.game.world.intro.setText()
                 this.game.world.intro.setSoundButton()
                 // O convite "Clique para jogar" e o da tela de carregamento, sobre a cena
                 this.game.world.intro.label.visible = false
                 this.game.world.intro.soundButton.intersect.active = false
 
-                // Cherry trees
+                // Cerejeiras
                 if(this.game.world.cherryTrees)
                     this.game.world.cherryTrees.leaves.seeThroughMultiplier = 0.5
 
-                // Click
+                // Clique
                 if(location.hash.match(/skip/i))
                 {
                     this.updateStep(1)
                 }
                 else
                 {
-                    // Next function
+                    // Próxima função
                     const next = () =>
                     {
                         if(this.introStarted)
@@ -225,13 +225,13 @@ export class Reveal
                         this.game.rayCursor.removeIntersect(intersect)
                     }
 
-                    // Input callback
+                    // Callback de input
                     const inputCallback = () =>
                     {
                         next()
                     }
 
-                    // Intsect
+                    // Interseção
                     const position = this.position.clone()
                     position.y = 0
                     
@@ -252,7 +252,7 @@ export class Reveal
                         }
                     })
                     
-                    // Inputs (for gamepad and keyboard)
+                    // Inputs (para gamepad e teclado)
                     this.game.inputs.addActions([
                         { name: 'introStart', categories: [ 'intro' ], keys: [ 'Gamepad.cross', 'Keyboard.Enter', 'Keyboard.ArrowUp', 'Keyboard.ArrowDown', 'Keyboard.KeyW', 'Keyboard.KeyD' ] },
                     ])
@@ -267,11 +267,11 @@ export class Reveal
         {
             this.game.loading?.hide()
 
-            // Audio
+            // Áudio
             this.game.audio.init()
             this.sound.play()
 
-            // Reveal
+            // Revelação
             gsap.to(
                 this.distance,
                 {
@@ -286,7 +286,7 @@ export class Reveal
                 }
             )
 
-            // Intro loader => Hide label
+            // Loader de introdução => Esconde o rótulo
             this.game.world.intro.hideLabel()
 
             // Na abertura da primeira visita a dica espera o voo terminar
@@ -319,7 +319,7 @@ export class Reveal
                 }
             )
 
-            // Cherry trees
+            // Cerejeiras
             if(this.game.world.cherryTrees)
             {
                 gsap.to(

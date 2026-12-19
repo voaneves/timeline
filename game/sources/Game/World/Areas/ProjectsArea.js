@@ -23,7 +23,7 @@ export class ProjectsArea extends Area
     {
         super(model)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -62,7 +62,7 @@ export class ProjectsArea extends Area
 
         this.changeProject(0, ProjectsArea.DIRECTION_NEXT, false, true)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addButton({ title: 'open', label: 'open' }).on('click', () => { this.open() })
@@ -178,7 +178,7 @@ export class ProjectsArea extends Area
                 this.close()
         })
 
-        // Desktop cinematic bar controls
+        // Controles da barra cinematográfica no desktop
         const cinBar = document.querySelector('.js-cinematic-bar')
         if(cinBar)
         {
@@ -224,7 +224,7 @@ export class ProjectsArea extends Area
         }
         applyPositionAndTarget()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.debugPanel.addFolder({
@@ -254,7 +254,7 @@ export class ProjectsArea extends Area
         this.shadeMix.texts.max = 0.3
         this.shadeMix.texts.mixUniform = uniform(this.shadeMix.texts.min)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.debugPanel.addFolder({
@@ -315,7 +315,7 @@ export class ProjectsArea extends Area
                 )
             })()
 
-            // Mesh
+            // Malha
             mesh.castShadow = false
             mesh.receiveShadow = false
             mesh.material = material
@@ -327,7 +327,7 @@ export class ProjectsArea extends Area
         this.hover = {}
         this.hover.baseColor = color('#ffffff')
 
-        // Default
+        // Padrão
         this.hover.inactiveMaterial = new MeshDefaultMaterial({
             colorNode: this.hover.baseColor,
             hasWater: false
@@ -347,7 +347,7 @@ export class ProjectsArea extends Area
             )
         })()
 
-        // Active
+        // Ativo
         this.hover.activeMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true })
         this.hover.activeMaterial.outputNode = vec4(this.hover.baseColor.mul(1.5), float(1))
     }
@@ -374,11 +374,11 @@ export class ProjectsArea extends Area
         this.images.animationProgress = uniform(0)
         this.images.animationDirection = uniform(0)
 
-        // Mesh
+        // Malha
         this.images.mesh = this.references.items.get('images')[0]
         this.images.mesh.receiveShadow = true
         this.images.mesh.castShadow = false
-        this.images.mesh.visible = false // Wait for first load to display
+        this.images.mesh.visible = false // Espera o primeiro carregamento para exibir
 
         // Finishing initiating and use first image as default resource
         this.images.init = (key) =>
@@ -391,24 +391,24 @@ export class ProjectsArea extends Area
             this.images.textureOld = resource.texture.clone()
             this.images.textureNew = resource.texture.clone()
 
-            // Color node
+            // Nó de cor
             const colorNode = Fn(() =>
             {
                 const uvOld = uv().toVar()
                 const uvNew = uv().toVar()
 
-                // Parallax (add an offset according to progress)
+                // Parallax (adiciona um deslocamento conforme o progresso)
                 uvNew.x.addAssign(this.images.animationProgress.oneMinus().mul(-0.25).mul(this.images.animationDirection))
                 uvOld.x.addAssign(this.images.animationProgress.mul(0.25).mul(this.images.animationDirection))
 
-                // Textures
+                // Texturas
                 const textureOldColor = texture(this.images.textureOld, uvOld).rgb
                 const textureNewColor = texture(this.images.textureNew, uvNew).rgb
 
-                // Load mix
+                // Mistura de carregamento
                 textureNewColor.assign(mix(color('#333333'), textureNewColor, this.images.loadProgress))
 
-                // Reveal
+                // Revelação
                 const reveal = uv().x.toVar()
                 If(this.images.animationDirection.greaterThan(0), () =>
                 {
@@ -444,14 +444,14 @@ export class ProjectsArea extends Area
             this.images.mesh.material = this.images.material
         }
 
-        // Load ended
+        // Carregamento concluído
         this.images.loadEnded = (key) =>
         {
-            // If first image => init
+            // Se for a primeira imagem => inicializa
             if(!this.images.initiated)
                 this.images.init(key)
 
-            // Current image => Reveal
+            // Imagem atual => Revela
             if(this.navigation.current.images[this.images.index] === key)
             {
                 const resource = this.images.getResourceAndLoad(key)
@@ -463,7 +463,7 @@ export class ProjectsArea extends Area
             }
         }
 
-        // Load sibling
+        // Carrega a vizinha
         this.images.loadSibling = () =>
         {
             let projectIndex = this.navigation.index
@@ -497,17 +497,17 @@ export class ProjectsArea extends Area
             const resource = this.images.getResourceAndLoad(key)
         }
 
-        // Get resource and load
+        // Obtém o recurso e carrega
         this.images.getResourceAndLoad = (key) =>
         {
             const compressed = !!import.meta.env.VITE_COMPRESSED
             const ext = compressed ? 'ktx' : 'png'
             const path = `projects/images/${key.replace(/\.(ktx|png)$/, '')}.${ext}`
             
-            // Try to retrieve resource
+            // Tenta recuperar o recurso
             let resource = this.images.resources.get(key)
 
-            // Resource not found => Create
+            // Recurso não encontrado => Cria
             if(!resource)
             {
                 resource = {}
@@ -539,7 +539,7 @@ export class ProjectsArea extends Area
                     }
                 )
 
-                // Save
+                // Salva
                 this.images.resources.set(key, resource)
             }
 
@@ -547,12 +547,12 @@ export class ProjectsArea extends Area
             return resource
         }
 
-        // Update
+        // Atualização
         this.images.update = (direction) =>
         {
             this.images.direction = direction
 
-            // Get resource
+            // Obtém o recurso
             const key = this.navigation.current.images[this.images.index]
             const resource = this.images.getResourceAndLoad(key)
 
@@ -566,7 +566,7 @@ export class ProjectsArea extends Area
                 this.images.loadProgress.value = 0
             }
 
-            // Update textures
+            // Atualiza texturas
             if(this.images.initiated)
             {
                 this.images.textureOld.copy(this.images.textureNew)
@@ -579,7 +579,7 @@ export class ProjectsArea extends Area
                 }
             }
 
-            // Animate right away
+            // Anima imediatamente
             gsap.fromTo(this.images.animationProgress, { value: 0 }, { value: 1, duration: 1, ease: 'power2.inOut', overwrite: true })
             this.images.animationDirection.value = direction === ProjectsArea.DIRECTION_NEXT ? 1 : -1
         }
@@ -592,7 +592,7 @@ export class ProjectsArea extends Area
         this.pagination.group = this.references.items.get('pagination')[0].children[0]
         this.pagination.items = []
 
-        // List
+        // Lista
         let i = 0
         const intersectPagination = this.references.items.get('intersectPagination')
 
@@ -605,13 +605,13 @@ export class ProjectsArea extends Area
                 item.index = i
                 item.visible = false
                 
-                // Mesh
+                // Malha
                 item.mesh = child
                 item.mesh.position.x = this.pagination.inter * i    
                 item.mesh.visible = false
                 item.mesh.material = this.hover.inactiveMaterial
 
-                // Intersect
+                // Interseção
                 item.intersectReference = intersectPagination[i]
 
                 item.intersect = this.game.rayCursor.addIntersect({
@@ -639,7 +639,7 @@ export class ProjectsArea extends Area
         }
 
 
-        // Adjacents
+        // Adjacentes
         const intersectPrevious = this.references.items.get('intersectPreviousImage')[0]
         const intersectPreviousPosition = new THREE.Vector3()
         intersectPrevious.getWorldPosition(intersectPreviousPosition)
@@ -685,7 +685,7 @@ export class ProjectsArea extends Area
             }
         })
 
-        // Update
+        // Atualização
         this.pagination.update = () =>
         {
             let i = 0
@@ -817,7 +817,7 @@ export class ProjectsArea extends Area
         this.adjacents.previous.group = this.references.items.get('previous')[0]
         this.adjacents.previous.inner = this.adjacents.previous.group.children[0]
 
-        // Text
+        // Texto
         this.adjacents.previous.textMesh = this.adjacents.previous.inner.children.find(_child => _child.name.startsWith('text'))
         this.adjacents.previous.textCanvas = new TextCanvas(
             this.texts.fontFamily,
@@ -831,11 +831,11 @@ export class ProjectsArea extends Area
         )
         this.texts.createMaterialOnMesh(this.adjacents.previous.textMesh, this.adjacents.previous.textCanvas.texture)
 
-        // Arrow
+        // Seta
         const arrowPrevious = this.references.items.get('arrowPreviousProject')[0]
         arrowPrevious.material = this.hover.inactiveMaterial
         
-        // Intersect
+        // Interseção
         const intersectPrevious = this.references.items.get('intersectPreviousProject')[0]
         const intersectPreviousPosition = new THREE.Vector3()
         intersectPrevious.getWorldPosition(intersectPreviousPosition)
@@ -864,7 +864,7 @@ export class ProjectsArea extends Area
         this.adjacents.next.group = this.references.items.get('next')[0]
         this.adjacents.next.inner = this.adjacents.next.group.children[0]
 
-        // Text
+        // Texto
         this.adjacents.next.textMesh = this.adjacents.next.inner.children.find(_child => _child.name.startsWith('text'))
         this.adjacents.next.textCanvas = new TextCanvas(
             this.texts.fontFamily,
@@ -878,11 +878,11 @@ export class ProjectsArea extends Area
         )
         this.texts.createMaterialOnMesh(this.adjacents.next.textMesh, this.adjacents.next.textCanvas.texture)
 
-        // Arrow
+        // Seta
         const arrowNext = this.references.items.get('arrowNextProject')[0]
         arrowNext.material = this.hover.inactiveMaterial
         
-        // Intersect
+        // Interseção
         const intersectNext = this.references.items.get('intersectNextProject')[0]
 
         const intersectNextPosition = new THREE.Vector3()
@@ -977,7 +977,7 @@ export class ProjectsArea extends Area
         this.url.group = this.references.items.get('url')[0]
         this.url.inner = this.url.group.children[0]
 
-        // Text
+        // Texto
         this.url.textMesh = this.url.inner.children.find(_child => _child.name.startsWith('text'))
         this.url.panel = this.url.inner.children.find(_child => _child.name.startsWith('panel'))
         this.url.textCanvas = new TextCanvas(
@@ -1017,12 +1017,12 @@ export class ProjectsArea extends Area
             )
         })()
 
-        // Mesh
+        // Malha
         this.url.textMesh.castShadow = false
         this.url.textMesh.receiveShadow = false
         this.url.textMesh.material = material
 
-        // Intersect
+        // Interseção
         const intersect = this.references.items.get('intersectUrl')[0]
         intersect.visible = false
  
@@ -1043,7 +1043,7 @@ export class ProjectsArea extends Area
             }
         })
 
-        // Update
+        // Atualização
         this.url.update = (direction) =>
         {
             if(this.url.status === 'hiding')
@@ -1068,7 +1068,7 @@ export class ProjectsArea extends Area
             } })
         }
 
-        // Open
+        // Abre
         this.url.open = () =>
         {
             if(this.navigation.current.url)
@@ -1163,7 +1163,7 @@ export class ProjectsArea extends Area
         this.blackBoard.group = this.references.items.get('blackBoard')[0]
         this.blackBoard.parent = this.blackBoard.group.parent
 
-        // Jump timeline
+        // Salta na linha do tempo
         this.blackBoard.timeline = gsap.timeline({
             repeat: -1,
             repeatDelay: 5,
@@ -1184,7 +1184,7 @@ export class ProjectsArea extends Area
         this.blackBoard.timeline.to(this.blackBoard.group.rotation, { x: -0.1, duration: 0.3 }, 0.75 + 2)
         this.blackBoard.timeline.to(this.blackBoard.group.rotation, { x: 0, duration: 0.3 }, 1.05 + 2)
 
-        // Labels
+        // Rótulos
         this.blackBoard.labelsGamepadPlaystation = this.references.items.get('blackboardLabelsGamepadPlaystation')[0]
         this.blackBoard.labelsGamepadXbox = this.references.items.get('blackboardLabelsGamepadXbox')[0]
         this.blackBoard.labelsMouseKeyboard = this.references.items.get('blackboardLabelsMouseKeyboard')[0]
@@ -1258,10 +1258,10 @@ export class ProjectsArea extends Area
     {
         this.oven = {}
 
-        // Blower
+        // Fole
         this.oven.blower = this.references.items.get('blower')[0]
 
-        // Charcoal
+        // Carvão
         this.oven.charcoal = this.references.items.get('charcoal')[0]
 
         this.oven.threshold = uniform(0.2)
@@ -1289,7 +1289,7 @@ export class ProjectsArea extends Area
 
         this.oven.charcoal.material = material
 
-        // Debug
+        // Depuração
         this.oven.thresholdBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this.oven.threshold,
@@ -1310,11 +1310,11 @@ export class ProjectsArea extends Area
         this.anvil.frequency = 1
         this.anvil.loopTime = 0
         
-        // Hammer
+        // Martelo
         this.anvil.hammer = this.references.items.get('hammer')[0]
         this.anvil.hammer.rotation.reorder('ZXY')
 
-        // Blade
+        // Lâmina
         this.anvil.blade = this.references.items.get('blade')[0]
 
         const material = new MeshDefaultMaterial({
@@ -1355,7 +1355,7 @@ export class ProjectsArea extends Area
         if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
             return
 
-        // State
+        // Estado
         this.state = ProjectsArea.STATE_OPENING
 
         if(this.stateTransition)
@@ -1373,21 +1373,21 @@ export class ProjectsArea extends Area
             this.recoverCall = null
         }
 
-        // Inputs filters
+        // Filtros de inputs
         this.game.inputs.filters.delete('wandering')
         this.game.inputs.filters.add('cinematic')
 
-        // View cinematic
+        // Visão cinematográfica
         this.game.view.cinematic.start(this.cinematic.position, this.cinematic.target)
 
-        // Interactive point
+        // Ponto interativo
         this.game.interactivePoints.temporaryHide()
 
-        // Shade mix
+        // Mistura de sombra
         gsap.to(this.shadeMix.images.mixUniform, { value: this.shadeMix.images.max, duration: 2, ease: 'power2.inOut', overwrite: true })
         gsap.to(this.shadeMix.texts.mixUniform, { value: this.shadeMix.texts.max, duration: 2, ease: 'power2.inOut', overwrite: true })
 
-        // Board
+        // Quadro
         if(this.blackBoard.active)
         {
             this.blackBoard.timeline.repeat(-1)
@@ -1404,19 +1404,19 @@ export class ProjectsArea extends Area
         this.pagination.nextIntersect.active = true
         this.url.intersect.active = true
 
-        // Deactivate physical vehicle
+        // Desativa o veículo físico
         this.game.physicalVehicle.deactivate()
 
-        // Buttons
+        // Botões
         this.game.inputs.interactiveButtons.clearItems()
         this.game.inputs.interactiveButtons.addItems(['previous', 'next', 'open', 'close'])
 
-        // Sound
+        // Som
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(true)
 
-        // Achievements
+        // Conquistas
         this.game.achievements.setProgress('projects', this.navigation.current.title)
     }
 
@@ -1425,7 +1425,7 @@ export class ProjectsArea extends Area
         if(this.state === ProjectsArea.STATE_CLOSED || this.state === ProjectsArea.STATE_CLOSING)
             return
 
-        // State
+        // Estado
         this.state = ProjectsArea.STATE_CLOSING
 
         if(this.stateTransition)
@@ -1437,19 +1437,19 @@ export class ProjectsArea extends Area
             this.stateTransition = null
         })
 
-        // Input filters
+        // Filtros de input
         this.game.inputs.filters.delete('cinematic')
         if(restoreWandering)
             this.game.inputs.filters.add('wandering')
 
-        // View cinematic
+        // Visão cinematográfica
         this.game.view.cinematic.end()
 
-        // Shade mix
+        // Mistura de sombra
         gsap.to(this.shadeMix.images.mixUniform, { value: this.shadeMix.images.min, duration: 1.5, ease: 'power2.inOut', overwrite: true })
         gsap.to(this.shadeMix.texts.mixUniform, { value: this.shadeMix.texts.min, duration: 1.5, ease: 'power2.inOut', overwrite: true })
 
-        // Interactive point
+        // Ponto interativo
         if(this.recoverCall)
             this.recoverCall.kill()
         this.recoverCall = gsap.delayedCall(1, () =>
@@ -1468,13 +1468,13 @@ export class ProjectsArea extends Area
         this.pagination.nextIntersect.active = false
         this.url.intersect.active = false
 
-        // Activate physical vehicle
+        // Ativa o veículo físico
         this.game.physicalVehicle.activate()
             
-        // Buttons
+        // Botões
         this.game.inputs.interactiveButtons.clearItems([])
 
-        // Sound
+        // Som
         const sound = this.game.audio.groups.get('click')
         if(sound)
             sound.play(false)
@@ -1556,7 +1556,7 @@ export class ProjectsArea extends Area
 
     changeProject(index = 0, direction = ProjectsArea.DIRECTION_NEXT, firstImage = false, silent = false)
     {
-        // Loop index
+        // Índice do laço
         let loopIndex = index
 
         if(loopIndex > projectsData.length - 1)
@@ -1564,27 +1564,27 @@ export class ProjectsArea extends Area
         else if(loopIndex < 0)
             loopIndex = projectsData.length - 1
 
-        // Save
+        // Salva
         this.navigation.index = loopIndex
         this.navigation.current = projectsData[this.navigation.index]
         this.navigation.previous = projectsData[(this.navigation.index - 1) < 0 ? projectsData.length - 1 : this.navigation.index - 1]
         this.navigation.next = projectsData[(this.navigation.index + 1) % projectsData.length]
 
-        // Update components
+        // Atualiza componentes
         this.attributes.update()
         this.adjacents.update()
         this.title.update(direction)
         this.url.update(direction)
         this.distinctions.update()
 
-        // Change image
+        // Troca a imagem
         let imageIndex = null
         if(firstImage)
             imageIndex = 0
         else
             imageIndex = direction === ProjectsArea.DIRECTION_NEXT ? 0 : this.navigation.current.images.length - 1
 
-        // Sound
+        // Som
         if(!silent)
         {
             this.game.audio.groups.get('click').play()
@@ -1593,7 +1593,7 @@ export class ProjectsArea extends Area
 
         this.changeImage(imageIndex, direction, silent)
 
-        // Achievements
+        // Conquistas
         if(this.state === ProjectsArea.STATE_OPEN)
             this.game.achievements.setProgress('projects', this.navigation.current.title)
     }
@@ -1605,11 +1605,11 @@ export class ProjectsArea extends Area
 
         this.images.index = imageIndex
 
-        // Update components
+        // Atualiza componentes
         this.images.update(direction)
         this.pagination.update()
 
-        // Sounds
+        // Sons
         if(!silent)
         {
             this.game.audio.groups.get('click').play()
@@ -1619,18 +1619,18 @@ export class ProjectsArea extends Area
 
     update()
     {
-        // Oven
+        // Forno
         this.oven.blower.scale.y = (Math.sin(this.game.ticker.elapsedScaled) * 0.2 + 0.8)
         this.oven.thresholdBinding.update()
 
-        // Grinder
+        // Esmeril
         this.grinder.rotation.z = - this.game.ticker.elapsedScaled * 0.75
 
-        // Anvil
+        // Bigorna
         const time = this.game.ticker.elapsedScaled * this.anvil.frequency + Math.PI * 0.25
         this.anvil.hammer.rotation.x = Math.pow(1 - Math.abs(Math.sin(time)), 5) - 1
 
-        // Anvil sound
+        // Som da bigorna
         const loopTime = ((time) / Math.PI) % 1
         if(loopTime < this.anvil.loopTime)
             this.sounds.anvil.play()

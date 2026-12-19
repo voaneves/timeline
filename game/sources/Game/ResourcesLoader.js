@@ -123,7 +123,7 @@ export class ResourcesLoader
             }
             armStallTimer()
 
-            // Progress
+            // Progresso
             const progress = (_file) =>
             {
                 if(settled)
@@ -148,21 +148,21 @@ export class ResourcesLoader
                 }
             }
 
-            // Save
+            // Salva
             const save = (_file, _resource) =>
             {
-                // Apply modifier
+                // Aplica o modificador
                 if(typeof _file[3] !== 'undefined')
                     _file[3](_resource)
                     
-                // Save in resources object
+                // Salva no objeto de recursos
                 loadedResources[_file[0]] = _resource
 
-                // Save in cache
+                // Salva no cache
                 this.cache.set(_file[1], _resource)
             }
 
-            // Error
+            // Erro
             const error = (_file, cause) =>
             {
                 const filePath = _file?.[1] ?? String(_file)
@@ -170,22 +170,22 @@ export class ResourcesLoader
                 fail(new Error(`Failed to load resource: ${filePath}`, { cause }))
             }
 
-            // Each file
+            // Cada arquivo
             for(const _file of _files)
             {
                 if(settled)
                     break
 
-                // In cache
+                // No cache
                 if(this.cache.has(_file[1]))
                 {
-                    // Save cached file directly in resources object
+                    // Salva o arquivo em cache direto no objeto de recursos
                     loadedResources[_file[0]] = this.cache.get(_file[1])
 
                     progress(_file)
                 }
 
-                // Not in cache
+                // Fora do cache
                 else
                 {
                     const loader = this.getLoader(_file[2])

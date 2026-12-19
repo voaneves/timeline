@@ -78,7 +78,7 @@ export class View
             this.throttleResize()
         }, 1)
 
-        // Toggle
+        // Alterna
         if(this.game.debug.active)
         {
             this.game.inputs.addActions([
@@ -209,11 +209,11 @@ export class View
 
         this.optimalArea.update = () =>
         {
-            // Save state
+            // Salva o estado
             const savedPosition = this.defaultCamera.position.clone()
             const savedQuaternion = this.defaultCamera.quaternion.clone()
 
-            // Reset with max radius
+            // Reinicia com o raio máximo
             let radiusMax = (this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset)
 
             if(this.game.quality.level === 0)
@@ -227,7 +227,7 @@ export class View
             this.defaultCamera.updateProjectionMatrix()
             this.defaultCamera.updateWorldMatrix()
 
-            // First near/far diagonal
+            // Primeira diagonal próxima/distante
             this.optimalArea.raycaster.setFromCamera(new THREE.Vector2(1, -1), this.defaultCamera)
             this.optimalArea.raycaster.ray.intersectPlane(this.optimalArea.floorPlane, this.optimalArea.nearPosition)
             this.optimalArea.quad2[0].base.x = this.optimalArea.nearPosition.x
@@ -240,7 +240,7 @@ export class View
 
             const centerA = this.optimalArea.nearPosition.clone().lerp(this.optimalArea.farPosition, 0.5)
 
-            // Second near/far diagonal
+            // Segunda diagonal próxima/distante
             this.optimalArea.raycaster.setFromCamera(new THREE.Vector2(-1, -1), this.defaultCamera)
             this.optimalArea.raycaster.ray.intersectPlane(this.optimalArea.floorPlane, this.optimalArea.nearPosition)
             this.optimalArea.quad2[3].base.x = this.optimalArea.nearPosition.x
@@ -253,14 +253,14 @@ export class View
 
             const centerB = this.optimalArea.nearPosition.clone().lerp(this.optimalArea.farPosition, 0.5)
 
-            // Center between the two diagonal centers
+            // Centro entre os dois centros das diagonais
             this.optimalArea.basePosition = centerA.clone().lerp(centerB, 0.5)
 
-            // Radius
+            // Raio
             const rawRadius = this.optimalArea.basePosition.distanceTo(this.optimalArea.farPosition)
             this.optimalArea.radius = Number.isFinite(rawRadius) && rawRadius > 0 ? clamp(rawRadius, 8, 130) : 40
 
-            // Distances
+            // Distâncias
             this.optimalArea.raycaster.setFromCamera(new THREE.Vector2(0, -1), this.defaultCamera)
             this.optimalArea.raycaster.ray.intersectPlane(this.optimalArea.floorPlane, this.optimalArea.nearPosition)
 
@@ -270,11 +270,11 @@ export class View
             this.optimalArea.nearDistance = this.defaultCamera.position.distanceTo(this.optimalArea.nearPosition)
             this.optimalArea.farDistance = this.defaultCamera.position.distanceTo(this.optimalArea.farPosition)
 
-            // Put back state
+            // Restaura o estado
             this.defaultCamera.position.copy(savedPosition)
             this.defaultCamera.quaternion.copy(savedQuaternion)
 
-            // Save
+            // Salva
             this.optimalArea.needsUpdate = false
         }
     }
@@ -481,22 +481,22 @@ export class View
             const i9 = i * 9
             const i3 = i * 3
 
-            // Base vertex
+            // Vértice base
             const vertexMiddle = new THREE.Vector2(0, 1)
             const angle = Math.PI * 2 * rng()
             vertexMiddle.rotateAround(new THREE.Vector2(), angle)
 
-            // Side vertices 
+            // Vértices laterais 
             const thickness = rng() * 0.01 + 0.002
             const vertexLeft = vertexMiddle.clone().rotateAround(new THREE.Vector2(), thickness)
             const vertexRight = vertexMiddle.clone().rotateAround(new THREE.Vector2(), - thickness)
             
-            // Distance to center
+            // Distância ao centro
             vertexMiddle.multiplyScalar(maxDistance)
             vertexLeft.multiplyScalar(maxDistance)
             vertexRight.multiplyScalar(maxDistance)
 
-            // Position
+            // Posição
             positionArray[i9 + 0] = vertexLeft.x
             positionArray[i9 + 1] = vertexLeft.y
             positionArray[i9 + 2] = 0
@@ -509,18 +509,18 @@ export class View
             positionArray[i9 + 7] = vertexRight.y
             positionArray[i9 + 8] = 0
 
-            // Time randomness
+            // Aleatoriedade do tempo
             timeRandomnessArray[i3 + 0] = i
             timeRandomnessArray[i3 + 1] = i
             timeRandomnessArray[i3 + 2] = i
 
-            // Distance
+            // Distância
             const distance = rng() * 0.4 + 0.4
             distanceArray[i3 + 0] = distance
             distanceArray[i3 + 1] = distance
             distanceArray[i3 + 2] = distance
 
-            // Tipness
+            // Ponta
             tipnessArray[i3 + 0] = 0
             tipnessArray[i3 + 1] = 1
             tipnessArray[i3 + 2] = 0
@@ -551,7 +551,7 @@ export class View
         this.speedLines.mesh.renderOrder = 10
         this.game.scene.add(this.speedLines.mesh)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const folder = this.debugPanel.addFolder({
@@ -592,10 +592,10 @@ export class View
         {
             if(this.mode === View.MODE_DEFAULT)
             {
-                // Focus point
+                // Ponto de foco
                 if(action.active)
                 {
-                    // Map
+                    // Mapa
                     if(this.game.inputs.pointer.mode === Pointer.MODE_MOUSE || this.game.inputs.pointer.touches.length >= 2)
                     {
                         this.focusPoint.isTracking = false
@@ -610,7 +610,7 @@ export class View
                         this.focusPoint.position.z -= mapMovement.y * 2
                     }
 
-                    // Pinch
+                    // Pinça
                     this.zoom.baseRatio += this.game.inputs.pointer.pinch.distanceDelta * 0.005
                     this.zoom.baseRatio = clamp(this.zoom.baseRatio, 0, 1)
                 }
@@ -620,7 +620,7 @@ export class View
 
     update()
     {
-        // Gamepad Joystick map controls
+        // Controles do mapa com joystick do gamepad
         if(this.mode === View.MODE_DEFAULT && this.game.inputs.gamepad.joysticks.right.active && !this.cinematic.active)
         {
             this.focusPoint.isTracking = false
@@ -633,7 +633,7 @@ export class View
             this.focusPoint.position.z += mapMovement.y
         }
         
-        // Focus point
+        // Ponto de foco
         const targetFocusY = this.game.worldManager?.isUnderwater
             ? clamp((this.game.player?.position?.y ?? 0) * 0.88, -14, 10.5)
             : 0
@@ -692,7 +692,7 @@ export class View
         if(this.focusPoint.helper.visible)
             this.focusPoint.helper.position.copy(smoothedPosition)
         
-        // Default mode
+        // Modo padrão
         if(this.mode === View.MODE_DEFAULT)
         {
             // Zoom
@@ -711,19 +711,19 @@ export class View
             this.zoom.smoothedRatio = lerp(this.zoom.smoothedRatio, this.zoom.ratio, Math.min(1, this.game.ticker.delta * 10))
         }
 
-        // Radius
+        // Raio
         const radiusMax = this.spherical.radius.edges.max + this.ratioOverflow * this.spherical.radius.nonIdealRatioOffset
         this.spherical.radius.current = lerp(this.spherical.radius.edges.min, radiusMax, 1 - this.zoom.smoothedRatio)
         this.spherical.offset.setFromSphericalCoords(this.spherical.radius.current, this.spherical.phi, this.spherical.theta)
 
-        // Position
+        // Posição
         this.position.copy(this.focusPoint.smoothedPosition).add(this.spherical.offset)
 
-        // Default camera position
+        // Posição padrão da câmera
         this.delta.subVectors(this.position, this.defaultCamera.position)
         this.defaultCamera.position.copy(this.position)
 
-        // Default camera look at and roll
+        // Direção do olhar e rolagem padrão da câmera
         this.defaultCamera.rotation.set(0, 0, 0)
         this.defaultCamera.lookAt(this.focusPoint.smoothedPosition)
 
@@ -733,7 +733,7 @@ export class View
         this.roll.speed *= 1 - this.roll.damping * this.game.ticker.deltaScaled
         this.defaultCamera.rotation.z += this.roll.value
 
-        // Cinematic
+        // Cinemático
         if(this.cinematic.progress > 0)
         {
             this.cinematic.dummy.position.copy(this.cinematic.position)
@@ -742,7 +742,7 @@ export class View
             this.defaultCamera.quaternion.slerp(this.cinematic.dummy.quaternion, this.cinematic.progress)
         }
 
-        // Apply to final camera
+        // Aplica à câmera final
         if(this.mode === View.MODE_DEFAULT)
         {
             this.camera.position.copy(this.defaultCamera.position)
@@ -755,12 +755,12 @@ export class View
             this.camera.quaternion.copy(this.freeCamera.quaternion)
         }
 
-        // Cameras matrices
+        // Matrizes das câmeras
         this.camera.updateMatrixWorld()
         this.defaultCamera.updateMatrixWorld()
         this.freeCamera.updateMatrixWorld()
         
-        // Optimal area
+        // Área ideal
         if(this.optimalArea.needsUpdate)
             this.optimalArea.update()
         
@@ -789,7 +789,7 @@ export class View
             this.optimalArea.quad2Helper.geometry = geometry
         }
 
-        // Speed lines
+        // Linhas de velocidade
         this.speedLines.clipSpaceTarget.value.copy(this.speedLines.worldTarget)
         this.speedLines.clipSpaceTarget.value.project(this.camera)
 

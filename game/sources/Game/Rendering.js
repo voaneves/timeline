@@ -67,7 +67,7 @@ export class Rendering
             this.renderer.inspector = new Inspector()
         }
 
-        // Make the renderer control the ticker
+        // Faz o renderer controlar o ticker
         this.renderer.onDeviceLost = (info) => this.handleContextLost(info)
         this.renderer.domElement.addEventListener('webglcontextlost', (event) =>
         {
@@ -116,7 +116,7 @@ export class Rendering
 
         this.cheapDOFPass = cheapDOF(renderOutput(scenePass))
 
-        // Quality
+        // Qualidade
         const qualityChange = (level) =>
         {
             if(level === 0)
@@ -133,7 +133,7 @@ export class Rendering
         qualityChange(this.game.quality.level)
         this.game.quality.events.on('change', qualityChange)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const bloomPanel = this.debugPanel.addFolder({
@@ -177,7 +177,7 @@ export class Rendering
 
         this.stats.update()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
              const debugPanel = this.debugPanel.addFolder({

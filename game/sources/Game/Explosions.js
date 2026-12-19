@@ -14,15 +14,15 @@ export class Explosions
 
     explode(coordinates, radius = 7, strength = 4, vehicleOnly = false, bulletTimeStrengthThreshold = 3)
     {
-        // View roll
+        // Rolagem da visão
         const distance = this.game.view.focusPoint.position.distanceTo(coordinates)
         const rollKickStrength = remapClamp(distance, 2, 15, 1, 0)
         this.game.view.roll.kick(rollKickStrength)
 
-        // Leaves
+        // Folhas
         this.game.world.leaves?.explode(coordinates, radius)
 
-        // Objects physics
+        // Física dos objetos
         const applyPhysicsExplosion = (physicalObject) =>
         {
             const position = new THREE.Vector3()
@@ -51,7 +51,7 @@ export class Explosions
                     physicalObject.body.applyImpulseAtPoint(impulse, point, true)
                 })
 
-                // Is vehicle
+                // É veículo
                 if(physicalObject === this.game.physicalVehicle.chassis.physical)
                 {
                     if(finalStrength > bulletTimeStrengthThreshold)

@@ -21,7 +21,7 @@ export class Tornado
         this.position = new THREE.Vector3()
         this.achievementAchieved = this.game.achievements.groups.get('cataclysm')?.items[0].achieved
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -34,13 +34,13 @@ export class Tornado
         // this.setPreviews()
         this.setData()
 
-        // Update
+        // Atualização
         this.game.ticker.events.on('tick', () =>
         {
             this.update()
         }, 9)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addButton({ title: 'start' }).on('click', () => { this.start() })
@@ -102,7 +102,7 @@ export class Tornado
         
         const lineMaterial = new THREE.Line2NodeMaterial({
 		    color: '#00ff00',
-            linewidth: 5, // in world units with size attenuation, pixels otherwise
+            linewidth: 5, // em unidades do mundo com atenuação de tamanho, senão em pixels
             // vertexColors: true,
             dashed: true,
             dashSize: 0.2,
@@ -121,10 +121,10 @@ export class Tornado
     {
         this.data = {}
         
-        // Server message event
+        // Evento de mensagem do servidor
         this.game.server.events.on('message', (data) =>
         {
-            // Init and insert
+            // Inicializa e insere
             if(data.type === 'init' || data.type === 'cataclysmUpdate')
             {
                 if(data.cataclysmRunning)
@@ -134,7 +134,7 @@ export class Tornado
             }
         })
 
-        // Init message already received
+        // Mensagem de inicialização já recebida
         if(this.game.server.initData)
         {
             if(this.game.server.initData.cataclysmRunning)
@@ -149,11 +149,11 @@ export class Tornado
         if(this.running)
             return
 
-        // Move to position to prevent easing
+        // Move para a posição para evitar suavização
         const progress = this.game.dayCycles.absoluteProgress * 2
         this.position.copy(this.getPosition(progress))
 
-        // Strength
+        // Intensidade
         gsap.to(this, { strength: 1, duration: 20, ease: 'linear', overwrite: true })
         
         // Weather (luminosa e serena, sem tempestade sombria)
@@ -181,7 +181,7 @@ export class Tornado
             20
         )
 
-        // Save
+        // Salva
         this.running = true
     }
 
@@ -190,16 +190,16 @@ export class Tornado
         if(!this.running)
             return
 
-        // Strength
+        // Intensidade
         gsap.to(this, { strength: 0, duration: 20, ease: 'linear', overwrite: true })
 
-        // Weather
+        // Clima
         this.game.weather.override.end(20)
 
-        // Day cycles
+        // Ciclos do dia
         this.game.dayCycles.override.end(20)
 
-        // Save
+        // Salva
         this.running = false
     }
 
@@ -221,20 +221,20 @@ export class Tornado
         if(this.strength === 0)
             return
 
-        // Position on path
+        // Posição no caminho
         const progress = this.game.dayCycles.absoluteProgress * 1
         const newPosition = this.getPosition(progress)
         
         this.position.lerp(newPosition, 0.3 * this.game.ticker.deltaScaled)
 
-        // Previews
+        // Pré-visualizações
         if(this.previews)
         {
             this.previews.target.position.copy(newPosition)
             this.previews.eased.position.copy(this.position)
         }
 
-        // Physics vehicle
+        // Veículo físico
         const toTornado = toTornadoScratch.copy(this.position).sub(this.game.physicalVehicle.position)
         const distance = toTornado.length()
         

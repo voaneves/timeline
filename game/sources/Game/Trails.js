@@ -90,28 +90,28 @@ export class Trails
 
         material.positionNode = Fn(() =>
         {
-            // Ratio
+            // Proporção
             ratio.assign(positionGeometry.z.oneMinus())
 
-            // Trail data
+            // Dados do rastro
             const trailData = texture(item.dataTexture, vec2(ratio, 0.5))
             const trailPosition = trailData.xyz
 
-            // Direction
+            // Direção
             const nextPosition = texture(item.dataTexture, vec2(ratio.add(this.texel), 0.5)).xyz
             const direction = nextPosition.sub(trailPosition).normalize()
 
-            // Rotation matrix
+            // Matriz de rotação
             const rotationMatrix = getRotationMatrix(direction, vec3(0, 0, -1))
 
-            // Rotated position
+            // Posição rotacionada
             const basePosition = vec3(positionGeometry.x, positionGeometry.y, 0)
             const rotatedPoint = rotationMatrix.mul(basePosition)
 
             // Normal
             customNormal.assign(modelViewMatrix.mul(vec4(rotationMatrix.mul(attribute('normal')), 0)))
 
-            // Alpha
+            // Alfa
             alpha.assign(trailData.w)
             
             return trailPosition.add(rotatedPoint)
@@ -145,12 +145,12 @@ export class Trails
         {
             const data = item.dataTexture.source.data.data
 
-            // Throttle by distance
+            // Limita por distância
             const distance = item.lastPosition.distanceTo(item.position)
             
             if(distance > this.distanceThrottle)
             {
-                // Move data one "pixel"
+                // Move os dados um "pixel"
                 for(let i = this.subdivisions - 1; i >= 0; i--)
                 {
                     const i4 = i * 4
@@ -160,11 +160,11 @@ export class Trails
                     data[i4 + 3] = data[i4 - 1]
                 }
 
-                // Save time and position
+                // Salva tempo e posição
                 item.lastPosition.copy(item.position)
             }
 
-            // Fade out
+            // Esmaecimento
             let strongest = item.alpha
             for(let i = this.subdivisions - 1; i >= 0; i--)
             {
@@ -178,7 +178,7 @@ export class Trails
             // Sem turbo e ja apagado: nem desenha. Submerso, os rastros ficam escondidos
             item.mesh.visible = strongest > 0 && !this.game.worldManager?.isUnderwater
 
-            // Draw new position
+            // Desenha a nova posição
             data[0] = item.position.x
             data[1] = item.position.y
             data[2] = item.position.z

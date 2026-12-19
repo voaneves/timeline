@@ -37,7 +37,7 @@ function collectRuntimeAssetUrls(env)
 
     const urls = new Set()
 
-    // 1. Game.js template literals
+    // 1. Template literals do Game.js
     const gameJs = readFileSync(join(sourcesDir, 'Game', 'Game.js'), 'utf8')
     const tmplRegex = /`([^`]+)`/g
     for(const m of gameJs.matchAll(tmplRegex))
@@ -62,7 +62,7 @@ function collectRuntimeAssetUrls(env)
             urls.add(`projects/images/${img.replace(/\.(ktx|png)$/, '')}.${imgExt}`)
     }
 
-    // 4. Intro labels + Map + Landing kiosk
+    // 4. Rótulos da abertura + mapa + quiosque da Landing
     for(const label of [ 'mouseKeyboard', 'touch', 'gamepadXbox', 'gamepadPlaystation' ])
         urls.add(`intro/${label}Label.${imgExt}`)
     for(const mapUrl of [ 'ui/map/map-day.webp', 'ui/map/map-night.webp', 'ui/map/map-underwater.webp' ])
@@ -78,7 +78,7 @@ function collectRuntimeAssetUrls(env)
             urls.add(m[1])
     }
 
-    // 6. Local asset refs in dist/index.html, dist/texto.html & dist/assets/*.css
+    // 6. Referências locais a assets em dist/index.html, dist/texto.html & dist/assets/*.css
     for(const htmlName of [ 'index.html', 'texto.html' ])
     {
         const htmlPath = join(distDir, htmlName)

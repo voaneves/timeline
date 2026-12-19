@@ -14,11 +14,11 @@ export class Gamepad
     }
 
     /**
-     * Actions:
-     * - buttonRaw: Take the value directly from the buttons at specified index
-     * - axesToCircle: Convert two axes at specified indexes to circle coordinates
-     * - axisToArrow: Convert axes at specified index according to specified angles
-     * - axisToTrigger: Convert axis at specified index to button with value from 0 to 1
+     * Ações:
+     * - buttonRaw: Pega o valor direto dos botões no índice especificado
+     * - axesToCircle: Converte dois eixos nos índices especificados em coordenadas de círculo
+     * - axisToArrow: Converte os eixos no índice especificado conforme os ângulos especificados
+     * - axisToTrigger: Converte o eixo no índice especificado em botão com valor de 0 a 1
      */
     setMappings()
     {
@@ -107,18 +107,18 @@ export class Gamepad
 
         this.mappings.parseGamepad = (gamepad) =>
         {
-            // Find mapping
+            // Encontra o mapeamento
             const mappingName = this.mappings.getNameForGamepad(gamepad)
             const mapping = this.mappings.list[mappingName]
 
-            // Data
+            // Dados
             const data = {}
             data.buttons = {}
             data.joysticks = {}
 
             for(const map of mapping)
             {
-                // Buttons
+                // Botões
                 if(map.type === 'button')
                 {
                     const button = { name: map.name, value: 0 }
@@ -272,7 +272,7 @@ export class Gamepad
 
     update()
     {
-        // Get the last non-null gamepad from navigator.getGamepads
+        // Pega o último gamepad não nulo de navigator.getGamepads
         let gamepads = null
         try
         {
@@ -294,18 +294,18 @@ export class Gamepad
             }
         }
 
-        // Didn't find gamepad
+        // Gamepad não encontrado
         if(gamepad === null)
         {
             this.resetAllInputs()
             return
         }
 
-        // Parse gamepad data
+        // Interpreta os dados do gamepad
         const gamepadData = this.mappings.parseGamepad(gamepad)
 
         /**
-         * Buttons
+         * Botões
          */
         for(const buttonName in this.buttons)
         {
@@ -344,7 +344,7 @@ export class Gamepad
         }
 
         /**
-         * Type
+         * Tipo
          */
         let type = 'default'
         

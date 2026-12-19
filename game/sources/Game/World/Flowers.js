@@ -14,7 +14,7 @@ export class Flowers
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -62,7 +62,7 @@ export class Flowers
             // const clusterCount = 1
             for(let j = 0; j < clusterCount; j++)
             {
-                // Transform matrix
+                // Matriz de transformação
                 const object = new THREE.Object3D()
                 
                 object.rotation.y = Math.PI * 2 * rng()
@@ -93,7 +93,7 @@ export class Flowers
         {
             const plane = new THREE.PlaneGeometry(0.08, 0.08)
 
-            // Position
+            // Posição
             const spherical = new THREE.Spherical(
                 1,
                 Math.PI * 0.2 * rng(),
@@ -110,14 +110,14 @@ export class Flowers
             
             plane.applyMatrix4(matrix)
 
-            // Save
+            // Salva
             planes.push(plane)
         }
 
-        // Merge all planes
+        // Une todos os planos
         this.geometry = mergeGeometries(planes)
 
-        // Remove unsused attributes
+        // Remove atributos não usados
         this.geometry.deleteAttribute('uv')
     
     }
@@ -132,11 +132,11 @@ export class Flowers
             hasWater: false
         })
     
-        // Received shadow position
+        // Posição de sombra recebida
         const shadowOffset = uniform(0.25)
         this.material.receivedShadowPositionNode = positionLocal.add(this.game.lighting.directionUniform.mul(shadowOffset))
 
-        // Position
+        // Posição
         const wind = this.game.wind.offsetNode(positionLocal.xz)
         const multiplier = positionLocal.y.clamp(0, 1).mul(1)
 
@@ -147,7 +147,7 @@ export class Flowers
             return positionLocal.add(vec3(wind.x, 0, wind.y).mul(multiplier))
         })()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, baseColor.value, 'baseColor')

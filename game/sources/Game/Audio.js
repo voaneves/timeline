@@ -36,7 +36,7 @@ export class Audio
         this.setAmbients()
         this.setOneOffs()
 
-        // Play all autoplays that didn't start because not initated
+        // Toca todos os autoplays que não iniciaram por falta de inicialização
         this.groups.forEach((group, name) =>
         {
             for(const item of group.items)
@@ -49,7 +49,7 @@ export class Audio
 
     register(options = {})
     {
-        // Group
+        // Grupo
         const groupName = options.group ?? 'all'
         let group = this.groups.get(groupName)
 
@@ -135,32 +135,32 @@ export class Audio
                 return
             }
 
-            // Load
+            // Carrega
             if(!item.loaded)
             {
                 item.loaded = true
                 item.howl.load()
             }
 
-            // Anti spam
+            // Anti-spam
             if(item.antiSpam)
             {
                 if(this.game.ticker.elapsed - item.lastPlay < item.antiSpam)
                     return
             }
 
-            // Play binding
+            // Vínculo de reprodução
             if(typeof item.onPlay === 'function')
                 item.onPlay(item, ...parameters)
                 
-            // Play
+            // Toca
             item.howl.play()
 
-            // Save last play for anti spam
+            // Salva a última reprodução para o anti-spam
             item.lastPlay = this.game.ticker.elapsed
             item.playing = true
 
-            // Save for group
+            // Salva para o grupo
             group.lastPlayedId = item.id
         }
 
@@ -186,7 +186,7 @@ export class Audio
                 nameKey: 'audio.song.mare'
             },
         ]
-        this.playlist.index = (Math.floor(Date.now() / 1000 / 60 / 3) % this.playlist.songs.length) // Different music every X minutes
+        this.playlist.index = (Math.floor(Date.now() / 1000 / 60 / 3) % this.playlist.songs.length) // Música diferente a cada X minutos
         // this.playlist.index = -1 // Different music every X minutes
         this.playlist.current = null
         this.playlist.switching = false
@@ -219,10 +219,10 @@ export class Audio
 
             this.playlist.switching = true
 
-            // Disc change sound
+            // Som de troca de disco
             this.game.audio.groups.get('discChange').play()
 
-            // Old one
+            // Anterior
             if(this.playlist.current)
             {
                 this.playlist.current.sound.stop()
@@ -235,7 +235,7 @@ export class Audio
                 if(this.playlist.index >= this.playlist.songs.length)
                     this.playlist.index = 0
 
-                // New one
+                // Novo
                 this.playlist.current = this.playlist.songs[this.playlist.index]
 
                 if(!this.playlist.current.loaded)
@@ -246,7 +246,7 @@ export class Audio
 
                 this.playlist.current.sound.play()
 
-                // Notification
+                // Notificação
                 const songName = this.game.i18n.t(this.playlist.current.nameKey)
                 const html = /* html */`
                     <div class="top">
@@ -297,7 +297,7 @@ export class Audio
             )
         }
         
-        // Birds tweets
+        // Piados de pássaros
         {
             const tweetsPaths = [
                 'sounds/birdTweets/24074 small bird tweet calling-full-1.mp3',
@@ -330,20 +330,20 @@ export class Audio
 
             const tryPlay = () =>
             {
-                // Chance to trigger
+                // Chance de disparar
                 if(!this.game.worldManager?.isUnderwater && !this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
                 {
                     const sound = tweets[Math.floor(Math.random() * tweets.length)]
                     sound.play()
                 }
 
-                // Wait before trying again
+                // Espera antes de tentar de novo
                 gsap.delayedCall(0.5 + Math.random() * 5, tryPlay)
             }
             tryPlay()
         }
         
-        // Owl
+        // Coruja
         {
             const sound = this.register({
                 group: 'owl',
@@ -362,19 +362,19 @@ export class Audio
 
             const tryPlay = () =>
             {
-                // Chance to trigger
+                // Chance de disparar
                 if(!this.game.worldManager?.isUnderwater && this.game.dayCycles.intervalEvents.get('night').inInterval && Math.random() < 0.5)
                 {
                     sound.play()
                 }
 
-                // Wait before trying again
+                // Espera antes de tentar de novo
                 gsap.delayedCall(30 + Math.random() * 60, tryPlay)
             }
             gsap.delayedCall(30 + Math.random() * 60, tryPlay)
         }
 
-        // Rooster
+        // Galo
         {
             const sound = this.register({
                 group: 'rooster',
@@ -397,7 +397,7 @@ export class Audio
             })
         }
 
-        // Wolf
+        // Lobo
         {
             const sound = this.register({
                 group: 'wolf',
@@ -420,7 +420,7 @@ export class Audio
             })
         }
 
-        // Crickets
+        // Grilos
         {
             const sound = this.register({
                 group: 'crickets',
@@ -437,7 +437,7 @@ export class Audio
             })
         }
 
-        // Jingle bells
+        // Guizos de Natal
         this.register({
             group: 'jingleBells',
             path: 'sounds/jingleBells/Mountain Audio - Christmas Bells.mp3',
@@ -456,7 +456,7 @@ export class Audio
             }
         })
 
-        // Rain
+        // Chuva
         this.register({
             group: 'rain',
             path: 'sounds/rain/soundjay_rain-on-leaves_main-01.mp3',
@@ -473,7 +473,7 @@ export class Audio
             }
         })
 
-        // Wind
+        // Vento
         this.register({
             group: 'wind',
             path: 'sounds/wind/13582-wind-in-forest-loop.mp3',
@@ -488,7 +488,7 @@ export class Audio
             }
         })
 
-        // Waves
+        // Ondas
         this.register({
             group: 'waves',
             path: 'sounds/waves/lake-waves.mp3',
@@ -507,7 +507,7 @@ export class Audio
             }
         })
 
-        // Oven fire (Project Area)
+        // Fogo do forno (área de Projetos)
         {
             const positions = []
             if(this.game.world.areas?.projects)
@@ -578,7 +578,7 @@ export class Audio
             volume: 0.3
         })
 
-        // Hits default
+        // Impactos padrão
         {
             const paths = [
                 [ 'sounds/hits/defaults/Stone_Hit_Crash_106-2.mp3', 0.35 ],
@@ -611,7 +611,7 @@ export class Audio
             }
         }
 
-        // Hits bricks
+        // Impactos de tijolos
         {
             const paths = [
                 [ 'sounds/hits/bricks/24445 brick light hitting-full-2.mp3', 0.6 ],
@@ -640,7 +640,7 @@ export class Audio
             }
         }
 
-        // Hits metal
+        // Impactos de metal
         {
             const paths = [
                 [ 'sounds/hits/metal/EQUIPTact_Fire Gear_SDFIRE0411.mp3', 0.6 ],
@@ -708,12 +708,12 @@ export class Audio
             this.events.trigger('muteChange', [ false ])
         }
 
-        // From local storage
+        // Do local storage
         const soundToggleLocal = storageGet('soundToggle')
         if(soundToggleLocal !== null && soundToggleLocal === '1')
             this.mute.activate()
 
-        // Inputs keyboard
+        // Teclado
         this.game.inputs.addActions([
             { name: 'mute', categories: [ 'intro', 'modal', 'menu', 'racing', 'cinematic', 'wandering' ], keys: [ 'Keyboard.l' ] },
         ])
@@ -723,7 +723,7 @@ export class Audio
                 this.mute.toggle()
         })
 
-        // Tab focus / blur
+        // Foco / perda de foco da aba
         window.addEventListener('blur', () =>
         {
             this.windowBlurred = true
@@ -857,7 +857,7 @@ export class Audio
         {
             for(const item of group.items)
             {
-                // Apply tick binding
+                // Aplica o vínculo do tick
                 if(typeof item.onPlaying === 'function')
                 {
                     item.onPlaying(item)
@@ -879,7 +879,7 @@ export class Audio
                     continue
                 }
 
-                // Positional and distance fade
+                // Posicional e atenuação por distância
                 let distanceFadeMultiplier = 1
                 if(item.positions)
                 {
@@ -914,7 +914,7 @@ export class Audio
                     }
                 }
 
-                // Rate (apply global too)
+                // Taxa (aplica a global também)
                 const targetRate = clamp(item.rate * this.globalRate, 0.5, 4)
                 if(item._lastRate !== targetRate)
                 {

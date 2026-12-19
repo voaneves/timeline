@@ -10,7 +10,7 @@ export class Trees
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -127,7 +127,7 @@ export class Trees
         const leavesColorBNode = uniform(color(this.colorB))
         this.leaves = new Foliage(references, leavesColorANode, leavesColorBNode, true)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, leavesColorANode.value, 'leavesColorA')

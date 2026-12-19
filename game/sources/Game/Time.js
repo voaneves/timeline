@@ -21,7 +21,7 @@ export class Time
             this.update()
         }, 0)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({

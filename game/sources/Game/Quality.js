@@ -10,9 +10,9 @@ export class Quality
         this.events = new Events()
 
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-        this.level = isMobile ? 1 : 0 // 0 = highest quality
+        this.level = isMobile ? 1 : 0 // 0 = qualidade máxima
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             const debugPanel = this.game.debug.panel.addFolder({
@@ -69,7 +69,7 @@ export class Quality
         if(manual && this.adaptive)
             this.adaptive.manual = true
 
-        // Same
+        // Igual
         if(level === this.level)
             return
             

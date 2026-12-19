@@ -25,7 +25,7 @@ export class CareerArea extends Area
     {
         super(references)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -512,7 +512,7 @@ export class CareerArea extends Area
                     return vec4(finalColor, alpha)
                 })()
 
-                // Mesh
+                // Malha
                 line.textMesh.castShadow = false
                 line.textMesh.receiveShadow = false
                 line.textMesh.material = material
@@ -538,7 +538,7 @@ export class CareerArea extends Area
             })
         }
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, colors.blue.value, 'blue')
@@ -648,7 +648,7 @@ export class CareerArea extends Area
         this.year.start = this.year.timeline[0]
         this.year.current = this.year.start
 
-        //    Digit indexes
+        //    Índices dos dígitos
         //
         //      --- 0 ---
         //    |           |
@@ -759,12 +759,12 @@ export class CareerArea extends Area
 
     update()
     {
-        // Lines
+        // Linhas
         for(const line of this.lines.items)
         {
             const delta = line.origin.z - this.game.player.position.z
 
-            // Is in
+            // Está dentro
             if(delta > - this.lines.padding && delta < line.size + this.lines.padding * 2)
             {
                 if(!line.isIn)
@@ -774,7 +774,7 @@ export class CareerArea extends Area
                 }
             }
 
-            // Is out
+            // Está fora
             else
             {
                 if(line.isIn)
@@ -784,7 +784,7 @@ export class CareerArea extends Area
                 }
             }
 
-            // Elevation
+            // Elevação
             if(line.isIn)
             {
                 if(!line.isUp)
@@ -825,7 +825,7 @@ export class CareerArea extends Area
             line.elevationTarget = line.isUp ? this.lines.activeElevation : 0
             line.stone.position.y += (line.elevationTarget - line.stone.position.y) * this.game.ticker.deltaScaled * 3
 
-            // Position
+            // Posição
             if(line.isIn)
             {
                 if(line.stone.position.y > 1)
@@ -833,10 +833,10 @@ export class CareerArea extends Area
             }
             else
             {
-                // End
+                // Fim
                 if(delta > line.size)
                     line.offsetTarget = - line.size
-                // Start
+                // Início
                 else
                     line.offsetTarget = 0
             }
@@ -844,7 +844,7 @@ export class CareerArea extends Area
             line.stone.position.z += (line.offsetTarget - line.stone.position.z) * this.game.ticker.deltaScaled * 10
         }
 
-        // Year
+        // Ano
         const delta = this.year.originZ - this.game.player.position.z
 
         if(delta > this.year.size)

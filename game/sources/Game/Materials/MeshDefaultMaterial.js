@@ -44,11 +44,11 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         this._shadowNode = parameters.shadowNode ?? float(0)
         this.alphaTest = parameters.alphaTest ?? 0.1
 
-        this.normalNode = this._normalNode // Get rid of warning
+        this.normalNode = this._normalNode // Elimina o aviso
         
         /**
-         * Shadow catcher
-         * Catch shadow as a float and remove it from initial pipeline
+         * Receptor de sombra
+         * Captura a sombra como float e a remove do pipeline inicial
          */
         const catchedShadow = float(1).toVar()
 
@@ -62,7 +62,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         }
 
         /**
-         * Output node
+         * Nó de saída
          */
         this.outputNode = Fn(() =>
         {
@@ -71,14 +71,14 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
             // outputColor.assign(vec3(0))
             // outputColor.assign(vec3(0.8))
 
-            // Normal orientation
+            // Orientação da normal
             const reorientedNormal = this._normalNode.toVar()
             if(this.side === THREE.DoubleSide || this.side === THREE.BackSide)
             {
                 If(frontFacing.not(), () => { reorientedNormal.mulAssign(-1) })
             }
 
-            // Light bounce
+            // Rebatimento de luz
             if(this.hasLightBounce)
             {
                 const bounceOrientation = reorientedNormal.dot(vec3(0, - 1, 0)).smoothstep(this.game.lighting.lightBounceEdgeLow, this.game.lighting.lightBounceEdgeHigh)
@@ -88,7 +88,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
                 outputColor.assign(mix(outputColor, bounceColor, bounceOrientation.mul(bounceDistance).mul(this.game.lighting.lightBounceMultiplier)))
             }
 
-            // Water
+            // Água
             if(this.hasWater)
             {
                 const nearWaterSurface = positionWorld.y.sub(this.game.water.surfaceElevationUniform).abs().greaterThan(this.game.water.surfaceThicknessUniform)
@@ -96,20 +96,20 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
                 baseColor.assign(nearWaterSurface.select(baseColor, color('#ffffff')))
             }
 
-            // Light
+            // Luz
             outputColor.mulAssign(this.game.lighting.colorUniform.mul(this.game.lighting.intensityUniform))
 
-            // Core shadow
+            // Sombra de núcleo
             let coreShadowMix = float(0)
             if(this.hasCoreShadows)
                 coreShadowMix = reorientedNormal.dot(this.game.lighting.directionUniform).smoothstep(this.game.lighting.coreShadowEdgeHigh, this.game.lighting.coreShadowEdgeLow)
             
-            // Cast shadow
+            // Sombra projetada
             let dropShadowMix = float(0)
             if(this.hasDropShadows)
                 dropShadowMix = catchedShadow.oneMinus()
 
-            // Combined shadows
+            // Sombras combinadas
             if(this.hasCoreShadows || this.hasDropShadows)
             {
                 const combinedShadowMix = max(coreShadowMix, dropShadowMix, this._shadowNode).clamp(0, 1)
@@ -118,18 +118,18 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
                 outputColor.assign(mix(outputColor, shadowColor, combinedShadowMix))
             }
             
-            // Fog
+            // Neblina
             if(this.hasFog)
                 outputColor.assign(this.game.fog.strength.mix(outputColor, this.game.fog.color))
 
-            // Alpha test discard
+            // Descarte por alpha test
             this._alphaNode.lessThan(this.alphaTest).discard()
 
-            // Reveal
+            // Revela
             if(this.hasReveal)
                 outputColor.assign(MeshDefaultMaterial.revealDiscardNodeBuilder(this.game, outputColor))
 
-            // Output
+            // Saída
             return vec4(outputColor, this._alphaNode)
         })()
     }

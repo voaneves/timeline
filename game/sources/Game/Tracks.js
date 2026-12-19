@@ -93,7 +93,7 @@ export class Tracks
         this.camera.position.x = this.focusPoint.x
         this.camera.position.z = this.focusPoint.y
 
-        // Render
+        // Renderização
         const rendererState = THREE.RendererUtils.resetRendererState(this.game.rendering.renderer)
 
         this.game.rendering.renderer.setPixelRatio(1)
@@ -228,16 +228,16 @@ export class Track
     {
         const data = this.dataTexture.source.data.data
 
-        // Throttle by time
+        // Limita por tempo
         const lastTimeDelta = this.game.ticker.elapsed - this.lastTime
         if(lastTimeDelta > this.timeThrottle)
         {
-            // Throttle by distance
+            // Limita por distância
             const distance = this.lastPosition.distanceTo(_position)
             
             if(distance > this.distanceThrottle)
             {
-                // Move data one "pixel"
+                // Move os dados em um "pixel"
                 for(let i = this.subdivisions - 1; i >= 0; i--)
                 {
                     const i4 = i * 4
@@ -247,13 +247,13 @@ export class Track
                     data[i4 + 3] = data[i4 - 1]
                 }
 
-                // Save time and position
+                // Salva o tempo e a posição
                 this.lastTime = this.game.ticker.elapsed
                 this.lastPosition.copy(_position)
             }
         }
 
-        // Draw new position
+        // Desenha a nova posição
         data[0] = _position.x
         data[1] = _position.y
         data[2] = _position.z

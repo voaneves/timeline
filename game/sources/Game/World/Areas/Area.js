@@ -61,8 +61,8 @@ export class Area
                 this.objects.items.push(object)
 
                 if(
-                    object.visual && // Has visual
-                    (!object.physical || object.physical?.type === 'fixed') && // Doesn't have physical or is fixed
+                    object.visual && // Tem visual
+                    (!object.physical || object.physical?.type === 'fixed') && // Não tem físico ou é fixo
                     (typeof child.userData.preventFrustum === 'undefined' || child.userData.preventFrustum === false)
                 )
                 {

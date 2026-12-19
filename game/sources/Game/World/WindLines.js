@@ -93,7 +93,7 @@ export class WindLines
             }, this.intervalRange.min + Math.random() * (this.intervalRange.max - this.intervalRange.min))
         }
 
-        // Debug
+        // Depuração
         this.durationBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this,
@@ -149,14 +149,14 @@ export class WindLines
         if(!windLine)
             return
 
-        // Apply weather
+        // Aplica o clima
         this.durationBinding.update()
 
-        // Setup
+        // Configuração
         windLine.mesh.visible = true
         windLine.available = false
 
-        // Position and rotation
+        // Posição e rotação
         const angle = this.game.wind.angle
 
         windLine.mesh.position.x = this.game.view.focusPoint.position.x + (Math.random() - 0.5) * this.game.view.optimalArea.radius
@@ -164,7 +164,7 @@ export class WindLines
 
         windLine.mesh.rotation.y = angle
 
-        // Animate position
+        // Anima a posição
         gsap.to(
             windLine.mesh.position,
             {
@@ -174,7 +174,7 @@ export class WindLines
             }
         )
 
-        // Animate progress
+        // Anima o progresso
         gsap.fromTo(
             windLine.progress,
             {

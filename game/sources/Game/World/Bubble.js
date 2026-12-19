@@ -69,13 +69,13 @@ export class Bubble
             // const newUV = uv().sub(0.5).mul(1.2).add(0.5)
             const newUV = uv().mul(vec2(this.textRatio, 1))
 
-            // Text
+            // Texto
             const textMask = texture(this.canvas.texture, newUV).r
 
-            // Base color
+            // Cor base
             const baseColor = mix(color(0x222222), color(0xffffff), textMask)
 
-            // Fog
+            // Neblina
             const foggedColor = this.game.fog.strength.mix(baseColor, this.game.fog.color)
 
             return vec4(foggedColor.rgb, 1)
@@ -89,11 +89,11 @@ export class Bubble
 
     setImage()
     {
-        // Geometry
+        // Geometria
         const size = 0.25
         const geometry = new THREE.PlaneGeometry(size * 3 / 2, size)
 
-        // Texture
+        // Textura
         this.imageTexture = new THREE.Texture()
         this.imageTexture.colorSpace = THREE.SRGBColorSpace
         this.imageTexture.magFilter = THREE.NearestFilter
@@ -116,16 +116,16 @@ export class Bubble
 
         material.outputNode = Fn(() =>
         {
-            // Base color
+            // Cor base
             const baseColor = texture(this.imageTexture, uv())
 
-            // Fog
+            // Neblina
             const foggedColor = this.game.fog.strength.mix(baseColor, this.game.fog.color)
 
             return vec4(foggedColor.rgb, 1)
         })()
 
-        // Mesh
+        // Malha
         this.image = new THREE.Mesh(geometry, material)
         this.image.scale.set(0.01, 0.01, 0.01)
         this.image.position.y = 0.25
@@ -147,7 +147,7 @@ export class Bubble
         //     return
         // }
 
-        // Is hidden => update directly and show
+        // Está oculto => atualiza direto e mostra
         if(!this.visible)
         {
             this.updateText(text)
@@ -166,7 +166,7 @@ export class Bubble
 
     hide()
     {
-        // Message
+        // Mensagem
         gsap.to(
             this.message.scale,
             {
@@ -178,7 +178,7 @@ export class Bubble
                     this.visible = false
                     this.group.visible = false
                     
-                    // Has pending => Update and show
+                    // Há pendente => atualiza e mostra
                     if(this.pending)
                     {
                         this.updateText(this.pending.text)
@@ -191,7 +191,7 @@ export class Bubble
             }
         )
 
-        // Image
+        // Imagem
         gsap.to(
             this.image.scale,
             {
@@ -207,7 +207,7 @@ export class Bubble
         this.visible = true
         this.group.visible = true
 
-        // Message
+        // Mensagem
         gsap.to(
             this.message.scale,
             {
@@ -218,7 +218,7 @@ export class Bubble
             }
         )
 
-        // Image
+        // Imagem
         this.image.position.x = 0.5 * 0.5 * this.textWidth / this.height
         gsap.to(
             this.image.scale,
@@ -268,7 +268,7 @@ export class Bubble
 
     updateImage(url = null)
     {
-        // Has URL => Change image texture, show
+        // Tem URL => troca a textura da imagem e mostra
         if(url)
         {
             this.imageTexture.image.src = this.imageTexture.image.src = url

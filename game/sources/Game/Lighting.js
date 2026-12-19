@@ -62,7 +62,7 @@ export class Lighting
             this.updateShadow()
         }, 3)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel.addBinding(this, 'useDayCycles')
@@ -100,7 +100,7 @@ export class Lighting
         this.coreShadowEdgeLow = uniform(float(-0.25))
         this.coreShadowEdgeHigh = uniform(float(1))
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.game.debug.addThreeColorBinding(this.debugPanel, this.bounceColor.value, 'bounceColor')
@@ -127,7 +127,7 @@ export class Lighting
 
     setHelpers()
     {
-        // Direction helper
+        // Helper de direção
         this.directionHelper = new THREE.Mesh(
             new THREE.IcosahedronGeometry(0.25, 1),
             new THREE.MeshBasicNodeMaterial({ wireframe: true })
@@ -145,7 +145,7 @@ export class Lighting
 
         this.game.scene.add(this.directionHelper)
 
-        // Shadow helper
+        // Helper de sombra
         this.shadowHelper = new THREE.CameraHelper(this.light.shadow.camera)
         this.shadowHelper.visible = false
         this.game.scene.add(this.shadowHelper)
@@ -180,7 +180,7 @@ export class Lighting
 
     update()
     {
-        // Spherical coordinates
+        // Coordenadas esféricas
         if(this.useDayCycles)
         {
             const progressOffset = 9/16
@@ -193,10 +193,10 @@ export class Lighting
             this.spherical.phi = this.phi
         }
 
-        // Direction (for shaders)
+        // Direção (para os shaders)
         this.direction.setFromSpherical(this.spherical).normalize()
         
-        // Actual lights transform
+        // Transformação real das luzes
         // Compartilhado com outros sistemas: so leitura
         const optimalRoundedPosition = this.game.view.optimalArea.position
         
@@ -207,7 +207,7 @@ export class Lighting
         this.directionHelper.position.copy(this.direction).multiplyScalar(5).add(this.game.view.focusPoint.position)
         this.directionHelper.lookAt(this.game.view.focusPoint.position)
 
-        // Apply day cycles values
+        // Aplica os valores dos ciclos do dia
         this.colorUniform.value.copy(this.game.dayCycles.properties.lightColor.value)
         this.intensityUniform.value = this.game.dayCycles.properties.lightIntensity.value
     }

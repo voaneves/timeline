@@ -7,17 +7,17 @@ export class Bricks
     {
         this.game = getGame()
 
-        // Base and references
+        // Base e referências
         const [ base, references ] = InstancedGroup.getBaseAndReferencesFromInstances(this.game.resources.bricksModel.scene.children)
 
         base.castShadow = true
         base.receiveShadow = true
         base.frustumCulled = false
 
-        // Update materials 
+        // Atualiza os materiais 
         this.game.materials.updateObject(base)
         
-        // Objects
+        // Objetos
         this.objects = []
         for(const reference of references)
         {
@@ -49,10 +49,10 @@ export class Bricks
             )
         }
 
-        // Instanced group
+        // Grupo instanciado
         this.instancedGroup = new InstancedGroup(references, base)
 
-        // Tick update
+        // Atualização por tick
         this.game.ticker.events.on('tick', () =>
         {
             for(const object of this.objects)

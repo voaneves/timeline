@@ -26,10 +26,10 @@ export class Server
         this.connected = false
         this.initData = null
         this.events = new Events()
-        // Standalone (no server configured): local-only mode, first-class citizen
+        // Standalone (sem servidor configurado): modo só local, cidadão de primeira classe
         this.isStandalone = !import.meta.env.VITE_SERVER_URL
 
-        // Unique session ID: only needed (and only persisted) when a server is configured
+        // ID único da sessão: só necessário (e só persistido) quando há servidor configurado
         this.uuid = null
         if(!this.isStandalone)
         {
@@ -43,7 +43,7 @@ export class Server
         if(this.isStandalone)
         {
             document.documentElement.classList.add('is-standalone')
-            document.documentElement.classList.add('is-server-online') // Shows .online-element (local leaderboard)
+            document.documentElement.classList.add('is-server-online') // Exibe .online-element (ranking local)
         }
         else
         {
@@ -55,10 +55,10 @@ export class Server
     {
         if(import.meta.env.VITE_SERVER_URL)
         {
-            // First connect attempt
+            // Primeira tentativa de conexão
             this.connect()
             
-            // Try connect
+            // Tenta conectar
             setInterval(() =>
             {
                 // Um socket por vez: sem isso, um CONNECTING lento ganhava um irmao a cada 2 s
@@ -88,13 +88,13 @@ export class Server
             document.documentElement.classList.add('is-server-online')
             this.events.trigger('connected')
 
-            // On message
+            // Ao receber mensagem
             socket.addEventListener('message', (message) =>
             {
                 this.onReceive(message)
             })
 
-            // Notification (only if been running for a while)
+            // Notificação (só se estiver rodando há um tempo)
             if(this.game.ticker.elapsed > 10)
             {
                 const html = /* html */`
@@ -112,7 +112,7 @@ export class Server
                 )
             }
 
-            // On close
+            // Ao fechar
             socket.addEventListener('close', () =>
             {
                 if(this.socket !== socket)
@@ -122,7 +122,7 @@ export class Server
                 document.documentElement.classList.remove('is-server-online')
                 this.connected = false
 
-                // Notification
+                // Notificação
                 const html = /* html */`
                     <div class="top">
                         <div class="title">${this.game.i18n.t('server.disconnected')}</div>

@@ -15,7 +15,7 @@ export class WaterSurface
         this.hasIce = false
         this.hasSplashes = false
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -110,7 +110,7 @@ export class WaterSurface
             return ripples
         })
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.ripplesDebugPanel.addBinding(ripplesSlopeFrequency, 'value', { label: 'ripplesSlopeFrequency', min: 0, max: 50, step: 0.01 })
@@ -148,7 +148,7 @@ export class WaterSurface
             return ice
         })
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.iceDebugPanel.addBinding(iceNoiseFrequency, 'value', { label: 'iceNoiseFrequency', min: 0, max: 1, step: 0.01 })
@@ -177,7 +177,7 @@ export class WaterSurface
 
         const splashesNode = Fn(() =>
         {
-            // Noises
+            // Ruídos
             const splashesVoronoi = texture(
                 this.game.noises.voronoi,
                 positionWorld.xz.mul(splashesNoiseFrequency)
@@ -190,17 +190,17 @@ export class WaterSurface
             // Base
             const splash = splashesVoronoi.r
 
-            // Time
+            // Tempo
             const splashTimeRandom = hash(splashesVoronoi.b.mul(123456)).add(splashPerlin)
             const splashTime = this.game.wind.localTime.mul(splashesTimeFrequency).add(splashTimeRandom)
             splash.assign(splash.sub(splashTime).mod(1))
             
-            // Thickness
+            // Espessura
             const edgeMutliplier = splashesVoronoi.g.remapClamp(splashesEdgeAttenuationLow, splashesEdgeAttenuationHigh, 0, 1)
             const thickness = splashesThickness.mul(edgeMutliplier)
             splash.assign(splash.step(thickness).oneMinus())
             
-            // Visibility
+            // Visibilidade
             const splashVisibilityRandom = hash(splashesVoronoi.b.mul(654321))
             const visible = splashVisibilityRandom.add(splashPerlin).mod(1)
             visible.assign(this.splashesRatio.step(visible))
@@ -209,7 +209,7 @@ export class WaterSurface
             return splash
         })
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.splashesDebugPanel.addBinding(splashesNoiseFrequency, 'value', { label: 'splashesNoiseFrequency', min: 0, max: 1, step: 0.01 })
@@ -229,7 +229,7 @@ export class WaterSurface
             return shoreEdge.step(terrainData.b)
         })
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.shoreDebugPanel.addBinding(shoreEdge, 'value', { label: 'shoreEdge', min: 0, max: 0.3, step: 0.001 })
@@ -242,24 +242,24 @@ export class WaterSurface
         {
             return Fn(() =>
             {
-                // Terrain data
+                // Dados do terreno
                 // const terrainUv = this.game.terrain.worldPositionToUvNode(positionWorld.xz)
                 const terrainData = this.game.terrain.terrainNode(positionWorld.xz)
                 const value = float(0)
 
-                // Ripples
+                // Ondulações
                 if(this.hasRipples)
                     value.assign(max(value, ripplesNode(terrainData)))
 
-                // Ice
+                // Gelo
                 if(this.hasIce)
                     value.assign(max(value, iceNode(terrainData)))
             
-                // Splashes
+                // Respingos
                 if(this.hasSplashes)
                     value.assign(max(value, splashesNode()))
 
-                // Shore
+                // Margem
                 value.assign(max(value, shoreNode(terrainData)))
 
                 return value
@@ -273,7 +273,7 @@ export class WaterSurface
 
          this.blurOutputNode = Fn(() =>
          {
-            // Hash blur
+            // Blur com hash
             const blurOutput = hashBlur(viewportSharedTexture(screenUV), blurStrength, {
                 repeats: 16,
                 premultipliedAlpha: true
@@ -282,7 +282,7 @@ export class WaterSurface
             return vec3(blurOutput)
          })
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.blurDebugPanel.addBinding(blurStrength, 'value', { label: 'blurStrength', min: 0, max: 0.1 })
@@ -320,7 +320,7 @@ export class WaterSurface
             return finalOuput
         })()
 
-        // Quality
+        // Qualidade
         const qualityChange = (level) =>
         {
             if(level === 0)
@@ -356,7 +356,7 @@ export class WaterSurface
         
         material.maskShadowNode = this.detailsMask().greaterThan(0.5)
 
-        // Already exist
+        // Já existe
         if(this.material)
         {
             this.material.dispose()
@@ -364,7 +364,7 @@ export class WaterSurface
             this.mesh.material = this.material
         }
 
-        // Don't exist yet
+        // Ainda não existe
         else
         {
             this.material = material
@@ -414,12 +414,12 @@ export class WaterSurface
         if(this.game.worldManager?.isUnderwater)
             return
 
-        // Apply weather
+        // Aplica o clima
         this.ripplesRatioBinding.update()
         this.iceRatioBinding.update()
         this.splashesRatioBinding.update()
 
-        // Mesh
+        // Malha
         this.mesh.position.x = this.game.view.optimalArea.position.x
         this.mesh.position.z = this.game.view.optimalArea.position.z
         this.mesh.renderOrder = 1
@@ -442,7 +442,7 @@ export class WaterSurface
             this.setMaterial()
         }
 
-        // Ice
+        // Gelo
         const friction = lerp(0.5, 0.02, this.iceRatio.value)
         this.ice.physical.body.collider(0).setFriction(friction)
         this.ice.physical.body.setNextKinematicTranslation({ x: 0, y: lerp(- 1.5 - this.ice.halfThickness, this.game.water.surfaceElevation - this.ice.halfThickness, this.iceRatio.value), z: 0})

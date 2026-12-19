@@ -86,12 +86,12 @@ export class Physics
     {
         const physical = {}
 
-        // Attributes
+        // Atributos
         physical.waterGravityMultiplier = typeof _physicalDescription.waterGravityMultiplier !== 'undefined' ? _physicalDescription.waterGravityMultiplier : - 1.5
         physical.linearDamping = typeof _physicalDescription.linearDamping !== 'undefined' ? _physicalDescription.linearDamping : 0.1
         physical.angularDamping = typeof _physicalDescription.angularDamping !== 'undefined' ? _physicalDescription.angularDamping : 0.1
 
-        // Body
+        // Corpo
         let rigidBodyDesc = this.game.RAPIER.RigidBodyDesc
         
         if(_physicalDescription.type === 'dynamic' || typeof _physicalDescription.type === 'undefined')
@@ -172,7 +172,7 @@ export class Physics
                 
             colliderDescription = colliderDescription.setDensity(0.1)
                 
-            if(typeof _colliderDescription.mass !== 'undefined') // From collider description
+            if(typeof _colliderDescription.mass !== 'undefined') // Da descrição do collider
             {
                 if(typeof _colliderDescription.centerOfMass !== 'undefined')
                     colliderDescription = colliderDescription.setMassProperties(_colliderDescription.mass, _colliderDescription.centerOfMass, { x: 1, y: 1, z: 1 }, new THREE.Quaternion().setFromAxisAngle(new THREE.Euler(0, 1, 0), - Math.PI * 0))
@@ -180,7 +180,7 @@ export class Physics
                     colliderDescription = colliderDescription.setMass(_colliderDescription.mass)
             }
                 
-            if(typeof _physicalDescription.mass !== 'undefined') // From body description
+            if(typeof _physicalDescription.mass !== 'undefined') // Da descrição do corpo
             {
                 colliderDescription = colliderDescription.setMass(_physicalDescription.mass / _physicalDescription.colliders.length)
             }
@@ -226,7 +226,7 @@ export class Physics
             physical.colliders.push(collider)
         }
 
-        // Original transform
+        // Transformação original
         physical.initialState = {
             position: physical.body.translation(),
             rotation: physical.body.rotation(),
@@ -296,26 +296,26 @@ export class Physics
         //     }
         // })
 
-        // Doesn't work
+        // Não funciona
         this.eventQueue.drainContactForceEvents(event =>
         {
-            // Retrieve colliders
+            // Recupera os colliders
             const collider1 = this.world.getCollider(event.collider1())
             const collider2 = this.world.getCollider(event.collider2())
             if(!collider1 || !collider2)
                 return
 
-            // Retrieve bodies
+            // Recupera os corpos
             const body1 = collider1.parent()
             const body2 = collider2.parent()
             if(!body1 || !body2)
                 return
 
-            // Retrieve callbacks
+            // Recupera os callbacks
             const callback1 = body1.userData?.object?.physical?.onCollision
             const callback2 = body2.userData?.object?.physical?.onCollision
 
-            // Trigger callbacks with force
+            // Dispara os callbacks com força
             if(typeof callback1 === 'function' || typeof callback2 === 'function')
             {
                 const mass1 = body1.mass()

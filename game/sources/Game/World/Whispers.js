@@ -53,14 +53,14 @@ export class Whispers
 
     setFlames()
     {
-        // Reveal buffer
+        // Buffer de revelação
         this.revealArray = new Float32Array(this.count)
         this.revealBuffer = new THREE.StorageInstancedBufferAttribute(this.revealArray, 1)
         this.revealBufferNeedsUpdate = true
         
         const revealAttribute = storage(this.revealBuffer, 'float', this.count).toAttribute()
 
-        // Geometry
+        // Geometria
         const beamGeometry = new THREE.PlaneGeometry(1.5, 1.5 * 2, 1, 16)
         beamGeometry.rotateY(Math.PI * 0.25)
         
@@ -89,7 +89,7 @@ export class Whispers
             return vec4(vec3(color.mul(2)), alpha.mul(revealAttribute))
         })()
 
-        // Instanced mesh
+        // Malha instanced
         this.flames = new THREE.InstancedMesh(beamGeometry, beamMaterial, this.count)
         this.flames.renderOrder = 3
         this.flames.frustumCulled = false
@@ -140,10 +140,10 @@ export class Whispers
         {
             let item = this.data.findById(input.id)
 
-            // Update
+            // Atualização
             if(item)
             {
-                // Hide
+                // Oculta
                 const dummy = { value: 1 }
                 gsap.to(
                     dummy,
@@ -156,14 +156,14 @@ export class Whispers
                         },
                         onComplete: () =>
                         {
-                            // Show update
+                            // Atualiza a exibição
                             item.message = input.message
                             item.countryCode = input.countrycode
                             item.position.set(input.x, input.y, input.z)
                             item.matrix.setPosition(item.position)
                             item.needsUpdate = true
 
-                            // If is closest => Reset closest (to have it update naturally)
+                            // Se for o mais próximo => Reinicia o mais próximo (para atualizar naturalmente)
                             if(item === this.bubble.closest)
                                 this.bubble.closest = null
 
@@ -183,7 +183,7 @@ export class Whispers
                 )
             }
 
-            // Insert
+            // Insere
             else
             {
                 item = this.data.findAvailable()
@@ -237,17 +237,17 @@ export class Whispers
             }
         }
 
-        // Server message event
+        // Evento de mensagem do servidor
         this.game.server.events.on('message', (data) =>
         {
-            // Init and insert
+            // Inicializa e insere
             if(data.type === 'init' || data.type === 'whispersInsert')
             {
                 for(const whisper of data.whispers)
                     this.data.insert(whisper)
             }
 
-            // Delete
+            // Exclui
             else if(data.type === 'whispersDelete')
             {
                 for(const whisper of data.whispers)
@@ -257,7 +257,7 @@ export class Whispers
             }
         })
 
-        // Message already received
+        // Mensagem já recebida
         if(this.game.server.initData)
         {
             for(const whisper of this.game.server.initData.whispers)
@@ -306,7 +306,7 @@ export class Whispers
             
             if(sanitized.length && this.game.server.connected)
             {
-                // Insert
+                // Insere
                 this.game.server.send({
                     type: 'whispersInsert',
                     message: sanitized,
@@ -316,10 +316,10 @@ export class Whispers
                     z: this.game.player.position.z
                 })
 
-                // Close menu
+                // Fecha o menu
                 this.game.menu.close()
 
-                // Sound
+                // Som
                 gsap.delayedCall(0.3, () =>
                 {
                     this.sounds.ignite.play()
@@ -404,7 +404,7 @@ export class Whispers
         })
 
         /**
-         * Flag
+         * Bandeira
          */
         this.menu.inputFlag = new InputFlag(this.menu.inputGroup.querySelector('.js-input-flag'))
         
@@ -448,7 +448,7 @@ export class Whispers
 
     update()
     {
-        // Sort and update matrices
+        // Ordena e atualiza as matrizes
         let instanceMatrixNeedsUpdate = false
 
         for(const item of this.data.items)
@@ -481,7 +481,7 @@ export class Whispers
         if(instanceMatrixNeedsUpdate)
             this.flames.instanceMatrix.needsUpdate = true
 
-        // Bubble
+        // Balão
         let closestWhisper = null
         let closestDistance = Infinity
         for(const item of this.data.items)
@@ -531,7 +531,7 @@ export class Whispers
             this.revealBufferNeedsUpdate = false
         }
 
-        // Sound
+        // Som
         if(closestWhisper)
             this.sounds.flicker.positions[0].copy(closestWhisper.position)
     }

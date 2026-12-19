@@ -81,7 +81,7 @@ function segmentCircleIntersection(x1, y1, x2, y2, cx, cy, r)
 }
 
 const TAU = 2 * Math.PI
-var mod = function (a, n) { return ( a % n + n ) % n } // modulo
+var mod = function (a, n) { return ( a % n + n ) % n } // módulo
 
 var equivalent = function (a) { return mod(a + Math.PI, TAU) - Math.PI } // [-π, +π]
 
@@ -99,25 +99,25 @@ function dist(a, b)
 
 function lineIntersectsCircle(p1, p2, center, radius)
 {
-    // Vector from p1 to p2
+    // Vetor de p1 a p2
     const dx = p2.x - p1.x
     const dy = p2.y - p1.y
 
-    // Vector from p1 to circle center
+    // Vetor de p1 ao centro do círculo
     const fx = center.x - p1.x
     const fy = center.y - p1.y
 
-    // Project fx,fy onto dx,dy — normalized t position
+    // Projeta fx,fy sobre dx,dy e normaliza a posição t
     const t = (fx * dx + fy * dy) / (dx * dx + dy * dy)
 
     let closest = null
 
     if(t < 0)
-        closest = p1 // closest at segment start
+        closest = p1 // mais próximo no início do segmento
     else if(t > 1)
-        closest = p2 // closest at segment end
+        closest = p2 // mais próximo no fim do segmento
     else
-        closest = { x: p1.x + t * dx, y: p1.y + t * dy } // projection point
+        closest = { x: p1.x + t * dx, y: p1.y + t * dy } // ponto de projeção
 
     return dist(closest, center) <= radius
 }
@@ -144,14 +144,14 @@ function pointInPolygon(point, poly)
 
 function circleIntersectsPolygon(center, radius, poly)
 {
-    // Check if any vertex of polygon is inside circle
+    // Verifica se algum vértice do polígono está dentro do círculo
     for (const p of poly)
     {
         if(dist(p, center) <= radius)
             return true
     }
 
-    // Check if any edge intersects circle
+    // Verifica se alguma aresta cruza o círculo
     for(let i = 0; i < poly.length; i++)
     {
         const p1 = poly[i]
@@ -160,7 +160,7 @@ function circleIntersectsPolygon(center, radius, poly)
             return true
     }
 
-    // Check if circle center is inside polygon
+    // Verifica se o centro do círculo está dentro do polígono
     if(pointInPolygon(center, poly))
         return true
 

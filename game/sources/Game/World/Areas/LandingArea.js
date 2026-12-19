@@ -66,7 +66,7 @@ export class LandingArea extends Area
             })
         }
 
-        // Interactive point
+        // Ponto interativo
         const interactivePoint = this.game.interactivePoints.create(
             this.references.items.get('kioskInteractivePoint')[0].position,
             () => this.game.i18n.t('prompt.map'),
@@ -100,7 +100,7 @@ export class LandingArea extends Area
 
     setControls()
     {
-        // Interactive point
+        // Ponto interativo
         const interactivePoint = this.game.interactivePoints.create(
             this.references.items.get('controlsInteractivePoint')[0].position,
             () => this.game.i18n.t('prompt.controls'),
@@ -126,7 +126,7 @@ export class LandingArea extends Area
             }
         )
 
-        // Menu instance
+        // Instância do menu
         const menuInstance = this.game.menu.items.get('controls')
 
         menuInstance.events.on('close', () =>
@@ -149,7 +149,7 @@ export class LandingArea extends Area
     {
         const position = this.references.items.get('bonfireHashes')[0].position
 
-        // Particles
+        // Partículas
         let particles = null
         {
             const emissiveMaterial = this.game.materials.getFromName('emissiveOrangeRadialGradient')
@@ -237,11 +237,11 @@ export class LandingArea extends Area
             mesh.material = material
         }
 
-        // Burn
+        // Queima
         const burn = this.references.items.get('bonfireBurn')[0]
         burn.visible = false
 
-        // Interactive point
+        // Ponto interativo
         this.game.interactivePoints.create(
             this.references.items.get('bonfireInteractivePoint')[0].position,
             () => this.game.i18n.t('prompt.reset'),
@@ -253,7 +253,7 @@ export class LandingArea extends Area
 
                 gsap.delayedCall(2, () =>
                 {
-                    // Bonfire
+                    // Fogueira
                     particles.visible = true
                     burn.visible = true
                     this.game.ticker.wait(2, () =>
@@ -262,7 +262,7 @@ export class LandingArea extends Area
                         particles.geometry.boundingSphere.radius = 2
                     })
 
-                    // Sound
+                    // Som
                     this.game.audio.groups.get('campfire').items[0].positions.push(position)
                 })
             },

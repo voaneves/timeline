@@ -192,14 +192,14 @@ export class Inputs
         if(action.categories.length === 0)
             return true
 
-        // Has matching category and filter => All
+        // Tem categoria e filtro correspondentes => Todos
         for(const category of action.categories)
         {
             if(this.filters.has(category))
                 return true
         }
 
-        // Otherwise => Forbid
+        // Senão => Proíbe
         return false
     }
 
@@ -215,7 +215,7 @@ export class Inputs
                 action.activeKeys.add(key)
                 action.trigger = 'start'
 
-                // Can be active or inactive => trigger event only on change
+                // Pode estar ativo ou inativo => dispara o evento só na mudança
                 if(isToggle)
                 {
                     if(!action.active)
@@ -268,9 +268,9 @@ export class Inputs
         {
             if(action && this.checkCategory(action))
             {
-                // Test if value has changed
-                // - number => Direct comparaison
-                // - object => Every property comparaison
+                // Testa se o valor mudou
+                // - number => comparação direta
+                // - object => comparação de cada propriedade
                 let hasChanged = false
 
                 if(typeof value === 'number')

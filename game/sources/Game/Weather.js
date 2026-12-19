@@ -8,7 +8,7 @@ export class Weather
     {
         this.game = getGame()
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -20,7 +20,7 @@ export class Weather
         this.properties = []
         this.setOverride()
 
-        // Temperature
+        // Temperatura
         this.addProperty(
             'temperature',
             -15,
@@ -38,7 +38,7 @@ export class Weather
             }
         )
 
-        // Humidity
+        // Umidade
         this.addProperty(
             'humidity',
             0,
@@ -55,7 +55,7 @@ export class Weather
             }
         )
 
-        // Electric field
+        // Campo elétrico
         this.addProperty(
             'electricField',
             -1,
@@ -72,7 +72,7 @@ export class Weather
             }
         )
 
-        // Clouds
+        // Nuvens
         this.addProperty(
             'clouds',
             -1,
@@ -86,7 +86,7 @@ export class Weather
             }
         )
 
-        // Wind
+        // Vento
         this.addProperty(
             'wind',
             0,
@@ -99,7 +99,7 @@ export class Weather
             }
         )
 
-        // Rain
+        // Chuva
         this.addProperty(
             'rain',
             0,
@@ -110,7 +110,7 @@ export class Weather
             }
         )
 
-        // Snow
+        // Neve
         this.addProperty(
             'snow',
             -1,
@@ -147,7 +147,7 @@ export class Weather
         property.value = get()
         property.overrideValue = null
 
-        // Debug
+        // Depuração
         property.binding = this.game.debug.addManualBinding(
             this.debugPanel,
             property,

@@ -24,13 +24,13 @@ export class RainLines
             this.update()
         }, 10)
 
-        // Resize
+        // Redimensionamento
         this.game.viewport.events.on('throttleChange', () =>
         {
             this.size.value = this.game.view.optimalArea.radius * 2
         }, 2)
 
-        // Debug
+        // Depuração
         if(this.game.debug.active)
         {
             this.debugPanel = this.game.debug.panel.addFolder({
@@ -41,7 +41,7 @@ export class RainLines
             this.debugPanel.addBinding(this.thickness, 'value', { label: 'thickness', min: 0, max: 0.1, step: 0.001 })
         }
 
-        // Binding
+        // Vínculo
         this.visibleRatioBinding = this.game.debug.addManualBinding(
             this.debugPanel,
             this.visibleRatio,
@@ -113,14 +113,14 @@ export class RainLines
 
             for(let vertexIndex = 0; vertexIndex < 4; vertexIndex++)
             {
-                // Position
+                // Posição
                 const positionIndex = (lineIndex * 4 + vertexIndex) * 3
 
                 positionArray[positionIndex + 0] = x
                 positionArray[positionIndex + 1] = y
                 positionArray[positionIndex + 2] = z
 
-                // Offset
+                // Deslocamento
                 const offsetIndex = (lineIndex * 4 + vertexIndex) * 2
                 offsetArray[offsetIndex + 0] = 0
                 offsetArray[offsetIndex + 1] = 0
@@ -131,11 +131,11 @@ export class RainLines
                 if(vertexIndex === 0 || vertexIndex === 3)
                     offsetArray[offsetIndex + 1] = 1
 
-                // Random
+                // Aleatório
                 randomArray[lineIndex * 4 + vertexIndex] = random
             }
 
-            // Index
+            // Índice
             indexArray[lineIndex * 6 + 0] = lineIndex * 4 + 0
             indexArray[lineIndex * 6 + 1] = lineIndex * 4 + 3
             indexArray[lineIndex * 6 + 2] = lineIndex * 4 + 2
@@ -184,7 +184,7 @@ export class RainLines
             const random = attribute('random')
             const tangent = vec2(0.707, -0.707)
 
-            // Loop
+            // Laço
             newPosition.xz.mulAssign(this.size)
             newPosition.xz.subAssign(this.center)       
             const halfSize = this.size.mul(0.5)
@@ -192,21 +192,21 @@ export class RainLines
             newPosition.z.assign(mod(newPosition.z.add(halfSize), this.size).sub(halfSize))
             newPosition.xz.addAssign(this.center)
 
-            // Thickness
+            // Espessura
             newPosition.xz.addAssign(tangent.mul(offset.x.mul(this.thickness)))
 
-            // Elevation
+            // Elevação
             const progress = this.localTime.add(random).mod(1)
-            newPosition.y.assign(this.elevation.add(this.length)) // Move to the top + length
-            newPosition.y.subAssign(this.length.mul(offset.y.oneMinus())) // Offset the bottom part
-            newPosition.y.subAssign(progress.mul(this.elevation.add(this.length))) // Move down with progress
-            newPosition.y.assign(newPosition.y.clamp(0, this.elevation)) // Clamp between top and bottom
+            newPosition.y.assign(this.elevation.add(this.length)) // Move para o topo + comprimento
+            newPosition.y.subAssign(this.length.mul(offset.y.oneMinus())) // Desloca a parte de baixo
+            newPosition.y.subAssign(progress.mul(this.elevation.add(this.length))) // Desce conforme o progresso
+            newPosition.y.assign(newPosition.y.clamp(0, this.elevation)) // Limita entre o topo e a base
 
-            // Visible ratio
+            // Proporção visível
             const visible = step(this.visibleRatio, fract(random.mul(99)))
             newPosition.y.addAssign(visible.mul(99))
 
-            // Incline
+            // Inclinação
             newPosition.xz.addAssign(tangent.mul(newPosition.y.mul(this.incline).mul(-1)))
 
             return newPosition
@@ -224,7 +224,7 @@ export class RainLines
 
     update()
     {
-        // Apply weather
+        // Aplica o clima
         this.visibleRatioBinding.update()
         this.lengthRatioBinding.update()
         this.speedRatioBinding.update()
@@ -237,7 +237,7 @@ export class RainLines
             this.center.value.set(this.game.view.optimalArea.position.x, this.game.view.optimalArea.position.z)
             this.localTime.value += this.game.ticker.deltaScaled * this.speed
 
-            // Achievement
+            // Conquista
             if(!this.achievementAchieved && this.game.reveal.step === 2 && this.visibleRatio.value > 0.04 && this.length.value > 0.2)
             {
                 this.achievementAchieved = true
