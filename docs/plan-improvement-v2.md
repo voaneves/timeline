@@ -201,7 +201,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) junto às entregas. ✅ **Sin
 
 - **2.1 / 8.3**: ✅ **Feito em 2026-12-11:** `ViewCulling` aplicado em `Flowers.js` e `Trees.js` (troncos) e grade de `Grass.js` ajustada (`132×132`, espaçamento `0.30`).
 - **2.5**: ✅ **Feito em 2026-12-11:** frustum culling completo adicionado em `PassionParkArea.js` (`parkGroup` e `fxGroup`), removendo os draw calls do Parque das Paixões fora da tela.
-- **2.6**: ⛔ **Bloqueado por ferramenta externa (`ffmpeg`):** reencodar músicas de `320 kbps` para `128–160 kbps` (`-12 MB`).
+- **2.6**: ✅ **Feito (2026-12-19, item 12.6):** as três músicas foram de `320 kbps` para `160 kbps` (`-9,4 MB`).
 - **2.8**: ⛔ **Bloqueado por ferramenta externa (`toktx`):** gerar texturas KTX2/ETC1S em produção.
 - **2.9**: ✅ **Feito em 2026-12-11:** `UnderwaterWorld` carregado sob demanda no mergulho (`World.ensureUnderwaterWorld()`) e `PassionParkArea` carregado de forma assíncrona após o boot (`Areas.ensureCircuit()`).
 - **1.4 (resto)**: ✅ **Já atendido:** o pedestal `0` do **X** possui destino configurado (`https://x.com/voaneves` em `data/social.js`).
@@ -281,5 +281,5 @@ A fase 11 deixou adiados os restos de P3-2, os GLB de P3-3, 7.3, 2.6 e 2.8. Esta
 - [x] **12.3 (7.3)** Decidir o terreno: fica em 192 m, com `terrain.size` como fonte única (UV, minimapa, leito).
 - [x] **12.4 (P3-3, V-14)** Pontes de madeira: pranchas e juntas sem soltar nem atravessar o guarda-corpo. Nas duas malhas de ponte do `scenery*.glb` (Cube.156 e Cube.211, esta usada por duas pontes) saíram o corrimão superior caído na areia, o corrimão inclinado e as duas peças soltas fora do pilar; os corrimãos superiores que faltavam são cópias dos inferiores, 0,6 m acima. Cada lado ficou com 3 trilhos embaixo e 3 em cima; colisores sem mudança; `verify:glb` sem erro nem aviso; conferido no navegador.
 - [x] **12.5 (P3-3, V-18)** Oficina: spawn dentro do tapete. `respawnProjects` foi de (-72, -11.8), na areia ao lado, para (-70.6, -15.0), sobre o tapete (x -71.85..-69.39, z -16.86..-13.83), nos dois `respawnsReferences*.glb` e no builder arquivado; conferido no navegador, sem empurrar a mesa.
-- [ ] **12.6 (2.6)** Músicas reencodadas para 128–160 kbps.
+- [x] **12.6 (2.6)** Músicas reencodadas para 160 kbps: `libmp3lame`, 48 kHz, estéreo, sem metadados. Durações idênticas às originais; as três músicas foram de 18,9 MB para 9,4 MB. O teto `dist total` do `check:budget` desceu de 32,3 MB para 24 MB.
 - [ ] **12.7 (2.8)** Texturas KTX2/ETC1S em produção.

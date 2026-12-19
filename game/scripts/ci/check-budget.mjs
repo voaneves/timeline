@@ -58,7 +58,7 @@ for(const file of files)
         music += size
 }
 check('dist sem musicas', (total - music) / 1048576, 13.4, 'MB')
-check('dist total', total / 1048576, 32.3, 'MB')
+check('dist total', total / 1048576, 24, 'MB')
 
 // Preload combinado de fontes WOFF2 em dist/texto.html <= 60 KB
 const textoHtml = readFileSync(join(distDir, 'texto.html'), 'utf8')
