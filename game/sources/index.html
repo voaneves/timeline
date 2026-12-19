@@ -36,7 +36,7 @@
     <link rel="manifest" href="./favicons/site.webmanifest" />
 </head>
 <body>
-    <noscript><p style="padding:2rem;font-family:sans-serif">Este portfólio 3D precisa de JavaScript. Ative-o para explorar a linha do tempo.</p></noscript>
+    <noscript><p style="padding:2rem;font-family:sans-serif">Este portfólio 3D precisa de JavaScript. Ative-o para explorar a linha do tempo, ou <a href="./texto.html">leia a versão em texto</a>.</p><p style="padding:0 2rem 2rem;font-family:sans-serif" lang="en">This 3D portfolio needs JavaScript. Turn it on to explore the timeline, or <a href="./texto.html">read the text version</a>.</p></noscript>
 
     <!-- Loading (tela editorial sobre a arte-chave; ver Game/Loading.js) -->
     <section class="js-loading loading" aria-labelledby="loading-title" aria-describedby="loading-lede" style="position:fixed;inset:0;z-index:1000;background:#0b0d14">
@@ -116,10 +116,10 @@
             <div class="list">
                 <button data-name="interact" class="js-button interact" data-i18n="touch.interact">Interagir</button>
                 <button data-name="unstuck" class="js-button unstuck" data-i18n="touch.unstuck">Desatolar</button>
-                <button data-name="previous" class="js-button previous"></button>
-                <button data-name="next" class="js-button next"></button>
-                <button data-name="open" class="js-button open"></button>
-                <button data-name="close" class="js-button close"></button>
+                <button data-name="previous" class="js-button previous" aria-label="Anterior" data-i18n-aria="cinematic.prev"></button>
+                <button data-name="next" class="js-button next" aria-label="Próximo" data-i18n-aria="cinematic.next"></button>
+                <button data-name="open" class="js-button open" aria-label="Abrir link" data-i18n-aria="cinematic.open"></button>
+                <button data-name="close" class="js-button close" aria-label="Fechar" data-i18n-aria="a11y.close"></button>
             </div>
         </div>
 
@@ -911,8 +911,8 @@
                                         </div>
                                     </div>
                                     <input class="js-input js-main-focus input-text" type="text" placeholder="Sua mensagem" data-i18n-placeholder="whispers.placeholder" maxlength="30" name="message"/>
-                                    <button class="submit has-icon">
-                                        <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <button class="submit has-icon" aria-label="Enviar sussurro" data-i18n-aria="whispers.send">
+                                        <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                                             <path d="M10.984 26.0434C11.087 26.0016 11.1916 25.9584 11.2975 25.914C12.9298 25.2289 14.998 24.1857 16.3708 22.8128C16.8477 22.3359 17.1994 21.573 17.4799 20.7863C17.7749 19.9587 18.0444 18.9447 18.2905 17.831C18.7834 15.6008 19.2022 12.8805 19.541 10.26C19.5427 10.2476 19.5443 10.2352 19.5459 10.2228C19.8659 12.7209 20.2775 15.3149 20.7957 17.4944C21.063 18.6186 21.3637 19.6547 21.7037 20.5201C22.0343 21.3616 22.4398 22.1422 22.963 22.6655C24.5715 24.2739 26.4382 25.3527 27.8827 26.0268C27.9024 26.036 27.922 26.0452 27.9416 26.0542C27.8074 26.1139 27.6701 26.1761 27.5304 26.2406C26.0017 26.9468 24.0681 27.9906 22.8116 29.2618C21.4879 30.6008 20.4455 32.6674 19.7513 34.3012C19.698 34.4266 19.6465 34.5502 19.5967 34.6716C19.5466 34.5489 19.4948 34.424 19.4411 34.2972C18.7484 32.6615 17.7049 30.5918 16.3708 29.2577C15.0363 27.9233 12.966 26.8799 11.3298 26.1873C11.2129 26.1378 11.0975 26.0899 10.984 26.0434Z" stroke="#FFCECA" stroke-width="2"/>
                                             <path d="M30 17L30 9M26 13L34 13" stroke="#FFCECA" stroke-width="2" stroke-linecap="round"/>
                                         </svg>

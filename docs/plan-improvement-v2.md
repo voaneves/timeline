@@ -262,9 +262,9 @@ Critérios mínimos de liberação para o plano completo:
 
 Re-auditoria do código e do app servido (`dist/` em `1440×900`, `390×844` com toque, `texto.html` claro/escuro). Mundo, menu e mapa com 0 violações axe, 0 erros de console e 0 requisições falhas; os itens abaixo são o que sobrou.
 
-- [ ] **11.1** Botões de toque `previous`/`next`/`open`/`close` (`sources/index.html`) só têm ícone em `::after` e nenhum nome acessível: `aria-label` + `data-i18n-aria` com `cinematic.prev`/`cinematic.next`/`cinematic.open`/`a11y.close`.
-- [ ] **11.2** Botão de envio do formulário de sussurros (`sources/index.html`, `.submit.has-icon`) só tem SVG: nova chave `whispers.send` em pt-BR e en e `aria-label` com `data-i18n-aria`.
-- [ ] **11.3** `<noscript>` de `sources/index.html` só em português: texto bilíngue com link para `./texto.html`.
+- [x] **11.1** Botões de toque `previous`/`next`/`open`/`close` (`sources/index.html`) só têm ícone em `::after` e nenhum nome acessível: `aria-label` + `data-i18n-aria` com `cinematic.prev`/`cinematic.next`/`cinematic.open`/`a11y.close`.
+- [x] **11.2** Botão de envio do formulário de sussurros (`sources/index.html`, `.submit.has-icon`) só tem SVG: nova chave `whispers.send` em pt-BR e en e `aria-label` com `data-i18n-aria`.
+- [x] **11.3** `<noscript>` de `sources/index.html` só em português: texto bilíngue com link para `./texto.html`.
 - [ ] **11.4** `textoRender.js` renderiza o botão "expandir todos os anos" com `aria-expanded="false"` mesmo com grupos abertos; calcular o valor inicial a partir dos grupos para a página sem JS ficar coerente.
 - [ ] **11.5** `texto.js`: o listener de `storage` reconstrói a página quando outra aba grava a mesma língua (perde foco e seleção); sair cedo se a língua não mudou.
 - [ ] **11.6** `Game/Server.js`: o `setInterval` de reconexão abre outro socket enquanto um ainda está em `CONNECTING` e o listener de `message` se prende ao socket mais novo (handlers duplicados); ignorar quando há socket `CONNECTING`/`OPEN` e usar a variável local. Latente: só com `VITE_SERVER_URL`.

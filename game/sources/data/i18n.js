@@ -177,6 +177,7 @@ export const pt = {
     'whispers.placeholder': 'Sua mensagem',
     'whispers.search': 'Buscar…',
     'whispers.noResult': 'Nenhum resultado',
+    'whispers.send': 'Enviar sussurro',
 
     // Bastidores
     'bts.title': 'Bastidores',
@@ -690,6 +691,7 @@ export const en = {
     'whispers.placeholder': 'Your message',
     'whispers.search': 'Search…',
     'whispers.noResult': 'No result',
+    'whispers.send': 'Send whisper',
 
     'bts.title': 'Behind the scenes',
     'bts.about.title': 'About this experience',
