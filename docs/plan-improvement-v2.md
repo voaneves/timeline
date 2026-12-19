@@ -255,3 +255,17 @@ Critérios mínimos de liberação para o plano completo:
 2. **Onda 1**: Mapa sem colisões de rótulos, Pin `Formação` resolvido, 0 vazamentos PT/EN em HUD/Minijogos/`texto.html`/leitores de tela, pinça e gamepad desconectado sem `NaN`/trava; e na frente `@voaneves/brand` de `texto.html`: light/dark reais com tokens `--vn-*`, pré-renderizado sem JS, 0 violações `dtcg-contrast` e `axe-core` em `320px`/`390px`/`1440px`, Lighthouse >= 0.98/1.00, `@media print` editorial e 0 erros 404.
 3. **Onda 2**: Meta CSP + `Referrer-Policy` ativos sem violações no console, fontes auto-hospedadas, redução mensurável do `dist/` (chunks KTX2/Draco/flags/assets mortos), 0 alocações por frame nos loops quentes do `View`/`Player`/`Zones`/`Area`, módulos de superfície pausados no subaquático e `hacker` não bloqueando 100% das pinturas.
 4. **Onda 3**: ESLint + `jsconfig` passando no CI, suíte unitária e E2E cobrindo os fluxos críticos e polimento visual validado nos 3 viewports (`1440×900`, `390×844`, `844×390`).
+
+---
+
+## 11. Fase 2026-12-19: re-auditoria pós-deploy
+
+Re-auditoria do código e do app servido (`dist/` em `1440×900`, `390×844` com toque, `texto.html` claro/escuro). Mundo, menu e mapa com 0 violações axe, 0 erros de console e 0 requisições falhas; os itens abaixo são o que sobrou.
+
+- [ ] **11.1** Botões de toque `previous`/`next`/`open`/`close` (`sources/index.html`) só têm ícone em `::after` e nenhum nome acessível: `aria-label` + `data-i18n-aria` com `cinematic.prev`/`cinematic.next`/`cinematic.open`/`a11y.close`.
+- [ ] **11.2** Botão de envio do formulário de sussurros (`sources/index.html`, `.submit.has-icon`) só tem SVG: nova chave `whispers.send` em pt-BR e en e `aria-label` com `data-i18n-aria`.
+- [ ] **11.3** `<noscript>` de `sources/index.html` só em português: texto bilíngue com link para `./texto.html`.
+- [ ] **11.4** `textoRender.js` renderiza o botão "expandir todos os anos" com `aria-expanded="false"` mesmo com grupos abertos; calcular o valor inicial a partir dos grupos para a página sem JS ficar coerente.
+- [ ] **11.5** `texto.js`: o listener de `storage` reconstrói a página quando outra aba grava a mesma língua (perde foco e seleção); sair cedo se a língua não mudou.
+- [ ] **11.6** `Game/Server.js`: o `setInterval` de reconexão abre outro socket enquanto um ainda está em `CONNECTING` e o listener de `message` se prende ao socket mais novo (handlers duplicados); ignorar quando há socket `CONNECTING`/`OPEN` e usar a variável local. Latente: só com `VITE_SERVER_URL`.
+- [ ] **11.7** `Game/World/Areas/SocialArea.js`: `this.this.game` (TypeError latente em `setFWA`) e cadeia de `setTimeout` sem como parar; corrigir a referência e guardar o timer para `destroy`.
