@@ -1,13 +1,15 @@
 import * as THREE from 'three/webgpu'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { color, Fn, mix, texture, uniform, vec2 } from 'three/tsl'
 
 export class Terrain
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
 
+        // Lado do terreno em metros: fonte única para UV, mapa, minimapa, chão e leito subaquático.
+        // 7.3 (2026-12-19): fica em 192 m; ampliar exige refazer o layout (docs/05-Mapas.md).
         this.subdivision = 128
         this.size = 192
 
@@ -86,7 +88,7 @@ export class Terrain
 
         const worldPositionToUvNode = Fn(([position]) =>
         {
-            return position.div(this.subdivision).div(1.5).add(0.5)
+            return position.div(this.size).add(0.5)
         })
 
         this.terrainNode = Fn(([position]) =>

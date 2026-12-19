@@ -1,6 +1,6 @@
 import { AREA_IDS } from '../data/areas.js'
 import { FORMATION } from '../data/timelineRoad.js'
-import { Game } from './Game.js'
+import { getGame } from './gameInstance.js'
 import { clamp } from './utilities/maths.js'
 import { countParkTrophies } from './utilities/trophies.js'
 
@@ -31,7 +31,7 @@ export class Hud
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.dom = this.game.domElement
 
         this.el = {
@@ -616,7 +616,7 @@ export class Hud
         this.updateMinimap()
     }
 
-    // Minimapa circular: a textura do mapa (192 m) desliza sob o carro; mostra ~MINIMAP_RADIUS m ao redor
+    // Minimapa circular: a textura do mapa (lado do terreno) desliza sob o carro; mostra ~MINIMAP_RADIUS m ao redor
     updateMinimap()
     {
         const { minimap, minimapInner, minimapImg, minimapPlayer } = this.el
@@ -652,13 +652,16 @@ export class Hud
         }
 
         const radius = 42
-        const mapPx = size * 0.5 * (192 / radius)
+        const terrainSize = this.game.terrain?.size
+        if(!terrainSize)
+            return
+        const mapPx = size * 0.5 * (terrainSize / radius)
         const position = this.game.physicalVehicle?.position
         if(!position)
             return
 
-        const left = size * 0.5 - (position.x / 192 + 0.5) * mapPx
-        const top = size * 0.5 - (position.z / 192 + 0.5) * mapPx
+        const left = size * 0.5 - (position.x / terrainSize + 0.5) * mapPx
+        const top = size * 0.5 - (position.z / terrainSize + 0.5) * mapPx
         if(mapPx !== this.minimapPx)
         {
             this.minimapPx = mapPx

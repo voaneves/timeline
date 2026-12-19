@@ -206,7 +206,7 @@ Atualizar [`01-Arquitetura.md`](01-Arquitetura.md) junto às entregas. ✅ **Sin
 - **2.9**: ✅ **Feito em 2026-12-11:** `UnderwaterWorld` carregado sob demanda no mergulho (`World.ensureUnderwaterWorld()`) e `PassionParkArea` carregado de forma assíncrona após o boot (`Areas.ensureCircuit()`).
 - **1.4 (resto)**: ✅ **Já atendido:** o pedestal `0` do **X** possui destino configurado (`https://x.com/voaneves` em `data/social.js`).
 - **5.6 / 5.8**: ✅ **Feito em 2026-12-11:** adicionados pássaros costeiros (`World/Birds.js`, 1 draw call GPU) e poeira ao frear (`World/BrakeDust.js`, 1 draw call instanciado); rochas/corais esculpidos e compartilhados em `UnderwaterWorld.js` e torre hidrodinâmica + anéis/hidroplanos frontais no submarino em `VisualVehicle.js`.
-- **7.3**: ⛔ **Não executado (decisão de layout):** terreno de `256 m` aguarda decisão de layout ([Mapas](05-Mapas.md)).
+- **7.3**: ✅ **Decidido em 2026-12-19:** o terreno fica em `192 m` (ampliar exige refazer o layout, ver [Mapas](05-Mapas.md)); o tamanho passou a vir só de `terrain.size` (fase 12.3).
 - **G6**: ✅ **Feito em 2026-12-11:** playtest automatizado em Desktop (`1280×720`) e Mobile portrait (`390×844`, toque) coberto em `e2e/game.spec.js` (Lighthouse completo de `texto.html` permanece em P1-7 / Seção 4).
 
 ### 8.2 Cenários de runtime da auditoria de 2026-12-10
@@ -271,3 +271,15 @@ Re-auditoria do código e do app servido (`dist/` em `1440×900`, `390×844` com
 - [x] **11.7** `Game/World/Areas/SocialArea.js`: `this.this.game` (TypeError latente em `setFWA`) e cadeia de `setTimeout` sem como parar; corrigir a referência e guardar o handle do timer em `fwa.popTimeout` (a área não tem `destroy`; `setFWA` segue desligado).
 
 **Fechamento da fase 11 (2026-12-19).** Verificação: `npm test` 44/44, lint, build, `check:budget`, `audit:dist`, `verify:glb` sem erro, `npm audit` 0 vulnerabilidades e e2e 23/23 (o Chromium do Playwright novo precisou de `npx playwright install chromium`). Revisão adversarial do diff (`revisor`) sem defeitos. Deploy do `741114e` concluído no GitHub Pages; no site publicado, dentro do mundo em `1440×900`, `844×390` e `390×844`, e em `texto.html`: 0 violações axe, 0 erros de console, 0 requisições falhas, sem overflow, 60–61 fps; os rótulos novos trocam de língua. A re-auditoria seguinte (varredura de `setInterval`, `innerHTML` interpolado, `JSON.parse`, botões sem nome e paridade pt-BR/en) não achou itens novos. Seguem abertos só os já registrados: 2.6 e 2.8 dependem de ferramenta (ffmpeg, toktx), 7.3 e os GLB de P3-3 de decisão ou asset do dono, e os restos de P3-2 (94 chamadas a `Game.getInstance()`, idioma dos comentários) ficam adiados de propósito: são refatorações amplas sem efeito para quem usa e com risco de regressão maior que o ganho.
+
+## 12. Fase 2026-12-19 (b): pendências do plano
+
+A fase 11 deixou adiados os restos de P3-2, os GLB de P3-3, 7.3, 2.6 e 2.8. Esta fase fecha cada um.
+
+- [x] **12.1 (P3-2)** Acabar com o ciclo de imports de `Game.getInstance()`: módulo-folha `Game/gameInstance.js` (`setGame`/`getGame`); os componentes deixam de importar `Game.js`.
+- [ ] **12.2 (P3-2)** Padronizar o idioma dos comentários em pt-BR (a maioria do código já está assim).
+- [x] **12.3 (7.3)** Decidir o terreno: fica em 192 m, com `terrain.size` como fonte única (UV, minimapa, leito).
+- [ ] **12.4 (P3-3, V-14)** Pontes de madeira: pranchas e juntas sem soltar nem atravessar o guarda-corpo.
+- [ ] **12.5 (P3-3, V-18)** Oficina: spawn dentro do tapete.
+- [ ] **12.6 (2.6)** Músicas reencodadas para 128–160 kbps.
+- [ ] **12.7 (2.8)** Texturas KTX2/ETC1S em produção.

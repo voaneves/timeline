@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { abs, color, float, Fn, frontFacing, max, min, mix, normalView, positionWorld, select, sin, smoothstep, texture, uniform, uv, vec2, vec4 } from 'three/tsl'
-import { Game } from '../../Game.js'
+import { getGame } from '../../gameInstance.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { KelpForest } from './KelpForest.js'
 import { MarineLife } from './MarineLife.js'
@@ -26,7 +26,7 @@ export class UnderwaterWorld
 {
     constructor()
     {
-        this.game = Game.getInstance()
+        this.game = getGame()
         this.active = false
         this.bodies = []
         this.obstacles = []
@@ -257,7 +257,7 @@ export class UnderwaterWorld
 
     setSeabed()
     {
-        const size = 192
+        const size = this.game.terrain.size
         const subdivs = 96
         const geo = new THREE.PlaneGeometry(size, size, subdivs, subdivs)
         geo.rotateX(-Math.PI * 0.5)

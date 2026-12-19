@@ -139,9 +139,9 @@ Na proposta, a profundidade não tinha significado. Agora o fundo desce para o n
 - **Fusão Projetos + Lab em "Oficina": feita em 2026-12-03.** A área Projetos virou a Oficina (8 projetos) e o Lab deixou de ser instanciado, sem mexer no `areas.glb`. A praça dele fica livre como parada da estrada, ao lado do marco de 2021.
 - **Cápsula Arquitetura:** não foi criada. O único conteúdo real disponível (capítulo "Transformação Digital · GitOps & Open Source") repete a Cápsula GitOps. O Abismo ficou como o fundo do percurso, sem cápsula própria.
 - **Spawn subaquático no centro:** a chegada já fica perto do centro, em (0, 13). O que faltava era motivo para ir ao sul, e isso o Jardim resolveu.
-- **Terreno de 256 m (avaliado em 2026-12-03, não executado):** o anel tem 554 m, cerca de 1 min dirigindo. O desempenho **não** é o impedimento: a grade da grama acompanha a câmera (`World/Grass.js`) e árvores e flores têm contagem fixa. O impedimento é o layout:
+- **Terreno de 256 m (avaliado em 2026-12-03; decidido em 2026-12-19: fica em 192 m):** o anel tem 554 m, cerca de 1 min dirigindo. O desempenho **não** é o impedimento: a grade da grama acompanha a câmera (`World/Grass.js`) e árvores e flores têm contagem fixa. O impedimento é o layout:
   - `build-map-phase5.mjs` tem mais de mil linhas de coordenadas absolutas e regenera tudo a partir de `resources/backup-pre-phase5/`, apagando o que foi aplicado depois (logos do Social, remoção do OnlyFans), que precisa ser reaplicado;
   - pontes têm vão fixo, e há coordenadas absolutas também no jogo (rampas, distritos, pins, minimapa);
-  - `Terrain.js` calcula a UV com `subdivision * 1.5` (só é 192 por coincidência de valores) e `Map.worldToMap` usa o tamanho da ilha também debaixo d'água;
+  - (resolvido em 2026-12-19) o tamanho do terreno vem só de `terrain.size`: UV do `Terrain.js`, minimapa do `Hud.js`, leito do `UnderwaterWorld.js`, `Map.js`, `Floor.js` e `Audio.js` leem dali;
   - sem conteúdo novo, o espaço extra fica vazio e a parcela de "terra morta" sobe.
   Antes de tentar: rodar o builder numa cópia e confirmar que ele reproduz o `static/` atual.
