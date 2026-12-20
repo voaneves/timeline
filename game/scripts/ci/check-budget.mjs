@@ -11,8 +11,9 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true })
     .flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : [ join(dir, entry.name) ])
 
 const CHUNKS = [
-    { name: 'index (js)', pattern: /^index-.*\.js$/, maxKB: 5 },
-    { name: 'Game (js)', pattern: /^Game-.*\.js$/, maxKB: 250 },
+    // Desde que o ciclo Game.js <-> componentes saiu (3cad6e4), o codigo do jogo entra no chunk de
+    // entrada: index.js ja importava Game.js de forma estatica, entao o carregamento nao muda
+    { name: 'index + Game (js)', pattern: /^index-.*\.js$/, maxKB: 190 },
     { name: 'PassionParkArea (js)', pattern: /^PassionParkArea-.*\.js$/, maxKB: 25 },
     { name: 'UnderwaterWorld (js)', pattern: /^UnderwaterWorld-.*\.js$/, maxKB: 18 },
     { name: 'lang (js)', pattern: /^lang-.*\.js$/, maxKB: 18 },
