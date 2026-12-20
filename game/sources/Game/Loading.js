@@ -81,7 +81,11 @@ export class Loading
 
     setTips()
     {
-        const order = Loading.TIPS.map((key, i) => ({ key, r: i === 0 ? -1 : Math.random() })).sort((a, b) => a.r - b.r).map(t => t.key)
+        // No toque, as dicas de teclado (WASD, M) viram a versão com joystick e botão do mapa
+        const isTouch = window.matchMedia('(pointer: coarse)').matches
+        const touchTips = new Set([ 'loading.tip1', 'loading.tip2' ])
+        const tips = Loading.TIPS.map((key) => isTouch && touchTips.has(key) ? `${key}.touch` : key)
+        const order = tips.map((key, i) => ({ key, r: i === 0 ? -1 : Math.random() })).sort((a, b) => a.r - b.r).map(t => t.key)
         let index = 0
         const show = () =>
         {

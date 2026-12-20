@@ -822,8 +822,10 @@ export class Player
                 if(this.waterStuckTime >= 3.0 && this.game.ticker.elapsed - this.lastWaterHintTime > 20)
                 {
                     this.lastWaterHintTime = this.game.ticker.elapsed
+                    const mode = this.game.inputs.mode
+                    const hintKey = mode === Inputs.MODE_TOUCH ? 'water.stuckHint.touch' : (mode === Inputs.MODE_GAMEPAD ? 'water.stuckHint.gamepad' : 'water.stuckHint')
                     this.game.notifications?.show(
-                        /* html */`<div class="top"><div class="title">${this.game.i18n.t('water.stuckHint')}</div></div>`,
+                        /* html */`<div class="top"><div class="title">${this.game.i18n.t(hintKey)}</div></div>`,
                         'hint',
                         4,
                         null,

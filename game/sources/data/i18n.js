@@ -39,6 +39,8 @@ export const pt = {
     'loading.aria': 'Carregando o mundo',
     'loading.tip1': 'WASD ou as setas dirigem; Shift dá turbo e Espaço faz o rover pular.',
     'loading.tip2': 'Aperte M para abrir o mapa e se teleportar para qualquer área.',
+    'loading.tip1.touch': 'Arraste o joystick para dirigir; um toque rápido nele faz o rover pular.',
+    'loading.tip2.touch': 'Toque no botão do mapa para se teleportar para qualquer área.',
     'loading.tip3': 'Na área Social, cada pedestal leva a um dos meus perfis.',
     'loading.tip4': 'As setas nas rampas indicam o sentido: entre pela boca baixa e acelere.',
     'loading.tip5': 'A boia no sudoeste leva a um mundo subaquático inteiro.',
@@ -251,6 +253,8 @@ export const pt = {
     'prompt.underwater.dive': 'Mergulhar no Recife',
     'prompt.underwater.surface': 'Voltar à Superfície',
     'water.stuckHint': 'Pressione R para voltar à estrada',
+    'water.stuckHint.gamepad': 'Aperte Select para voltar à estrada',
+    'water.stuckHint.touch': 'Abra o menu e toque em Reposicionar para voltar à estrada',
     'water.oceanLimit': 'Limite oceânico atingido — retornando à ilha',
     'prompt.park.agroReset': 'Colheita Turbo (35s)',
     'prompt.park.techReboot': 'Overclock do Cluster',
@@ -340,7 +344,7 @@ export const pt = {
     'hud.mapTip': 'Mapa (M)',
     'hud.audioTip': 'Alternar som (L)',
     'hud.zone.island': 'Ilha Costeira',
-    'hud.zone.mapCta': 'Mapa · M',
+    'hud.zone.mapCta': 'Mapa',
     'hud.trophies.tip': 'Troféus do Parque das Paixões: um losango por troféu (5)',
     'hud.sonar': 'Sonar · F',
 
@@ -404,6 +408,7 @@ export const pt = {
     'menu.home.cta.projectsSub': 'Cases & open source em 3D',
     'menu.home.cta.contactSub': 'Canais diretos e redes',
     'menu.footer.hint': 'Q / E alternam seções · ESC retoma a direção',
+    'menu.footer.hint.gamepad': 'L1 / R1 alternam seções · Start retoma a direção',
 
     // Legenda do mapa e extras
     'map.hint': 'Clique em qualquer ponto para teleportar',
@@ -559,6 +564,8 @@ export const en = {
     'loading.aria': 'Loading the world',
     'loading.tip1': 'WASD or the arrow keys drive; Shift boosts and Space makes the rover jump.',
     'loading.tip2': 'Press M to open the map and teleport to any area.',
+    'loading.tip1.touch': 'Drag the joystick to drive; a quick tap on it makes the rover jump.',
+    'loading.tip2.touch': 'Tap the map button to teleport to any area.',
     'loading.tip3': 'In the Social area, every pedestal leads to one of my profiles.',
     'loading.tip4': 'Ramp arrows show the way: enter from the low end and accelerate.',
     'loading.tip5': 'The buoy in the southwest leads to a whole underwater world.',
@@ -761,6 +768,8 @@ export const en = {
     'prompt.underwater.dive': 'Dive to the Reef',
     'prompt.underwater.surface': 'Return to Surface',
     'water.stuckHint': 'Press R to return to the road',
+    'water.stuckHint.gamepad': 'Press Select to return to the road',
+    'water.stuckHint.touch': 'Open the menu and tap Respawn to return to the road',
     'water.oceanLimit': 'Ocean boundary reached — returning to island',
     'prompt.park.agroReset': 'Turbo Harvest (35s)',
     'prompt.park.techReboot': 'Cluster Overclock',
@@ -850,7 +859,7 @@ export const en = {
     'hud.mapTip': 'Map (M)',
     'hud.audioTip': 'Toggle audio (L)',
     'hud.zone.island': 'Coastal Island',
-    'hud.zone.mapCta': 'Map · M',
+    'hud.zone.mapCta': 'Map',
     'hud.trophies.tip': 'Passion Park trophies: one diamond per trophy (5)',
     'hud.sonar': 'Sonar · F',
 
@@ -914,6 +923,7 @@ export const en = {
     'menu.home.cta.projectsSub': 'Live 3D cases & open source',
     'menu.home.cta.contactSub': 'Direct channels & socials',
     'menu.footer.hint': 'Q / E switch tabs · ESC resumes driving',
+    'menu.footer.hint.gamepad': 'L1 / R1 switch tabs · Start resumes driving',
 
     // Legenda do mapa e extras
     'map.hint': 'Click any pin to fast-travel',

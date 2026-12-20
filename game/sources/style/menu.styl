@@ -261,6 +261,10 @@
         @media only screen and (max-width 860px)
             display none
 
+        // Q / E são teclas: no toque as abas se tocam direto e no controle o rodapé indica L1 / R1
+        html:not(.is-mode-mouse-keyboard) &
+            display none
+
     .navigation
         display flex
         align-items center
@@ -406,6 +410,9 @@
             letter-spacing 0.06em
 
             @media only screen and (max-width 760px)
+                display none
+
+            html:not(.is-mode-mouse-keyboard) &
                 display none
 
         .icon-container
@@ -914,6 +921,19 @@
 
             @media only screen and (max-width 860px)
                 display none
+
+            // Atalhos conforme o modo de entrada; no toque não há atalho a mostrar
+            html.is-mode-touch &
+                display none
+
+            .menu-footer-hint-gamepad
+                display none
+
+            html.is-mode-gamepad & .menu-footer-hint-keyboard
+                display none
+
+            html.is-mode-gamepad & .menu-footer-hint-gamepad
+                display inline
 
 // Parece o link de texto ao lado, mas é botão (refaz o voo da abertura)
 button.menu-replay

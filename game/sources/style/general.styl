@@ -661,6 +661,10 @@ html:not(.is-server-online) .online-element
         opacity 0.78
         color #bfefff
 
+        // Teclas de teclado: no toque os botões de subir/descer ficam na tela
+        html:not(.is-mode-mouse-keyboard) &
+            display none
+
     @media only screen and (max-width 640px)
         top 10px
         padding 6px 12px
