@@ -311,3 +311,12 @@ Achados do `revisor` na fase 13 (sem bloqueante):
 Fica registrado, sem ação: as dicas da tela de carregamento seguem `pointer: coarse`, não o modo de entrada, porque o controle só é detectado depois do primeiro botão.
 
 **Fechamento da fase 13 (2026-12-20).** Verificação: `npm test` 44/44, lint, build, `check:budget` (index + Game 173,3/190 kB, CSS 20,6/22 kB, total 21,4/24 MB), `audit:dist` (45 `.ktx`), `verify:glb` sem erro, `npm audit` 0 vulnerabilidades e e2e 23/23. No navegador, em `1440×900` com mouse e `390×844` com toque: 0 violações axe com o menu aberto e fechado, 0 erros de console, e o modo de entrada troca no primeiro toque em botão HTML. O `revisor` pediu duas correções, ambas feitas: a dica do supino ficava presa ao modo do início (agora acompanha o modo e o idioma), e o e2e de idioma só conferia o inglês (agora confere o nome acessível nos dois idiomas, de menu fechado).
+
+## 14. Fase 2026-12-20: re-auditoria pós-deploy
+
+Re-auditoria do código e do site publicado depois do deploy da fase 13 (`6ed4e5c`). No site, em `1440×900` com mouse e `390×844` com toque, axe em todas as abas do menu e nos modais de contato e mapa, em português e em inglês, e de novo com as classes do modo controle (Xbox): 0 violações, 0 erros de console, 0 requisições falhas, sem overflow, e o primeiro toque no botão de início troca o modo para toque. Ficaram dois itens pequenos:
+
+- [x] **14.1** Os botões Fechar dos modais de contato, formação e mapa mostram o selo "A" do controle no modo Xbox, mas o nome acessível é "Fechar" (o axe não acusa por ser um caractere só). O selo fica `aria-hidden`, como o ESC do menu (13.10) e os selos dos gatilhos (13.12).
+- [x] **14.2** O teste de i18n conferia só a paridade entre pt-BR e en. Um teste novo confere que toda chave literal do `index.html` (`data-i18n*`) e do código (`t('…')`) existe no dicionário. Uma chave com erro de digitação mostrava a própria chave na tela, sem falhar nenhum teste. Chaves montadas em tempo de execução ficam de fora.
+
+**Fechamento da fase 14 (2026-12-20).** Verificação: `npm test` 45/45, lint, build, `check:budget` (CSS 8,6/12 kB de texto, dist sem música 12,4/13,4 MB, total 21,4/24 MB, fontes 55,8/60 kB) e `audit:dist` (45 `.ktx`). O teste novo foi conferido por mutação: com uma chave inventada no `index.html`, ele falha e aponta a chave. O e2e roda no CI antes da publicação.

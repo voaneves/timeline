@@ -4,6 +4,9 @@ import test from 'node:test'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import draco3d from 'draco3dgltf'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { pt, en } from '../sources/data/i18n.js'
 import { Viewport } from '../sources/Game/Viewport.js'
 
@@ -17,6 +20,34 @@ test('i18n: paridade completa entre pt-BR e en', () =>
         assert.ok(typeof pt[key] === 'string' && pt[key].length > 0, `pt[${key}] vazio`)
         assert.ok(typeof en[key] === 'string' && en[key].length > 0, `en[${key}] vazio`)
     }
+})
+
+test('i18n: toda chave literal do HTML e do código existe no dicionário', () =>
+{
+    const sources = new URL('../sources/', import.meta.url)
+    const used = new Map()
+    const html = readFileSync(new URL('index.html', sources), 'utf8')
+    for(const match of html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g))
+        used.set(match[1], 'index.html')
+
+    // Chaves montadas em tempo de execução (`${base}.touch`) ficam de fora: só as literais
+    const walk = (dir) =>
+    {
+        for(const name of readdirSync(dir))
+        {
+            const path = join(dir, name)
+            if(statSync(path).isDirectory())
+                walk(path)
+            else if(path.endsWith('.js'))
+                for(const match of readFileSync(path, 'utf8').matchAll(/\bt\(\s*'([a-z][\w.]+)'/g))
+                    used.set(match[1], path)
+        }
+    }
+    walk(fileURLToPath(new URL('Game', sources)))
+
+    assert.ok(used.size > 100, `poucas chaves achadas (${used.size}): o padrão de busca quebrou?`)
+    const missing = [...used].filter(([key]) => !(key in pt)).map(([key, where]) => `${key} (${where})`)
+    assert.deepEqual(missing, [])
 })
 
 test('Viewport: protege contra dimensao zero ou extrema sem NaN', () =>
