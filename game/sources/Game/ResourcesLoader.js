@@ -42,7 +42,12 @@ export class ResourcesLoader
                     // data: {} porque o _createTextureFrom do r187 desestrutura data antes de checar o tipo
                     const fail = () => queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', { data: { type: 'error', error, data: {} } })))
                     worker.postMessage = fail
-                    fail()
+                    // Só responde se houver tarefa em curso: num worker ocioso a resposta inverteria o bit de
+                    // ocupado do pool e o worker ficaria preso como ocupado
+                    const pool = loader.workerPool
+                    const workerId = pool.workers.indexOf(worker)
+                    if(workerId >= 0 && (pool.workerStatus & (1 << workerId)))
+                        fail()
                 })
                 const binary = loader.transcoderBinary.slice(0)
                 worker.postMessage({ type: 'init', config: loader.workerConfig, transcoderBinary: binary }, [ binary ])
