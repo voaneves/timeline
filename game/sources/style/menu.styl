@@ -416,8 +416,14 @@
             letter-spacing 0.08em
             text-transform uppercase
 
+            // Some so visualmente: o texto segue dando nome ao botao no celular
             @media only screen and (max-width 640px)
-                display none
+                position absolute
+                width 1px
+                height 1px
+                overflow hidden
+                clip-path inset(50%)
+                white-space nowrap
 
         .close-esc
             padding 1px 5px

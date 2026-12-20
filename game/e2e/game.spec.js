@@ -246,7 +246,7 @@ test('mobile portrait 390x844 (G6): carrega, entra pelo convite e abre mapa/menu
 
         const menu = page.locator('.js-menu')
         await expect(menu).toBeVisible()
-        // Abaixo de 640 px o rotulo "Voltar" some (display none): o nome vem do aria-label
+        // Abaixo de 640 px o rotulo "Voltar" some so visualmente e segue dando nome ao botao
         await expect(menu.locator('.js-close')).toHaveAccessibleName('Voltar')
         await menu.locator('.js-close').tap()
         await expect(menu).toBeHidden()
