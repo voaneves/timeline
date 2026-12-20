@@ -46,7 +46,7 @@ test('i18n: toda chave literal do HTML e do código existe no dicionário', () =
     walk(fileURLToPath(new URL('Game', sources)))
 
     assert.ok(used.size > 100, `poucas chaves achadas (${used.size}): o padrão de busca quebrou?`)
-    const missing = [...used].filter(([key]) => !(key in pt)).map(([key, where]) => `${key} (${where})`)
+    const missing = [...used].filter(([key]) => !Object.hasOwn(pt, key)).map(([key, where]) => `${key} (${where})`)
     assert.deepEqual(missing, [])
 })
 
