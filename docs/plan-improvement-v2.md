@@ -296,3 +296,16 @@ Re-auditoria do código e do app publicado (mouse e teclado, toque emulado com `
 - [x] **13.2** Tela de carregamento: no toque (`pointer: coarse`), as dicas 1 e 2 (WASD, M) viram `loading.tip1.touch` e `loading.tip2.touch` (joystick e toque nele para pular; botão do mapa).
 - [x] **13.3** Aviso de rover preso na água (`water.stuckHint`, "Pressione R"): no controle vira "Aperte Select" e no toque "Abra o menu e toque em Reposicionar", conforme `game.inputs.mode`.
 - [x] **13.4** Menu: o rodapé "Q / E … ESC" ganha versão de controle ("L1 / R1 … Start") e some no toque; os selos Q / E das abas e o ESC do botão Voltar só aparecem no modo mouse e teclado.
+
+Achados do `revisor` na fase 13 (sem bloqueante):
+
+- [x] **13.5** Os botões Q / E das abas do menu são clicáveis, e esconder os dois fora do teclado tirava o anterior e próximo de quem usa tela de toque acima de 860 px. Os botões ficam; o rótulo segue o modo: Q / E no teclado, L1 / R1 no controle e setas no toque.
+- [x] **13.6** O botão do sonar dizia "Sonar · F" também no toque. O " · F" virou um span que só aparece no modo mouse e teclado.
+- [x] **13.7** Supino do Parque: a dica e a legenda do medidor citavam [E] e [Espaço]. Ganham variantes `.touch` ("Toque na barra") e `.gamepad` ("A / ✕", o `Gamepad.cross` do `interact`), escolhidas por `game.inputs.mode`. A dica é reescrita se o modo ou o idioma mudar no meio do supino (achado do `revisor`).
+- [x] **13.8** O modo de entrada só mudava com toque ou clique no canvas: no celular, o toque em "Começar" (HTML) deixava o jogo em mouse e teclado, com dicas de teclado e o minimapa no lugar do joystick até o primeiro toque na cena. `Inputs` passa a ouvir `pointerdown` na janela (captura): `touch` vira modo toque e `mouse` vira mouse e teclado; caneta não muda o modo.
+- [x] **13.9** O axe com o menu aberto acusava `aria-dialog-name`: o `.js-menu` recebe `role="dialog"` em `Menu.js` sem nome acessível (os modais já tinham). Ganha `aria-label` traduzido (`a11y.menu`).
+- [x] **13.10** No mesmo menu, o botão Voltar tinha `aria-label` "Voltar" e texto visível "Voltar ESC" (`label-content-name-mismatch`). O nome passa a vir do próprio texto "Voltar", e o selo ESC e o ícone ficam `aria-hidden`.
+- [x] **13.11** O axe com o menu fechado, em 390 × 844 no toque, acusava `region` (o canvas e o HUD fora de qualquer marco) e `label-content-name-mismatch` no setor de zona (`aria-label` "Abrir Mapa" com texto visível "NOITE 2 / 8 INÍCIO MAPA"). O `.game` vira `<main>`, e o setor perde o `aria-label` e tira o nome do próprio texto. Em tela estreita o "Mapa" sai só da vista (fica no nome do botão, para o leitor de tela).
+- [x] **13.12** No desktop, o gatilho do menu tinha `aria-label` "Menu (Esc)" e texto visível "Menu (Esc) ESC" (a dica mais o selo). Os três gatilhos (menu, mapa, som) perdem o `aria-label` e tiram o nome da dica traduzida, e os selos de tecla ficam `aria-hidden`. O e2e de idioma passa a conferir o nome acessível em português e em inglês, de menu fechado (com o menu aberto o HUD fica `inert`).
+
+Fica registrado, sem ação: as dicas da tela de carregamento seguem `pointer: coarse`, não o modo de entrada, porque o controle só é detectado depois do primeiro botão.

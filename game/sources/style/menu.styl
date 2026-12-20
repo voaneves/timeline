@@ -261,9 +261,28 @@
         @media only screen and (max-width 860px)
             display none
 
-        // Q / E são teclas: no toque as abas se tocam direto e no controle o rodapé indica L1 / R1
-        html:not(.is-mode-mouse-keyboard) &
+        // O rótulo segue o modo de entrada: Q / E no teclado, L1 / R1 no controle e setas no toque
+        .nav-kb-pad
+        .nav-kb-arrow
             display none
+
+        html.is-mode-gamepad &
+            width auto
+            min-width 24px
+            padding 0 4px
+
+            .nav-kb-key
+                display none
+
+            .nav-kb-pad
+                display inline
+
+        html.is-mode-touch &
+            .nav-kb-key
+                display none
+
+            .nav-kb-arrow
+                display inline
 
     .navigation
         display flex

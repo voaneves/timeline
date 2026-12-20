@@ -1,5 +1,15 @@
 import * as THREE from 'three/webgpu'
 import { InteractivePoints } from '../../../InteractivePoints.js'
+import { Inputs } from '../../../Inputs/Inputs.js'
+
+// As dicas do supino citam teclas: no toque e no controle usam a variante do modo de entrada
+function gymKey(game, key)
+{
+    const mode = game.inputs.mode
+    if(mode === Inputs.MODE_TOUCH) return `${key}.touch`
+    if(mode === Inputs.MODE_GAMEPAD) return `${key}.gamepad`
+    return key
+}
 
 /**
  * Minijogo Iron Arena (Musculacao): metodos mesclados no prototype de PassionParkArea (this = a area).
@@ -217,7 +227,7 @@ export const gymMethods = {
                 { kg: 160, speed: 1.55, gStart: 0.37, gEnd: 0.63, pStart: 0.46,  pEnd: 0.54,  plates: 2 },
                 { kg: 220, speed: 2.05, gStart: 0.41, gEnd: 0.59, pStart: 0.47,  pEnd: 0.53,  plates: 3 },
             ],
-            hint: t('park.gym.hint')
+            hint: t(gymKey(this.game, 'park.gym.hint'))
         })
         this.gymHitLockTimer = 0.4
     },
@@ -342,15 +352,21 @@ export const gymMethods = {
                     cfg.pStart,
                     cfg.pEnd,
                     a.needlePos,
-                    this.game.i18n.t('park.gym.gaugeCaption', { set: a.setIdx + 1, kg: cfg.kg })
+                    this.game.i18n.t(gymKey(this.game, 'park.gym.gaugeCaption'), { set: a.setIdx + 1, kg: cfg.kg })
                 )
+                // A dica acompanha o modo de entrada e o idioma se mudarem no meio do supino (só reescreve na troca)
+                const hintKey = gymKey(this.game, 'park.gym.hint')
+                const hintSig = `${hintKey}|${this.game.i18n.lang}`
+                const hint = hintSig !== a.hintSig ? this.game.i18n.t(hintKey) : undefined
+                a.hintSig = hintSig
                 this.hud.updateHud({
                     timeText: `${Math.ceil(a.timeLeft)}s`,
                     timeWarn: a.timeLeft < 9,
                     timeCrit: a.timeLeft < 4,
                     scoreText: `${cfg.kg} kg`,
                     comboText: `${'❤️'.repeat(Math.max(0, a.lives))}`,
-                    comboHot: a.perfects > 0
+                    comboHot: a.perfects > 0,
+                    hint
                 })
 
                 if(a.timeLeft <= 0)

@@ -58,6 +58,15 @@ export class Inputs
         }, 0)
         
         document.documentElement.classList.add(`is-mode-mouse-keyboard`)
+
+        // O Pointer só ouve o canvas: um toque no HTML (botão de começar, menu, HUD) também define o modo
+        window.addEventListener('pointerdown', (event) =>
+        {
+            if(event.pointerType === 'touch')
+                this.updateMode(Inputs.MODE_TOUCH)
+            else if(event.pointerType === 'mouse')
+                this.updateMode(Inputs.MODE_MOUSEKEYBOARD)
+        }, { capture: true, passive: true })
     }
 
     setKeyboard()

@@ -635,6 +635,10 @@ html:not(.is-server-online) .online-element
         text-transform uppercase
         transition background 0.15s, opacity 0.15s
 
+        // A tecla F só faz sentido no teclado; no toque e no controle o botão é o atalho
+        html:not(.is-mode-mouse-keyboard) & .uw-sonar-key
+            display none
+
         &:hover
             background rgba(52, 207, 196, 0.42)
             color #ffffff

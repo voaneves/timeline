@@ -99,21 +99,28 @@ test('fluxo: troca de idioma muda textos e html lang, e volta', async ({ page })
     const html = page.locator('html')
     const mapTrigger = page.locator('.js-map-trigger')
     await expect(html).toHaveAttribute('lang', 'pt-BR')
-    await expect(mapTrigger).toHaveAttribute('aria-label', 'Mapa (M)')
+    // O nome do botão vem do texto da dica (sem aria-label), então segue o idioma
+    await expect(mapTrigger).toHaveAccessibleName('Mapa (M)')
 
     await page.keyboard.press('Escape')
     await expect(page.locator('.js-menu')).toBeVisible()
     await page.locator('.js-navigation-item[data-name="options"]').click()
     await page.locator('.js-language-toggle').click()
     await expect(html).toHaveAttribute('lang', 'en')
-    await expect(mapTrigger).toHaveAttribute('aria-label', 'Map (M)')
+    // Com o menu aberto o HUD fica inert: o nome é conferido de menu fechado
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.js-menu')).toBeHidden()
+    await expect(mapTrigger).toHaveAccessibleName('Map (M)')
 
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.js-menu')).toBeVisible()
+    await page.locator('.js-navigation-item[data-name="options"]').click()
     await page.locator('.js-language-toggle').click()
     await expect(html).toHaveAttribute('lang', 'pt-BR')
-    await expect(mapTrigger).toHaveAttribute('aria-label', 'Mapa (M)')
 
     await page.keyboard.press('Escape')
     await expect(page.locator('.js-menu')).toBeHidden()
+    await expect(mapTrigger).toHaveAccessibleName('Mapa (M)')
     expect(problems).toEqual([])
 })
 

@@ -296,8 +296,16 @@
         .zone-name
             font-size 12.5px
 
+        // Em tela estreita o "Mapa" sai da vista, mas segue no nome do botão para o leitor de tela
         .zone-cta
-            display none
+            position absolute
+            width 1px
+            height 1px
+            padding 0
+            border 0
+            overflow hidden
+            clip rect(0 0 0 0)
+            white-space nowrap
 
 // ----------------------------------------------------------------------------
 // Rail Direito com Badges de Atalho

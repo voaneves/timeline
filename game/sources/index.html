@@ -89,7 +89,7 @@
         <div class="font pally" data-font="500 20px Pally-Medium"> </div>
     </div>
     
-    <div class="game">
+    <main class="game">
 
         <canvas class="js-canvas" role="img" aria-label="Linha do tempo 3D interativa de Victor Neves"></canvas>
 
@@ -124,7 +124,7 @@
         </div>
 
         <!-- Menu trigger -->
-        <button class="js-menu-trigger menu-trigger" data-i18n-aria="hud.menuTip" aria-label="Menu (Esc)">
+        <button class="js-menu-trigger menu-trigger">
             <span class="trigger-tip" data-i18n="hud.menuTip">Menu (Esc)</span>
             <div class="button-inner">
                 <div class="icon-container">
@@ -135,22 +135,22 @@
                     </div>
                 </div>
             </div>
-            <span class="key-badge">ESC</span>
+            <span class="key-badge" aria-hidden="true">ESC</span>
         </button>
 
         <!-- Map trigger -->
-        <button class="js-map-trigger map-trigger" data-i18n-aria="hud.mapTip" aria-label="Mapa (M)">
+        <button class="js-map-trigger map-trigger">
             <span class="trigger-tip" data-i18n="hud.mapTip">Mapa (M)</span>
             <div class="button-inner">
                 <div class="icon-container">
                     <img class="map-icon" src="ui/map.svg" width="24" height="24" alt="">
                 </div>
             </div>
-            <span class="key-badge">M</span>
+            <span class="key-badge" aria-hidden="true">M</span>
         </button>
 
         <!-- Audio quick trigger -->
-        <button class="js-audio-trigger audio-trigger" data-i18n-aria="hud.audioTip" aria-label="Alternar som (L)">
+        <button class="js-audio-trigger audio-trigger">
             <span class="trigger-tip" data-i18n="hud.audioTip">Alternar som (L)</span>
             <div class="button-inner">
                 <div class="icon-container">
@@ -158,7 +158,7 @@
                     <img class="icon icon-audio audio-off" src="ui/audio/audioOff.svg" width="24" height="24" alt="">
                 </div>
             </div>
-            <span class="key-badge">L</span>
+            <span class="key-badge" aria-hidden="true">L</span>
         </button>
 
         <!-- Surface return trigger (only visible when underwater) -->
@@ -178,7 +178,7 @@
         </div>
 
         <!-- Surface AAA Sector Telemetry Panel -->
-        <button type="button" class="js-zone-hud zone-hud aaa-sector" data-i18n-aria="home.cta.map" aria-label="Abrir Mapa">
+        <button type="button" class="js-zone-hud zone-hud aaa-sector">
             <span class="sector-bar"></span>
             <div class="sector-body">
                 <div class="sector-top">
@@ -206,7 +206,7 @@
         <div class="js-underwater-hud underwater-hud">
             <div class="uw-header">
                 <div class="uw-status js-uw-status">Recife Subaquático</div>
-                <button type="button" class="js-uw-sonar-btn uw-sonar-btn" data-i18n="hud.sonar">Sonar · F</button>
+                <button type="button" class="js-uw-sonar-btn uw-sonar-btn"><span data-i18n="hud.sonar">Sonar</span><span class="uw-sonar-key"> · F</span></button>
             </div>
             <div class="uw-meta js-uw-meta">Cápsulas: 0 / 4</div>
             <div class="uw-hint" data-i18n="hud.underwater.hint">Segure Espaço para subir · M Mapa</div>
@@ -276,7 +276,7 @@
         </div>
 
         <!-- Menu -->
-        <div class="js-menu menu">
+        <div class="js-menu menu" data-i18n-aria="a11y.menu" aria-label="Menu">
 
             <div class="inner">
 
@@ -293,7 +293,7 @@
                         </div>
 
                         <div class="menu-nav-wrap">
-                            <button type="button" class="js-menu-prev nav-kb-hint" data-i18n-aria="cinematic.prev" aria-label="Anterior">Q</button>
+                            <button type="button" class="js-menu-prev nav-kb-hint" data-i18n-aria="cinematic.prev" aria-label="Anterior"><span class="nav-kb-key">Q</span><span class="nav-kb-pad">L1</span><span class="nav-kb-arrow">‹</span></button>
 
                             <nav class="js-navigation navigation">
 
@@ -347,13 +347,13 @@
 
                             </nav>
 
-                            <button type="button" class="js-menu-next nav-kb-hint" data-i18n-aria="cinematic.next" aria-label="Próximo">E</button>
+                            <button type="button" class="js-menu-next nav-kb-hint" data-i18n-aria="cinematic.next" aria-label="Próximo"><span class="nav-kb-key">E</span><span class="nav-kb-pad">R1</span><span class="nav-kb-arrow">›</span></button>
                         </div>
 
-                        <button class="js-close close" data-i18n-aria="menu.close" aria-label="Voltar">
+                        <button class="js-close close">
                             <span class="close-label" data-i18n="menu.close">Voltar</span>
-                            <span class="close-esc">ESC</span>
-                            <span class="icon-container">
+                            <span class="close-esc" aria-hidden="true">ESC</span>
+                            <span class="icon-container" aria-hidden="true">
                                 <img class="icon is-default" src="ui/close.svg" width="24" height="24" loading="lazy" alt="">
                                 <span class="icon is-xbox">A</span>
                             </span>
@@ -1091,7 +1091,7 @@
             <div class="js-items items"></div>
         </div>
 
-    </div>
+    </main>
 
     <script type="module" src="./index.js"></script>
 </body>

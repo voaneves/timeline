@@ -310,14 +310,15 @@ test('onda1: mapa sem colisoes de rotulos, pin Formacao/marco e troca de idioma 
     await page.locator('.js-navigation-item[data-name="options"]').click()
     await page.locator('.js-language-toggle').click()
 
-    await expect(page.locator('.js-menu-trigger')).toHaveAttribute('aria-label', 'Menu (Esc)')
-    await expect(page.locator('.js-map-trigger')).toHaveAttribute('aria-label', 'Map (M)')
-    await expect(page.locator('.js-audio-trigger')).toHaveAttribute('aria-label', 'Toggle audio (L)')
     await expect(page.locator('.js-menu-cycle')).toHaveText(/DAY|DUSK|NIGHT|DAWN|ABYSS/)
 
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(page.locator('.js-zone-name')).toContainText('Education')
+    // Os gatilhos tiram o nome da dica traduzida (sem aria-label); com o menu aberto o HUD fica inert
+    await expect(page.locator('.js-menu-trigger')).toHaveAccessibleName('Menu (Esc)')
+    await expect(page.locator('.js-map-trigger')).toHaveAccessibleName('Map (M)')
+    await expect(page.locator('.js-audio-trigger')).toHaveAccessibleName('Toggle audio (L)')
 
     await page.keyboard.press('KeyM')
     await expect(mapModal).toBeVisible()
