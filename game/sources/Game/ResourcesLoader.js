@@ -34,11 +34,23 @@ export class ResourcesLoader
             loader.workerPool.setWorkerCreator(() =>
             {
                 const worker = new Worker('./basis/ktx2-worker.js')
+                // O WorkerPool só escuta 'message': se o script do worker falhar (404, CSP), as texturas
+                // ficariam pendentes sem erro. Toda tarefa deste worker passa a responder com erro.
+                worker.addEventListener('error', (event) =>
+                {
+                    const error = `ktx2-worker.js falhou: ${event.message || 'erro ao carregar'}`
+                    // data: {} porque o _createTextureFrom do r187 desestrutura data antes de checar o tipo
+                    const fail = () => queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', { data: { type: 'error', error, data: {} } })))
+                    worker.postMessage = fail
+                    fail()
+                })
                 const binary = loader.transcoderBinary.slice(0)
                 worker.postMessage({ type: 'init', config: loader.workerConfig, transcoderBinary: binary }, [ binary ])
                 return worker
             })
         })
+        // Sem textura pedida ainda, a falha do .wasm não deve virar unhandledrejection (o load trata)
+        loader.transcoderPending.catch(() => {})
 
         this.loaders.set('textureKtx', loader)
         return loader
