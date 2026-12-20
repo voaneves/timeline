@@ -19,8 +19,27 @@ export class ResourcesLoader
 
         const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js')
         const loader = new KTX2Loader()
-        loader.setTranscoderPath('./basis/')
         loader.detectSupport(this.game.rendering.renderer)
+
+        // O worker padrão do KTX2Loader nasce de um blob:, herda a CSP da página e o transcoder
+        // (que usa new Function) não inicia sem 'unsafe-eval'. basis/ktx2-worker.js tem o mesmo
+        // corpo (gerado no build pelo ktx2TranscoderPlugin do vite.config.js) e é carregado por URL.
+        // Preencher transcoderPending antes do primeiro load faz o init() do loader não montar o
+        // blob; workerPool, workerConfig e a mensagem 'init' são do KTX2Loader do three r187.
+        const binaryLoader = new THREE.FileLoader()
+        binaryLoader.setResponseType('arraybuffer')
+        loader.transcoderPending = binaryLoader.loadAsync('./basis/basis_transcoder.wasm').then((transcoderBinary) =>
+        {
+            loader.transcoderBinary = transcoderBinary
+            loader.workerPool.setWorkerCreator(() =>
+            {
+                const worker = new Worker('./basis/ktx2-worker.js')
+                const binary = loader.transcoderBinary.slice(0)
+                worker.postMessage({ type: 'init', config: loader.workerConfig, transcoderBinary: binary }, [ binary ])
+                return worker
+            })
+        })
+
         this.loaders.set('textureKtx', loader)
         return loader
     }

@@ -115,7 +115,8 @@ export class TimeMachineArea extends Area
         const material = new THREE.MeshBasicNodeMaterial()
         const screenOutputNode = Fn(() =>
         {
-            const baseUv = vec2(uv().x.oneMinus(), uv().y)
+            // Both formats load with flipY = false (KTX2 cannot flip), so the mesh UVs map the image as stored.
+            const baseUv = uv()
             
             const textureColor = texture(screenTextures[collideIndex % screenTextures.length], baseUv)
 

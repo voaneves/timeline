@@ -6,7 +6,6 @@ queries:
 # Decodificadores de terceiros (minificados) e saída de build
 paths-ignore:
   - game/static/draco
-  - game/static/basis
   - game/dist
   - pode_apagar
   - game/pode_apagar

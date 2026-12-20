@@ -30,7 +30,8 @@ function walk(dir, out = [])
 
 function collectRuntimeAssetUrls(env)
 {
-    const compressed = env.VITE_COMPRESSED === '1' || env.VITE_COMPRESSED === 'true'
+    // Mesmo padrão do vite.config.js no modo production
+    const compressed = env.VITE_COMPRESSED !== '0' && env.VITE_COMPRESSED !== 'false'
     const compressedModels = compressed || env.VITE_COMPRESSED_MODELS !== '0'
     const compressedModelSuffix = compressedModels ? '-compressed' : ''
     const compressedTextureExtension = compressed ? 'ktx' : 'png'
@@ -67,6 +68,13 @@ function collectRuntimeAssetUrls(env)
         urls.add(`intro/${label}Label.${imgExt}`)
     for(const mapUrl of [ 'ui/map/map-day.webp', 'ui/map/map-night.webp', 'ui/map/map-underwater.webp' ])
         urls.add(mapUrl)
+
+    // 4a. Transcoder das texturas KTX2 (ktx2TranscoderPlugin do vite.config.js, pedido por ResourcesLoader.initKtx2)
+    if(compressed)
+    {
+        urls.add('basis/ktx2-worker.js')
+        urls.add('basis/basis_transcoder.wasm')
+    }
 
     // 5. Sounds referenced in Audio.js, OceanPassage, WorldManager, UnderwaterWorld e Areas
     const codeFiles = walk(sourcesDir).filter(f => f.endsWith('.js'))

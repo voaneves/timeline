@@ -7,6 +7,8 @@ import { loadEnv } from 'vite'
 import wasm from 'vite-plugin-wasm'
 import { renderTextoBody } from './sources/textoRender.js'
 const gameDir = dirname(fileURLToPath(import.meta.url))
+// Pasta de saida do build atual (configResolved); padrao dist/
+let buildOutDir = resolve(gameDir, 'dist')
 
 function walkFiles(dir, out = [])
 {
@@ -25,12 +27,76 @@ function walkFiles(dir, out = [])
 
 const sha1 = (filePath) => createHash('sha1').update(readFileSync(filePath)).digest('hex')
 
+// Transcoder Basis das texturas KTX2, servido em basis/ a partir do three instalado (versões sempre casadas).
+// O KTX2Loader cria o worker a partir de um blob:, que herda a CSP da página; o transcoder (embind)
+// usa new Function e a CSP sem 'unsafe-eval' o bloqueia: toda textura .ktx ficava pendurada.
+// Um worker carregado por URL do mesmo domínio segue a CSP da própria resposta (o GitHub Pages não
+// manda nenhuma), então o corpo vai num arquivo, montado como em KTX2Loader.init() (three r187).
+// ResourcesLoader.initKtx2 troca o criador de workers do loader para usar este arquivo.
+const basisLibDir = join(gameDir, 'node_modules', 'three', 'examples', 'jsm', 'libs', 'basis')
+const ktx2WorkerFile = 'ktx2-worker.js'
+const basisWasmFile = 'basis_transcoder.wasm'
+const buildKtx2WorkerSource = async () =>
+{
+    const { KTX2Loader } = await import('three/examples/jsm/loaders/KTX2Loader.js')
+    const fn = KTX2Loader.BasisWorker.toString()
+    return [
+        '/* constants */',
+        'let _EngineFormat = ' + JSON.stringify(KTX2Loader.EngineFormat),
+        'let _EngineType = ' + JSON.stringify(KTX2Loader.EngineType),
+        'let _TranscoderFormat = ' + JSON.stringify(KTX2Loader.TranscoderFormat),
+        'let _BasisFormat = ' + JSON.stringify(KTX2Loader.BasisFormat),
+        '/* basis_transcoder.js */',
+        readFileSync(join(basisLibDir, 'basis_transcoder.js'), 'utf8'),
+        '/* worker */',
+        fn.substring(fn.indexOf('{') + 1, fn.lastIndexOf('}')),
+    ].join('\n')
+}
+const ktx2TranscoderPlugin = (compressed) => ({
+    name: 'ktx2-transcoder',
+    configureServer(server)
+    {
+        if(!compressed)
+            return
+        let workerSource = null
+        server.middlewares.use(async (req, res, next) =>
+        {
+            const path = (req.url || '').split('?')[0]
+            if(path.endsWith(`/basis/${ktx2WorkerFile}`))
+            {
+                workerSource ??= await buildKtx2WorkerSource()
+                res.setHeader('Content-Type', 'text/javascript')
+                res.end(workerSource)
+            }
+            else if(path.endsWith(`/basis/${basisWasmFile}`))
+            {
+                res.setHeader('Content-Type', 'application/wasm')
+                res.end(readFileSync(join(basisLibDir, basisWasmFile)))
+            }
+            else
+                next()
+        })
+    },
+    async generateBundle()
+    {
+        if(!compressed)
+            return
+        this.emitFile({ type: 'asset', fileName: `basis/${ktx2WorkerFile}`, source: await buildKtx2WorkerSource() })
+        this.emitFile({ type: 'asset', fileName: `basis/${basisWasmFile}`, source: readFileSync(join(basisLibDir, basisWasmFile)) })
+    },
+})
+
 const pruneDistPlugin = (compressed, compressedModels, standalone) => ({
     name: 'prune-dist-assets',
     apply: 'build',
+    // Usa o outDir resolvido: um build com --outDir nao pode podar o dist/ de outro build
+    configResolved(config)
+    {
+        buildOutDir = resolve(config.root, config.build.outDir)
+    },
     closeBundle()
     {
-        const distDir = resolve(gameDir, 'dist')
+        const distDir = buildOutDir
         if(!existsSync(distDir))
             return
 
@@ -84,6 +150,25 @@ const pruneDistPlugin = (compressed, compressedModels, standalone) => ({
                 for(const f of walkFiles(basisDir))
                     removeFile(f)
                 rmSync(basisDir, { recursive: true, force: true })
+            }
+        }
+
+        // 3a. Com KTX2 ativo o jogo pede .ktx no lugar de .png (Game.js, Intro.js, ProjectsArea.js):
+        //     o .png com irmao .ktx fora de ui/ nao e pedido
+        if(compressed)
+        {
+            for(const f of files)
+            {
+                if(f.endsWith('.png') && !/[\\/]ui[\\/]/.test(f.slice(distDir.length)) && existsSync(f.replace(/\.png$/, '.ktx')))
+                    removeFile(f)
+            }
+
+            // O transcoder vem de basis/ (ktx2TranscoderPlugin): a cópia que o bundler pôs em
+            // assets/ (new URL do KTX2Loader) nunca é pedida
+            for(const f of walkFiles(join(distDir, 'assets')))
+            {
+                if(/[\\/]basis_transcoder-[^\\/]+\.(js|wasm)$/.test(f))
+                    removeFile(f)
             }
         }
 
@@ -165,12 +250,20 @@ const pruneDistPlugin = (compressed, compressedModels, standalone) => ({
             join(distDir, 'ui', 'egg.svg'),
             join(distDir, 'interactivePoints', 'interactivePointsKeyIconB.png'),
             join(distDir, 'interactivePoints', 'interactivePointsKeyIconCircle.png'),
+            join(distDir, 'overlay', 'overlayPatternOriginal.ktx'),
+            join(distDir, 'interactivePoints', 'interactivePointsKeyIconB.ktx'),
+            join(distDir, 'interactivePoints', 'interactivePointsKeyIconCircle.ktx'),
+            join(distDir, 'jukebox', 'jukeboxMusicNotes.ktx'),
+            join(distDir, 'jukebox', 'jukeboxMusicNotes.png'),
         ]
         for(const f of deadFiles)
             removeFile(f)
         const bellDir = join(distDir, 'sounds', 'bell')
         if(existsSync(bellDir) && walkFiles(bellDir).length === 0)
             rmSync(bellDir, { recursive: true, force: true })
+        const jukeboxDir = join(distDir, 'jukebox')
+        if(existsSync(jukeboxDir) && walkFiles(jukeboxDir).length === 0)
+            rmSync(jukeboxDir, { recursive: true, force: true })
 
         const savedMb = (removedBytes / (1024 * 1024)).toFixed(2)
         console.log(`[prune-dist] Removidos ${removedCount} arquivos redundantes (-${savedMb} MB) em dist/`)
@@ -213,9 +306,13 @@ const prerenderTextoPlugin = () => ({
             .replace('<!--PRERENDER_TEXTO_PRELOADS-->', preloads)
             .replace('<!--PRERENDER_TEXTO_BODY-->', renderTextoBody('pt-BR'))
     },
+    configResolved(config)
+    {
+        buildOutDir = resolve(config.root, config.build.outDir)
+    },
     closeBundle()
     {
-        const distDir = resolve(gameDir, 'dist')
+        const distDir = buildOutDir
         const htmlPath = join(distDir, 'texto.html')
         const assetsDir = join(distDir, 'assets')
         // Le direto em vez de checar antes: sem janela entre a checagem e o uso
@@ -250,7 +347,11 @@ const prerenderTextoPlugin = () => ({
 export default ({ mode }) =>
 {
     const env = loadEnv(mode, gameDir, '')
-    const compressed = env.VITE_COMPRESSED === '1' || env.VITE_COMPRESSED === 'true'
+    // Em produção as texturas KTX2 e os modelos comprimidos são o padrão ('0' ou 'false' desligam);
+    // o .env é ignorado pelo git, então o CI depende deste padrão
+    const compressed = mode === 'production'
+        ? (env.VITE_COMPRESSED !== '0' && env.VITE_COMPRESSED !== 'false')
+        : (env.VITE_COMPRESSED === '1' || env.VITE_COMPRESSED === 'true')
     const standalone = !env.VITE_SERVER_URL
     const compressedModels = mode === 'production'
         ? (env.VITE_COMPRESSED_MODELS !== '0')
@@ -301,6 +402,7 @@ export default ({ mode }) =>
             wasm(),
             prerenderTextoPlugin(),
             reloadOnStaticPlugin(),
+            ktx2TranscoderPlugin(compressed),
             pruneDistPlugin(compressed, compressedModels, standalone),
         ]
     }

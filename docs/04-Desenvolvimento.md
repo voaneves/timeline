@@ -21,7 +21,7 @@ Da raiz, `npm run check` faz verify estrito + build + audit, os primeiros portõ
 | Variável | Efeito |
 |---|---|
 | `VITE_COMPRESSED_MODELS` | `1` usa os `*-compressed.glb` (padrão em produção) |
-| `VITE_COMPRESSED` | `1` usa também texturas/imagens comprimidas |
+| `VITE_COMPRESSED` | `1` usa também as texturas KTX2 (padrão em produção; `0` volta aos PNG). O transcodificador Basis roda em `basis/ktx2-worker.js`, gerado no build |
 | `VITE_PLAYER_SPAWN` | respawn inicial (padrão `landing`) |
 | `VITE_GAME_PUBLIC` | expõe `window.game` |
 | `VITE_SERVER_URL` | servidor do mural `Whispers`; vazio = mural oculto |

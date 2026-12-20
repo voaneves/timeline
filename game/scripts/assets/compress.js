@@ -106,7 +106,7 @@ const hasToktx = () =>
         const presets = [
             [ /test.png$/,                            '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
 
-            [ /whispers\/whisperFlame.png$/,          '--nowarn --2d --t2 --encode uastc --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
+            [ /whispers\/whisperFlame.png$/,          '--nowarn --2d --t2 --encode uastc --zcmp 19 --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
             [ /achievements\/glyphs.png$/,            '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
             [ /areas\/celestialStar.png$/,            '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
             [ /floor\/slabs.png$/,                    '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
@@ -114,11 +114,10 @@ const hasToktx = () =>
             [ /interactivePoints\/.+.png$/,           '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
             [ /intro\/.+.png$/,                       '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
             [ /jukebox\/jukeboxMusicNotes.png$/,      '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R --swizzle r001' ],
-            [ /overlay\/overlayPattern.png$/,         '--nowarn --2d --t2 --encode uastc --assign_oetf linear' ],
-            [ /palette.png$/,                         '--nowarn --2d --t2 --encode uastc --genmipmap --assign_oetf srgb --target_type RGB' ],
-            [ /terrain\/terrain.png$/,                '--nowarn --2d --t2 --encode uastc --genmipmap --assign_oetf linear --target_type RGB' ],
-            [ /career\/.+png$/,                       '--nowarn --2d --t2 --encode uastc --assign_oetf srgb --target_type RG' ],
-            [ /whispers\/whisperFlame.png$/,          '--nowarn --2d --t2 --encode etc1s --qlevel 255 --assign_oetf linear --target_type R' ],
+            [ /overlay\/overlayPattern.png$/,         '--nowarn --2d --t2 --encode uastc --zcmp 19 --assign_oetf linear' ],
+            [ /palette.png$/,                         '--nowarn --2d --t2 --encode uastc --zcmp 19 --genmipmap --assign_oetf srgb --target_type RGB' ],
+            [ /terrain\/terrain.png$/,                '--nowarn --2d --t2 --encode uastc --zcmp 19 --genmipmap --assign_oetf linear --target_type RGB' ],
+            [ /career\/.+png$/,                       '--nowarn --2d --t2 --encode uastc --zcmp 19 --assign_oetf srgb --target_type RG' ],
         ]
 
         await runPool(files.map(inputFile => async() =>
