@@ -40,7 +40,7 @@
     "@gltf-transform/functions": "^4.2.1",
     "@playwright/test": "^1.66.1",
     "dotenv": "^18.0.10",
-    "glob": "^15.0.8",
+    "glob": "^15.0.9",
     "oxlint": "^1.98.0",
     "sharp": "^0.35.6",
     "stylus": "^0.64.0",
