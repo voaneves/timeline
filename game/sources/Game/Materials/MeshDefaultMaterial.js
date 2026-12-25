@@ -44,8 +44,12 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial
         this._shadowNode = parameters.shadowNode ?? float(0)
         this.alphaTest = parameters.alphaTest ?? 0.1
 
-        this.normalNode = this._normalNode // Elimina o aviso
-        
+        // _normalNode e normal em espaco de mundo, usada no outputNode abaixo.
+        // Nao atribuir a this.normalNode: ele e a normal de sombreamento em
+        // espaco de vista e, desde o three 0.188, normalWorld deriva de
+        // normalView, entao normalNode = normalWorld gera shader recursivo
+        // ("Recursion detected"). Sem atribuicao, o three usa materialNormal.
+
         /**
          * Receptor de sombra
          * Captura a sombra como float e a remove do pipeline inicial
