@@ -4,7 +4,7 @@ import test from 'node:test'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import draco3d from 'draco3dgltf'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pt, en } from '../sources/data/i18n.js'
@@ -33,12 +33,12 @@ test('i18n: toda chave literal do HTML e do código existe no dicionário', () =
     // Chaves montadas em tempo de execução (`${base}.touch`) ficam de fora: só as literais
     const walk = (dir) =>
     {
-        for(const name of readdirSync(dir))
+        for(const entry of readdirSync(dir, { withFileTypes: true }))
         {
-            const path = join(dir, name)
-            if(statSync(path).isDirectory())
+            const path = join(dir, entry.name)
+            if(entry.isDirectory())
                 walk(path)
-            else if(path.endsWith('.js'))
+            else if(entry.isFile() && path.endsWith('.js'))
                 for(const match of readFileSync(path, 'utf8').matchAll(/\bt\(\s*'([a-z][\w.]+)'/g))
                     used.set(match[1], path)
         }
